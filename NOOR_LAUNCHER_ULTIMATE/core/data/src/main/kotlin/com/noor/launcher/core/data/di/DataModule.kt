@@ -39,6 +39,14 @@ import com.noor.launcher.core.data.system.PackageManagerDefaultAppsResolver
 import com.noor.launcher.core.data.system.RoleDefaultHomeManager
 import com.noor.launcher.core.data.usage.RoomUsageRepository
 import com.noor.launcher.core.data.usage.UsageRepository
+import com.noor.launcher.core.data.widgets.AlarmManagerNextAlarm
+import com.noor.launcher.core.data.widgets.AndroidBatteryStatus
+import com.noor.launcher.core.data.widgets.AndroidWidgetHost
+import com.noor.launcher.core.data.widgets.BatteryStatus
+import com.noor.launcher.core.data.widgets.NextAlarmSource
+import com.noor.launcher.core.data.widgets.RoomSmartToolsRepository
+import com.noor.launcher.core.data.widgets.SmartToolsRepository
+import com.noor.launcher.core.data.widgets.WidgetHost
 import com.noor.launcher.core.islamic.HijriConverter
 import com.noor.launcher.core.islamic.PrayerTimesCalculator
 import dagger.Binds
@@ -70,6 +78,16 @@ interface DataBindingsModule {
     @Binds fun adhkar(impl: AssetAdhkarRepository): AdhkarRepository
     @Binds fun tasbih(impl: RoomTasbihRepository): TasbihRepository
     @Binds fun prayerAlerts(impl: AlarmPrayerAlertScheduler): PrayerAlertScheduler
+    @Binds fun smartTools(impl: RoomSmartToolsRepository): SmartToolsRepository
+    @Binds fun battery(impl: AndroidBatteryStatus): BatteryStatus
+    @Binds fun nextAlarm(impl: AlarmManagerNextAlarm): NextAlarmSource
+}
+
+/** Android's widget hosting, on its own so tests can put a fake host in its place. */
+@Module
+@InstallIn(SingletonComponent::class)
+interface WidgetHostModule {
+    @Binds fun widgetHost(impl: AndroidWidgetHost): WidgetHost
 }
 
 @Module

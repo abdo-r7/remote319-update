@@ -28,6 +28,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.data.prayer.PrayerState
+import com.noor.launcher.core.data.prayer.displayDay
+import com.noor.launcher.core.data.prayer.isFriday
+import com.noor.launcher.core.data.prayer.isNext
+import com.noor.launcher.core.data.prayer.showsTomorrow
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.glass

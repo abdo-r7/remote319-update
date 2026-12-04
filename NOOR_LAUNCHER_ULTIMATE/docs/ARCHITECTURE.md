@@ -6,7 +6,7 @@
 > الافتراضي) مخفي خلف واجهة (interface) لها نسخة وهمية في الاختبارات. البيانات محلية بالكامل:
 > Room لتخطيط الشاشة والسجلات، وDataStore للإعدادات. لا يوجد إذن إنترنت في هذا الإصدار.
 
-Version 1.0.0-alpha06 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
+Version 1.0.0-alpha07 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
 
 ## 1. Principles
 
@@ -32,8 +32,11 @@ graph TD
   app --> feature_appdrawer[feature:appdrawer]
   app --> feature_settings[feature:settings]
   app --> feature_islamic[feature:islamic]
+  app --> feature_widgets[feature:widgets]
   feature_home --> core_ui[core:ui]
   feature_islamic --> core_ui
+  feature_widgets --> core_ui
+  feature_widgets --> core_islamic
   feature_islamic --> core_search
   feature_appdrawer --> core_ui
   feature_settings --> core_ui
@@ -55,21 +58,22 @@ graph TD
 
 | Module | Responsibility | Key types |
 |---|---|---|
-| `app` | The process and window. Hosts `HomeActivity` (the HOME activity), `SettingsActivity` and `IslamicActivity` (the Islamic Center, in its own task, with its own icon and shortcuts). Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring, the prayer-alert receivers and the optional gesture service, because each needs a manifest entry. | `NoorApplication`, `HomeActivity`, `IslamicActivity`, `IslamicShortcuts`, `PrayerAlertReceiver`, `PrayerAlertRescheduleReceiver`, `WindowTuning` |
-| `core:model` | Plain Kotlin models shared by every layer. No Android dependency except where unavoidable. | `LauncherApp`, `AppKey`, `HomeItem`, `NoorSettings`, `Prayer`, `GestureAction` |
+| `app` | The process and window. Hosts `HomeActivity` (the HOME activity, which lays the App Library and Smart Tools over the home, because features never depend on each other), `SettingsActivity`, `IslamicActivity` (the Islamic Center, in its own task, with its own icon and shortcuts) and `AddWidgetActivity` (Android's steps for adding another app's widget). Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring, the prayer-alert receivers and the optional gesture service, because each needs a manifest entry. | `NoorApplication`, `HomeActivity`, `IslamicActivity`, `AddWidgetActivity`, `IslamicShortcuts`, `PrayerAlertReceiver`, `PrayerAlertRescheduleReceiver`, `WindowTuning` |
+| `core:model` | Plain Kotlin models shared by every layer. No Android dependency except where unavoidable. | `LauncherApp`, `AppKey`, `HomeItem`, `NoorSettings`, `Prayer`, `GestureAction`, `SmartWidget`, `WidgetSize`, `WidgetFrame`, `AppWidgetSpec` |
 | `core:common` | Utilities without UI: Arabic/Latin search normalisation and match ranking, bidi isolation for numbers, numerals, time source, device conditions (Battery Saver, animator scale), coroutine dispatchers. | `ArabicText`, `TextMatch`, `BidiText`, `Numerals`, `TimeSource`, `DeviceConditions` |
 | `core:designsystem` | Design tokens and base components. The **only** place that declares colours. | `NoorPalette`, `NoorColors`, `NoorTypography`, `NoorShapes`, `NoorMotion`, `Glass`, `NoorIcons`, `NoorDynamicWallpaper` |
 | `core:ui` | Composables shared by features that need data types: app icon and tile, app actions sheet (with the app's shortcuts), category sheet, shortcut icon, formatting, localised place names, gesture action names and the gesture service explanation, a confirm dialog. | `AppIcon`, `AppTile`, `AppActionsSheet`, `CategorySheet`, `ShortcutIcon`, `NoorFormat`, `displayName()`, `gestureActionLabel`, `GestureServiceSheet`, `NoorConfirmDialog` |
-| `core:database` | Room database `noor.db` (schema v1) and DAOs. | `NoorDatabase`, `LauncherItemDao`, … |
+| `core:database` | Room database `noor.db` (schema v2, migrated automatically from v1) and DAOs. | `NoorDatabase`, `LauncherItemDao`, `SmartToolDao`, `FirstRunDao`, … |
 | `core:datastore` | DataStore Preferences → `NoorSettings`. | `SettingsDataSource` |
 | `core:islamic` | Pure-JVM Islamic logic: prayer times, next-prayer logic, Hijri conversion and month layout, Qibla bearing and compass smoothing, moon phase, Islamic events, method recommendation, IANA zone table, Quran text and metadata parsing, the adhkar file, and alert planning. No Android dependency, so all of it is tested on the JVM. | `PrayerTimesCalculator`, `NextPrayerResolver`, `HijriConverter`, `HijriMonth`, `Qibla`, `HeadingSmoother`, `QiblaAlignment`, `QuranText`, `QuranMetadata`, `AdhkarParser`, `PrayerAlertPlanner` |
-| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor`, `GestureService`, `QuranRepository`, `AdhkarRepository`, `TasbihRepository`, `PrayerAlertScheduler`, `PrayerNotifier`, `NoorScreens` |
+| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor`, `GestureService`, `QuranRepository`, `AdhkarRepository`, `TasbihRepository`, `PrayerAlertScheduler`, `PrayerNotifier`, `NoorScreens`, `PrayerDisplay`, `SmartToolsRepository`, `WidgetHost`, `WidgetBinder`, `BatteryStatus`, `NextAlarm` |
 | `core:search` | Smart Search beyond the apps: one engine over a Hilt set of sources (calculator, app shortcuts, the phone's settings, contacts, files), each of which the user can turn off. | `SearchEngine`, `SearchProvider`, `SearchResult`, `BilingualIndex`, `ContactsDirectory`, `FileIndex`, `SearchFolders` |
 | `core:testing` | Fakes for every repository, a main-dispatcher rule and flow helpers. | `FakeAppsRepository`, `FakeHomeLayoutRepository`, … |
 | `feature:home` | The home surface: Today page, app pages, dock, folders, drag-and-drop editing, home gestures, page overview, sheets (prayer, folder, customise). | `HomeRoute`, `HomeScreen`, `HomeViewModel`, `HomeArrangement`, `HomeDropResolver`, `HomeGestureTracker`, `HomeGestureInput`, `PageOverview` |
 | `feature:appdrawer` | App Library: categories, A–Z list, search (app matches plus every other source's sections), search history. | `AppLibraryRoute`, `AppLibraryViewModel`, `AppSearch`, `SearchLayout`, `SearchResultsGrid` |
 | `feature:settings` | All settings pages (appearance, home, gestures, search, prayer and location, prayer alerts, privacy, performance, about and licences), and the search source for NOOR's own settings. | `SettingsRoute`, `SettingsViewModel`, `GesturesPage`, `PrayerAlertsPage`, `LicensesPage`, `NoorSettingsSearchProvider` |
 | `feature:islamic` | The Islamic Center: hub, prayer times, Quran index and reader, adhkar, tasbih, Hijri calendar, Qibla compass, night screen; and the search source for its tools, adhkar chapters and ayahs. | `IslamicRoute`, `IslamicDestinations`, `IslamicViewModel`, `QuranViewModel`, `IslamicSearchProvider` |
+| `feature:widgets` | Smart Tools: the widget panel beside the home pages, NOOR's six widgets, other apps' widgets in `AndroidView`, the gallery, and arranging (drag, menu, TalkBack actions). | `SmartToolsRoute`, `SmartToolsScreen`, `SmartToolsViewModel`, `WidgetStack`, `NoorWidgets`, `WidgetGallery`, `WidgetDestinations` |
 
 Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
 library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`.
@@ -84,7 +88,7 @@ before (an empty module is a fake feature).
 | 3 ✅ | `core:search`, not `feature:search`: search lives inside the App Library, and `feature:settings` adds NOOR's settings as a source. Features never depend on each other, so the engine is a core module both use |
 | 4 ✅ | no new module. The gesture engine lives in `feature:home`, beside the surface it reads; gesture settings in `feature:settings`; the optional accessibility service in `app`, because it needs a manifest entry, behind `GestureService` in `core:data` |
 | 5 ✅ | `feature:islamic` (the Islamic Center's screens). The texts and their parsing live in `core:islamic` and `core:data`, so the App Library's search can read them too; prayer-alert settings live in `feature:settings`, and the alarm and notification in `core:data` |
-| 6 | `feature:widgets` (AppWidgetHost) |
+| 6 ✅ | `feature:widgets` (Smart Tools). The AppWidgetHost and the widget list live in `core:data` (`WidgetHost`, `SmartToolsRepository`), so the app module's `AddWidgetActivity` and the panel share them; the prayer display rules moved from `feature:home` to `core:data` (`PrayerDisplay`), so the home and the prayer widget agree |
 | 7 | `feature:ai` (provider abstraction, user-supplied keys, explicit consent) |
 | 8 | `feature:controlcenter` (Settings panels, flashlight, official intents) |
 | 9 | `feature:privacy` (BiometricPrompt for NOOR's protected features) |
@@ -107,7 +111,7 @@ Composable screen  ←  StateFlow<UiState>  ←  ViewModel  ←  Repository (int
 
 ## 4. Data and persistence
 
-### Room — `noor.db`, schema version 1
+### Room — `noor.db`, schema version 2
 
 | Table | Used by | Phase |
 |---|---|---|
@@ -119,9 +123,22 @@ Composable screen  ←  StateFlow<UiState>  ←  ViewModel  ←  Repository (int
 | `locked_apps` | Reserved for Phase 9 | 9 |
 | `quran_progress`, `quran_bookmarks`, `tasbih_counters` | Where the reader stopped, ayah bookmarks, and each tasbih phrase's count, target and total (`QuranRepository`, `TasbihRepository`) | 5 ✅ |
 | `tasks` | Reserved for Phase 11 | 11 |
+| `smart_tools` | Smart Tools, one row per widget in the user's order: NOOR's by kind, an app's by its `appWidgetId` (unique), provider and user profile; each with its size (`SmartToolsRepository`) | 6 ✅ (v2) |
+| `first_run` | First-run steps this database has had (the default dock, Smart Tools' first widgets), one row each (`FirstRunDao`) | 6 ✅ (v2) |
 
-The reserved tables are empty and unused until their phase. They are in v1 so that the first
-public schema needs no migration for them. The exported schema JSON is in `core/database/schemas/`.
+The reserved tables are empty and unused until their phase. They were in v1 so that the first
+public schema needed no migration for them. The exported schema JSON for each version is in
+`core/database/schemas/`.
+
+**Migrations.** v1 → v2 is a Room `AutoMigration` (it only adds the two tables) with a spec,
+`NoorDatabase.From1To2`, that marks the default dock as done: a v1 database already had its first
+run. `NoorDatabaseMigrationTest` builds a v1 database from the committed v1 schema, fills every
+table, migrates it and checks every row and the v2 schema. There is no destructive fallback: a
+migration that is missing fails the build's tests, not the user's data.
+
+**First-run marks live in the database, not the settings.** A cloud backup brings the settings to a
+new phone without the database; a mark kept in the settings would tell that phone it already had a
+first run it never had (alpha06 did this with the dock, which stayed empty after a cloud restore).
 
 ### DataStore — `noor_settings.preferences_pb`
 
@@ -132,7 +149,9 @@ a bad value can never crash the home screen.
 ### Backup
 
 Cloud backup includes **settings only**. A user-started phone-to-phone transfer copies settings and
-the database. Details are in [BACKUP_RESTORE.md](BACKUP_RESTORE.md).
+the database. Other apps' widgets cannot move: their ids belong to Android on the old phone, so
+`SmartToolsRepository.reconcile()` drops them on the new one. Details are in
+[BACKUP_RESTORE.md](BACKUP_RESTORE.md).
 
 ## 5. Key flows
 
@@ -219,6 +238,41 @@ touch on the home surface (HomeGestureInput, outside everything else on Home)
   `HomeArrangement.movePage` and the same `arrange` transaction as drag and drop; deleting a page
   calls `HomeLayoutRepository.removeItems` (the apps stay installed). "Manage pages" in the customise
   sheet opens it without a pinch.
+
+### Smart Tools (Phase 6)
+
+```
+edge swipe / customise sheet / any gesture ─► HomeRoute.onOpenSmartTools ─► HomeActivity lays SmartToolsRoute over the home
+SmartToolsViewModel ◄─ SmartToolsRepository (Room) + PrayerRepository + QuranRepository + TasbihRepository
+                    ◄─ HijriConverter + TimeSource + BatteryStatus + NextAlarm + AppsRepository
+                    ◄─ WidgetHost (AppWidgetHost, HOST_ID 0x4E4F): providers, views, ids
+gallery ─► NOOR widget: SmartToolsRepository.addNoor
+        └► app widget: AddWidgetActivity ─► WidgetBinder: allocate id ─► bind (allowed before) or
+           ACTION_APPWIDGET_BIND (Android's consent) ─► the widget's setup screen, if it has one ─► addApp
+```
+
+* **One column, four sizes.** `WidgetFrame` turns the window width (at most 480 dp, so landscape
+  and large screens keep a phone-wide stack) into the four sizes; small widgets pair up side by side
+  (`SmartToolsLayout.rows`). `WidgetStack` computes every widget's slot in pixels (`StackLayout`)
+  and places each one at an offset that springs to its new slot, or follows the finger while it is
+  dragged. Widgets are composed in a fixed order, so a drag never recomposes a hosted app widget;
+  `WidgetStackLayoutTest` checks every slot and every drag step.
+* **NOOR's widgets** are Compose cards drawn from the same repositories as the home and the Islamic
+  Center, so they show the same prayer, Quran place and tasbih count. A tap opens what the widget
+  shows (`WidgetDestinations` names the Islamic Center page or the settings page); the tasbih counts
+  in place.
+* **Other apps' widgets** are `AppWidgetHostView`s in `AndroidView`, sized to their frame with
+  `updateAppWidgetSize`. They are told of updates only while Smart Tools is on screen
+  (`startListening` in a `LifecycleStartEffect`). Android owns the widget ids:
+  * a widget is added only after the id is bound and its setup screen, if any, has finished;
+  * every way out (consent refused, setup abandoned or failing, the activity closed half way, the
+    app removed) gives the id back (`deleteAppWidgetId`);
+  * `reconcile()` runs when the panel opens and when the installed widgets change: a widget whose app
+    is gone leaves the list, and an id Android holds for NOOR that no widget uses goes back.
+* **The first run** seeds six NOOR widgets once per database (`first_run`), and not over widgets a
+  device transfer brought.
+* **Arranging** works by long-press drag, by the widget's menu (size, the app widget's own settings,
+  remove), and by TalkBack custom actions (move up, move down, options, remove) on each widget.
 
 ### Prayer times
 
@@ -328,8 +382,10 @@ The state is refreshed on every resume, because the user can change it outside N
 Hilt. The modules are `CommonBindingsModule`, `CoroutinesModule` (core:common), `DatabaseModule`
 (core:database), `DataStoreModule` (core:datastore), `DataModule` (core:data, which binds every
 repository interface to its implementation) and `SearchModule` (core:search, which binds the search
-sources into a set; `feature:settings` and `feature:islamic` add one each). Broadcast receivers use
-a Hilt `@EntryPoint`. ViewModels use `@HiltViewModel`.
+sources into a set; `feature:settings` and `feature:islamic` add one each). `WidgetHostModule`
+(core:data) binds the real `AppWidgetHost` wrapper on its own, so tests replace it with
+`FakeWidgetHost`, which plays Android's widget service. Broadcast receivers use a Hilt
+`@EntryPoint`. ViewModels use `@HiltViewModel`.
 
 ## 8. Rules enforced in review
 

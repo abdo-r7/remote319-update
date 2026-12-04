@@ -1,7 +1,11 @@
-package com.noor.launcher.feature.home
+package com.noor.launcher.core.data
 
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.core.data.prayer.PrayerState
+import com.noor.launcher.core.data.prayer.displayDay
+import com.noor.launcher.core.data.prayer.isFriday
+import com.noor.launcher.core.data.prayer.isNext
+import com.noor.launcher.core.data.prayer.showsTomorrow
 import com.noor.launcher.core.model.HijriDate
 import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NextPrayer

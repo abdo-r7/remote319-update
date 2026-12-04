@@ -10,7 +10,6 @@ import com.noor.launcher.core.islamic.JavaTimeHijriConverter
 import com.noor.launcher.core.islamic.PrayerTimesCalculator
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.GestureAction
-import com.noor.launcher.core.model.HomeSettings
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NoorSettings
@@ -145,20 +144,19 @@ class HomeViewModelTest {
 
     @Test
     fun `first run fills the dock with the phone's default apps, once`() = runTest {
-        val settings = FakeSettingsRepository()
-        val vm = viewModel(settings)
+        val vm = viewModel()
         vm.uiState.test {
             val state = awaitUntil { it.dock.size == 4 }
             assertThat(state.dock.map { it.app }).containsExactly(phone, messages, browser, camera).inOrder()
             cancelAndIgnoreRemainingEvents()
         }
-        assertThat(settings.current.home.layoutSeeded).isTrue()
+        assertThat(layout.firstRunDone).isTrue()
     }
 
     @Test
     fun `an emptied layout is never re-seeded`() = runTest {
-        val settings = FakeSettingsRepository(NoorSettings(home = HomeSettings(layoutSeeded = true)))
-        val vm = viewModel(settings)
+        layout.firstRunDone = true
+        val vm = viewModel()
         vm.uiState.test {
             val state = awaitUntil { !it.isLoading }
             assertThat(state.dock).isEmpty()

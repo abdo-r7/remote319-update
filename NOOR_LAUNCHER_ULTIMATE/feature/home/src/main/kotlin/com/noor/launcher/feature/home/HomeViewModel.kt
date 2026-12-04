@@ -155,15 +155,11 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { seedFirstRunDock() }
     }
 
-    private suspend fun seedFirstRunDock() {
-        val settings = settingsRepository.settings.first()
-        if (settings.home.layoutSeeded) return
+    private suspend fun seedFirstRunDock() = layout.seedFirstRunDock {
         val catalog = apps.catalog.first { it.isLoaded }
-        val keys = defaultApps.dockPackages().mapNotNull { pkg ->
+        defaultApps.dockPackages().mapNotNull { pkg ->
             catalog.apps.firstOrNull { it.packageName == pkg && !it.isWorkProfile }?.key
         }
-        layout.seedDockIfEmpty(keys)
-        settingsRepository.update { it.copy(home = it.home.copy(layoutSeeded = true)) }
     }
 
     private fun build(base: Base, suggestionKeys: List<AppKey>, isDefault: Boolean): HomeUiState {

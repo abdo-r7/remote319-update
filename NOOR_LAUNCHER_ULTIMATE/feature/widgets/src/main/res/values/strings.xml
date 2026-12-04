@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart Tools: the panel -->
+    <string name="tools_title">الأدوات الذكية</string>
+    <string name="tools_search">بحث</string>
+    <string name="tools_edit">تعديل</string>
+    <string name="tools_done">تم</string>
+    <string name="tools_add">إضافة أداة</string>
+    <string name="tools_close">إغلاق الأدوات الذكية</string>
+    <string name="tools_empty_title">لا توجد أدوات بعد</string>
+    <string name="tools_empty_body">أضف أدوات نور أو أدوات تطبيقاتك لترى ما يهمّك بنظرة واحدة.</string>
+    <string name="tools_options">خيارات الأداة</string>
+    <string name="tools_remove_named">إزالة %1$s</string>
+    <string name="tools_remove_title">إزالة الأداة؟</string>
+    <string name="tools_remove_body">ستُزال «%1$s» من الأدوات الذكية، ويمكنك إضافتها مرة أخرى في أي وقت.</string>
+    <string name="tools_remove">إزالة</string>
+    <string name="tools_cancel">إلغاء</string>
+    <string name="tools_move_up">تحريك للأعلى</string>
+    <string name="tools_move_down">تحريك للأسفل</string>
+    <string name="tools_size">الحجم</string>
+    <string name="tools_size_small">صغير</string>
+    <string name="tools_size_slim">شريط</string>
+    <string name="tools_size_medium">متوسط</string>
+    <string name="tools_size_large">كبير</string>
+    <string name="tools_widget_settings">إعدادات الأداة</string>
+    <string name="tools_edit_tools">تعديل الأدوات الذكية</string>
+    <string name="tools_open_tasbih">فتح المسبحة</string>
+    <string name="tools_app_widget">أداة</string>
+    <string name="tools_unavailable">الأداة غير متاحة</string>
+    <string name="tools_unavailable_body">حُذف تطبيقها أو لم يعد يقدّمها.</string>
+    <string name="tools_editing_hint">اسحب الأداة لترتيبها، والمسها لتغيير حجمها.</string>
+
+    <!-- NOOR's widgets -->
+    <string name="widget_prayer">مواقيت الصلاة</string>
+    <string name="widget_prayer_about">الصلاة القادمة والوقت المتبقي ومواقيت اليوم.</string>
+    <string name="widget_clock">الساعة</string>
+    <string name="widget_clock_about">الوقت والتاريخان والمنبّه القادم.</string>
+    <string name="widget_quran">القرآن الكريم</string>
+    <string name="widget_quran_about">تابع القراءة من حيث توقفت.</string>
+    <string name="widget_calendar">التقويم الهجري</string>
+    <string name="widget_calendar_about">اليوم بالتاريخين، والأسبوع، والشهر بمناسباته.</string>
+    <string name="widget_battery">البطارية</string>
+    <string name="widget_battery_about">نسبة الشحن، وتقدير أندرويد لموعد الامتلاء.</string>
+    <string name="widget_tasbih">المسبحة</string>
+    <string name="widget_tasbih_about">سبّح بلمسة من غير أن تفتح شيئًا.</string>
+
+    <!-- Prayer -->
+    <string name="prayer_next">الصلاة القادمة</string>
+    <string name="prayer_set_location">حدّد موقعك ليحسب نور المواقيت.</string>
+    <string name="prayer_set_location_action">تحديد الموقع</string>
+    <string name="prayer_unavailable">لا تتوفر مواقيت الصلاة هنا اليوم.</string>
+    <string name="prayer_tomorrow">غدًا</string>
+    <string name="prayer_current_location">الموقع الحالي</string>
+    <string name="prayer_description">الصلاة القادمة %1$s، %2$s، %3$s</string>
+
+    <!-- Clock -->
+    <string name="clock_alarm">المنبّه</string>
+    <string name="clock_tomorrow">غدًا</string>
+    <string name="clock_description">الساعة %1$s، %2$s</string>
+    <string name="clock_alarm_description">المنبّه القادم %1$s</string>
+
+    <!-- Quran -->
+    <string name="quran_continue">تابع القراءة</string>
+    <string name="quran_start">ابدأ القراءة</string>
+    <string name="quran_start_body">يحفظ نور موضعك في المصحف تلقائيًا.</string>
+    <string name="quran_surah">سورة %1$s</string>
+    <string name="quran_ayah">الآية %1$s</string>
+    <string name="quran_juz_page">الجزء %1$s · صفحة %2$s</string>
+    <string name="quran_description">تابع القراءة، سورة %1$s، الآية %2$s</string>
+
+    <!-- Calendar -->
+    <string name="calendar_today">اليوم</string>
+    <plurals name="calendar_in_days">
+        <item quantity="zero">اليوم</item>
+        <item quantity="one">غدًا</item>
+        <item quantity="two">بعد يومين</item>
+        <item quantity="few">بعد %1$s أيام</item>
+        <item quantity="many">بعد %1$s يومًا</item>
+        <item quantity="other">بعد %1$s يوم</item>
+    </plurals>
+    <string name="calendar_description">%1$s، %2$s، الموافق %3$s</string>
+
+    <!-- Battery -->
+    <string name="battery_percent">%1$s٪</string>
+    <string name="battery_charging">يشحن</string>
+    <string name="battery_charging_wireless">يشحن لاسلكيًا</string>
+    <string name="battery_full">مشحونة بالكامل</string>
+    <string name="battery_on_battery">لا يشحن</string>
+    <string name="battery_low">البطارية منخفضة</string>
+    <string name="battery_full_in">تمتلئ %1$s</string>
+    <string name="battery_description">البطارية %1$s، %2$s</string>
+
+    <!-- Tasbih -->
+    <string name="tasbih_free">عدّاد حرّ</string>
+    <string name="tasbih_count_of">%1$s من %2$s</string>
+    <string name="tasbih_total">المجموع %1$s</string>
+    <string name="tasbih_tap">المس للعدّ</string>
+    <string name="tasbih_count">العدّ</string>
+    <string name="tasbih_description">%1$s، %2$s</string>
+
+    <!-- Widget gallery -->
+    <string name="gallery_title">إضافة أداة</string>
+    <string name="gallery_search">ابحث في الأدوات</string>
+    <string name="gallery_noor">أدوات نور</string>
+    <string name="gallery_apps">أدوات التطبيقات</string>
+    <string name="gallery_add">إضافة الأداة</string>
+    <string name="gallery_clear">مسح البحث</string>
+    <string name="gallery_close">إغلاق</string>
+    <string name="gallery_back">رجوع</string>
+    <plurals name="gallery_widgets_count">
+        <item quantity="zero">لا أدوات</item>
+        <item quantity="one">أداة واحدة</item>
+        <item quantity="two">أداتان</item>
+        <item quantity="few">%1$s أدوات</item>
+        <item quantity="many">%1$s أداة</item>
+        <item quantity="other">%1$s أداة</item>
+    </plurals>
+    <string name="gallery_no_results">لا توجد أداة بهذا الاسم.</string>
+    <string name="gallery_no_apps">لا تقدّم تطبيقاتك أدوات بعد.</string>
+    <string name="gallery_loading">جارٍ التحميل…</string>
+    <string name="gallery_consent_note">يطلب أندرويد إذنك في المرة الأولى التي تضيف فيها أداة تطبيق.</string>
+    <string name="gallery_weather_note">لا يعرض نور طقسًا من عنده: أضف أداة تطبيق الطقس الذي تثق به.</string>
+    <string name="gallery_preview">معاينة %1$s</string>
+</resources>

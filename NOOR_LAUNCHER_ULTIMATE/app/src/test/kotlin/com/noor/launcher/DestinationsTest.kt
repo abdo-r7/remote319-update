@@ -10,6 +10,7 @@ import com.noor.launcher.feature.islamic.IslamicScreen
 import com.noor.launcher.feature.islamic.IslamicSettingsLinks
 import com.noor.launcher.feature.settings.SettingsDestinations
 import com.noor.launcher.feature.settings.SettingsPage
+import com.noor.launcher.feature.widgets.WidgetDestinations
 import com.noor.launcher.islamic.IslamicActivity
 import org.junit.Test
 
@@ -26,6 +27,7 @@ class DestinationsTest {
             IslamicSettingsLinks.PRAYER to SettingsPage.Prayer,
             IslamicSettingsLinks.LOCATION to SettingsPage.Location,
             IslamicSettingsLinks.ALERTS to SettingsPage.PrayerAlerts,
+            WidgetDestinations.SETTINGS_LOCATION to SettingsPage.Location,
         ).forEach { (id, page) -> assertWithMessage(id).that(SettingsDestinations.fromId(id)).isEqualTo(page) }
     }
 
@@ -36,6 +38,17 @@ class DestinationsTest {
             HomeDestinations.ISLAMIC_PRAYERS to IslamicScreen.Prayers,
             HomeDestinations.ISLAMIC_QIBLA to IslamicScreen.Qibla,
             HomeDestinations.ISLAMIC_NIGHT to IslamicScreen.Night,
+        ).forEach { (id, screen) -> assertWithMessage(id).that(IslamicDestinations.parse(id)).isEqualTo(screen) }
+    }
+
+    @Test
+    fun `every Islamic Center page a Smart Tools widget opens exists`() {
+        mapOf(
+            WidgetDestinations.ISLAMIC_PRAYERS to IslamicScreen.Prayers,
+            WidgetDestinations.ISLAMIC_QURAN to IslamicScreen.Quran,
+            WidgetDestinations.quranReader(2, 255) to IslamicScreen.Reader(2, 255),
+            WidgetDestinations.ISLAMIC_TASBIH to IslamicScreen.Tasbih,
+            WidgetDestinations.ISLAMIC_CALENDAR to IslamicScreen.Calendar,
         ).forEach { (id, screen) -> assertWithMessage(id).that(IslamicDestinations.parse(id)).isEqualTo(screen) }
     }
 

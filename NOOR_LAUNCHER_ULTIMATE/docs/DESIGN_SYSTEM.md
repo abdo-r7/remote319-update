@@ -200,6 +200,22 @@ Rules that came out of that review:
 | Search bar height | 52 |
 | Glyph | 24 (small 18) |
 
+### Widget sizes (Smart Tools, `WidgetFrame` in `core:model`)
+
+Every widget in Smart Tools, NOOR's or another app's, takes one of four sizes, so the stack keeps
+one rhythm, as on iOS. The stack is the window less 16 dp on each side (never wider than 448 dp, for
+landscape and large screens), with 16 dp between widgets. On the HOT 60 Pro (408 dp wide):
+
+| Size | Shape | dp on the HOT 60 Pro |
+|---|---|---|
+| Small | square, half the stack less half a gap; two sit side by side | 180 × 180 |
+| Slim | full width, half a small one less half a gap (other apps' one-row widgets only) | 376 × 82 |
+| Medium | full width, as tall as a small one | 376 × 180 |
+| Large | full width, two small ones and the gap between them | 376 × 376 |
+
+An app's widget is offered only the sizes its app says it fits; one bigger than all of them gets
+Large and lays itself out as well as it can.
+
 ## 6. Shape
 
 - **Continuous corners.** `ContinuousRoundedShape` makes corners whose curvature eases into the
@@ -276,11 +292,15 @@ the jiggling icons of other platforms.
 
 ## 10. Iconography and imagery
 
-- **NoorIcons**: 56 glyphs drawn in code on a 24 dp grid with 1.75 dp rounded strokes (search, mic,
+- **NoorIcons**: 62 glyphs drawn in code on a 24 dp grid with 1.75 dp rounded strokes (search, mic,
   Quran, Qibla, tasbih, mosque, crescent, eight-pointed star, …). There is no icon font and no
-  extended Material icon library. Glyphs are tinted by the caller. All 56 are on the catalog's icon
-  page. Added in 1.0.0-alpha04 for search results: Person, Phone, Message, Document, Calculator,
-  Image, Play, Bolt (app shortcuts) and Copy.
+  extended Material icon library. Glyphs are tinted by the caller. All 62 are on the catalog's icon
+  page, and `CatalogCompletenessTest` fails if one is missing. Added:
+  - in 1.0.0-alpha04 for search results: Person, Phone, Message, Document, Calculator, Image, Play,
+    Bolt (app shortcuts) and Copy;
+  - in 1.0.0-alpha06 for the Islamic Center: BellOff, BookmarkFilled, Share and TextSize;
+  - in 1.0.0-alpha07 for Smart Tools: Widgets (two small tiles over a wide one, as the stack lays
+    them out) and Battery.
 - **App icon**: the Arabic letter ن (noon) drawn as a gold crescent bowl, with an eight-pointed star
   as its dot, on a Midnight Navy field with a soft Electric Blue glow. It is an adaptive icon, with a
   monochrome layer for Android 13+ themed icons. A 512 px render is in

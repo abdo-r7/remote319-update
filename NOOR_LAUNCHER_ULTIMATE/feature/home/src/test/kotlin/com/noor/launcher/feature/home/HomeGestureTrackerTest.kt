@@ -17,7 +17,6 @@ class HomeGestureTrackerTest {
     private fun oneFinger(
         path: List<Offset>,
         stepMillis: Long = 16,
-        rtl: Boolean = false,
         zone: StartZone = StartZone.NONE,
         blocked: Boolean = false,
         takenFrom: Int = Int.MAX_VALUE,
@@ -26,7 +25,7 @@ class HomeGestureTrackerTest {
         cancelled: Boolean = false,
         check: (HomeGestureTracker, Int) -> Unit = { _, _ -> },
     ): HomeGesture? {
-        val tracker = HomeGestureTracker(thresholds, rtl)
+        val tracker = HomeGestureTracker(thresholds)
         var time = 0L
         tracker.start(time, TouchPoint(0, path.first(), pressed = true), zone, blocked)
         path.drop(1).forEachIndexed { i, point ->
@@ -78,7 +77,7 @@ class HomeGestureTrackerTest {
 
     @Test
     fun `a slow start that ends in a quick flick counts, judged by the end`() {
-        val tracker = HomeGestureTracker(thresholds, rtl = false)
+        val tracker = HomeGestureTracker(thresholds)
         tracker.start(0, TouchPoint(0, middle, true), StartZone.NONE)
         var time = 0L
         var y = 0f
@@ -117,7 +116,7 @@ class HomeGestureTrackerTest {
     @Test
     fun `a page turn leaves nothing over and is never a gesture`() {
         assertThat(oneFinger(line(middle, middle + Offset(-600f, 0f), 20), takenFrom = 1)).isNull()
-        assertThat(oneFinger(line(middle, middle + Offset(600f, 0f), 20), takenFrom = 1, rtl = true)).isNull()
+        assertThat(oneFinger(line(middle, middle + Offset(600f, 0f), 20), takenFrom = 1)).isNull()
     }
 
     @Test
@@ -139,25 +138,23 @@ class HomeGestureTrackerTest {
     }
 
     @Test
-    fun `past the first page is a swipe to the right in a left-to-right layout`() {
+    fun `the movement the pages leave over at their end is an edge swipe named by the finger`() {
         val right = line(middle, middle + Offset(300f, 0f), 10)
-        assertThat(oneFinger(right, takenFrom = 0, leftovers = List(10) { Offset(30f, 0f) })).isEqualTo(HomeGesture.SWIPE_PAST_FIRST_PAGE)
+        assertThat(oneFinger(right, takenFrom = 0, leftovers = List(10) { Offset(30f, 0f) })).isEqualTo(HomeGesture.EDGE_SWIPE_RIGHT)
         val left = line(middle, middle + Offset(-300f, 0f), 10)
-        assertThat(oneFinger(left, takenFrom = 0, leftovers = List(10) { Offset(-30f, 0f) })).isEqualTo(HomeGesture.SWIPE_PAST_LAST_PAGE)
+        assertThat(oneFinger(left, takenFrom = 0, leftovers = List(10) { Offset(-30f, 0f) })).isEqualTo(HomeGesture.EDGE_SWIPE_LEFT)
     }
 
     @Test
-    fun `in Arabic the pages run the other way, and so do the two edge swipes`() {
-        val left = line(middle, middle + Offset(-300f, 0f), 10)
-        assertThat(oneFinger(left, rtl = true, takenFrom = 0, leftovers = List(10) { Offset(-30f, 0f) })).isEqualTo(HomeGesture.SWIPE_PAST_FIRST_PAGE)
+    fun `a sideways swipe the pages used only in part is no edge swipe`() {
         val right = line(middle, middle + Offset(300f, 0f), 10)
-        assertThat(oneFinger(right, rtl = true, takenFrom = 0, leftovers = List(10) { Offset(30f, 0f) })).isEqualTo(HomeGesture.SWIPE_PAST_LAST_PAGE)
+        assertThat(oneFinger(right, takenFrom = 0, leftovers = List(10) { Offset(3f, 0f) })).isNull()
     }
 
     @Test
     fun `a short edge swipe needs the speed of a flick`() {
         val quick = line(middle, middle + Offset(120f, 0f), 3)
-        assertThat(oneFinger(quick, stepMillis = 8, takenFrom = 0, leftovers = List(3) { Offset(40f, 0f) })).isEqualTo(HomeGesture.SWIPE_PAST_FIRST_PAGE)
+        assertThat(oneFinger(quick, stepMillis = 8, takenFrom = 0, leftovers = List(3) { Offset(40f, 0f) })).isEqualTo(HomeGesture.EDGE_SWIPE_RIGHT)
         assertThat(oneFinger(quick, stepMillis = 60, takenFrom = 0, leftovers = List(3) { Offset(40f, 0f) })).isNull()
     }
 
@@ -209,7 +206,7 @@ class HomeGestureTrackerTest {
         third: Offset? = null,
         check: (HomeGestureTracker) -> Unit = {},
     ): HomeGesture? {
-        val tracker = HomeGestureTracker(thresholds, rtl = false)
+        val tracker = HomeGestureTracker(thresholds)
         var time = 0L
         tracker.start(time, TouchPoint(0, a.first(), pressed = true), StartZone.NONE)
         time += 20
@@ -301,7 +298,7 @@ class HomeGestureTrackerTest {
 
     @Test
     fun `a second finger that lands during a one-finger swipe makes it a two-finger gesture`() {
-        val tracker = HomeGestureTracker(thresholds, rtl = false)
+        val tracker = HomeGestureTracker(thresholds)
         tracker.start(0, TouchPoint(0, left, true), StartZone.NONE)
         tracker.onEvent(16, listOf(TouchPoint(0, left + Offset(0f, 60f), true)))
         tracker.afterChildren(taken = false)

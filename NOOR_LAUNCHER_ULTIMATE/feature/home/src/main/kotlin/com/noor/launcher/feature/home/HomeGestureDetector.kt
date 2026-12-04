@@ -43,14 +43,13 @@ internal class HomeGestureInput {
      */
     suspend fun PointerInputScope.detect(
         enabled: () -> Boolean,
-        rtl: Boolean,
         edges: (Density) -> GestureEdges,
         onGesture: (HomeGesture) -> Unit,
     ) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val thresholds = GestureThresholds.forDensity(density, viewConfiguration.touchSlop)
-            val tracker = HomeGestureTracker(thresholds, rtl)
+            val tracker = HomeGestureTracker(thresholds)
             tracker.start(down.uptimeMillis, down.toPoint(), startZone(down.position, size, edges(this)), blocked = !enabled())
             this@HomeGestureInput.tracker = tracker
             var cancelled = false

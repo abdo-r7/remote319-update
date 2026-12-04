@@ -41,6 +41,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.data.prayer.PrayerState
+import com.noor.launcher.core.data.prayer.displayDay
+import com.noor.launcher.core.data.prayer.isFriday
+import com.noor.launcher.core.data.prayer.isNext
+import com.noor.launcher.core.data.prayer.showsTomorrow
 import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
@@ -55,6 +59,7 @@ import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.IconShape
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.NoorSettings
@@ -245,6 +250,7 @@ internal fun CustomizeSheet(
     onGestures: () -> Unit,
     onAllSettings: () -> Unit,
     onDismiss: () -> Unit,
+    onSmartTools: () -> Unit = {},
 ) {
     val appearance = settings.appearance
     NoorBottomSheet(onDismiss) {
@@ -268,6 +274,19 @@ internal fun CustomizeSheet(
                 subtitle = stringResource(R.string.home_customize_pages_sub),
                 icon = NoorIcons.Apps,
                 onClick = onManagePages,
+            )
+            GroupDivider()
+            // Here Smart Tools opens ready to add widgets. The swipe is named only while it opens them.
+            val widgetsSub = stringResource(R.string.home_customize_widgets_sub)
+            NavigationRow(
+                stringResource(R.string.home_customize_widgets),
+                subtitle = if (settings.gestures.edgeSwipeRight == GestureAction.OpenSmartTools) {
+                    "$widgetsSub. ${stringResource(R.string.home_customize_widgets_swipe)}"
+                } else {
+                    widgetsSub
+                },
+                icon = NoorIcons.Widgets,
+                onClick = onSmartTools,
             )
             GroupDivider()
             NavigationRow(

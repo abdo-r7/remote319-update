@@ -61,11 +61,14 @@ internal fun HomeGesture.nameRes(): Int = when (this) {
     HomeGesture.DOUBLE_TAP -> R.string.gesture_double_tap
     HomeGesture.LONG_PRESS -> R.string.gesture_long_press
     HomeGesture.PINCH_IN -> R.string.gesture_pinch
-    HomeGesture.SWIPE_PAST_FIRST_PAGE -> R.string.gesture_past_first
-    HomeGesture.SWIPE_PAST_LAST_PAGE -> R.string.gesture_past_last
+    HomeGesture.EDGE_SWIPE_RIGHT -> R.string.gesture_edge_right
+    HomeGesture.EDGE_SWIPE_LEFT -> R.string.gesture_edge_left
 }
 
-/** How to make the gesture. Which way the sideways ones go follows the direction of writing. */
+/**
+ * How to make the gesture. The sideways ones are named by the finger; where the pages end for
+ * that finger follows the direction of writing.
+ */
 @StringRes
 internal fun HomeGesture.howRes(rtl: Boolean): Int = when (this) {
     HomeGesture.SWIPE_UP -> R.string.gesture_swipe_up_how
@@ -74,8 +77,8 @@ internal fun HomeGesture.howRes(rtl: Boolean): Int = when (this) {
     HomeGesture.DOUBLE_TAP -> R.string.gesture_double_tap_how
     HomeGesture.LONG_PRESS -> R.string.gesture_long_press_how
     HomeGesture.PINCH_IN -> R.string.gesture_pinch_how
-    HomeGesture.SWIPE_PAST_FIRST_PAGE -> if (rtl) R.string.gesture_past_first_how_rtl else R.string.gesture_past_first_how_ltr
-    HomeGesture.SWIPE_PAST_LAST_PAGE -> if (rtl) R.string.gesture_past_last_how_rtl else R.string.gesture_past_last_how_ltr
+    HomeGesture.EDGE_SWIPE_RIGHT -> if (rtl) R.string.gesture_edge_right_how_rtl else R.string.gesture_edge_right_how_ltr
+    HomeGesture.EDGE_SWIPE_LEFT -> if (rtl) R.string.gesture_edge_left_how_rtl else R.string.gesture_edge_left_how_ltr
 }
 
 /** An action's name; a chosen app by its label (or as gone, when it is no longer installed). */

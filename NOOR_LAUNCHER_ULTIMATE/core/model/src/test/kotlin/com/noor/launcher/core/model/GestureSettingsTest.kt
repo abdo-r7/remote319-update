@@ -32,6 +32,15 @@ class GestureSettingsTest {
     }
 
     @Test
+    fun `swiping right opens Smart Tools, as the brief says, and swiping left waits for NOOR AI`() {
+        val defaults = GestureSettings()
+        assertThat(defaults.actionFor(HomeGesture.EDGE_SWIPE_RIGHT)).isEqualTo(GestureAction.OpenSmartTools)
+        assertThat(defaults.actionFor(HomeGesture.EDGE_SWIPE_LEFT)).isEqualTo(GestureAction.None)
+        assertThat(GestureAction.isOffered(GestureAction.OpenSmartTools)).isTrue()
+        assertThat(GestureAction.OpenSmartTools.needsGestureService).isFalse()
+    }
+
+    @Test
     fun `no default leads to a feature that isn't built`() {
         val defaults = GestureSettings()
         HomeGesture.entries.forEach { assertThat(GestureAction.isOffered(defaults.actionFor(it))).isTrue() }

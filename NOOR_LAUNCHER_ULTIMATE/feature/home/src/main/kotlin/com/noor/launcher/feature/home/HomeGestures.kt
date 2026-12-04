@@ -71,7 +71,7 @@ internal data class TouchPoint(val id: Long, val position: Offset, val pressed: 
  * * **One finger that something underneath took first** — the pages turning, a Today page that
  *   scrolls at large text sizes, an icon being dragged: those keep it. Only the movement they could
  *   not use, because they were already at their end ([addLeftover]), can still be a gesture:
- *   sideways past the first or last page, or up or down at the end of a scrolled page. So a page
+ *   sideways at either end of the pages, or up or down at the end of a scrolled page. So a page
  *   turn is never taken away.
  * * **Two fingers**: claimed the moment the second one lands ([preempts]), before the pages see
  *   it, so they don't turn under a pinch. On release: fingers that came together are a pinch,
@@ -84,10 +84,7 @@ internal data class TouchPoint(val id: Long, val position: Offset, val pressed: 
  *
  * Taps, double taps and long presses are recognised by the tap detector next to it.
  */
-internal class HomeGestureTracker(
-    private val thresholds: GestureThresholds,
-    private val rtl: Boolean,
-) {
+internal class HomeGestureTracker(private val thresholds: GestureThresholds) {
     enum class Mode { PENDING, VERTICAL, CHILD, TWO_FINGERS, MANY_FINGERS, IGNORED }
 
     var mode: Mode = Mode.PENDING
@@ -221,12 +218,12 @@ internal class HomeGestureTracker(
         if (abs(leftover.y) > abs(leftover.x)) return vertical(leftover, velocity)
         // Android's Back gesture area: a sideways swipe from there is Back's, never ours.
         if (startZone == StartZone.SIDE) return null
-        // Toward the page before: a finger moving right in a left-to-right layout, left in Arabic.
-        val backward = if (rtl) -leftover.x else leftover.x
-        val backwardSpeed = if (rtl) -velocity.x else velocity.x
+        // Named by the finger, whichever way the pages run: the pages leave sideways movement over
+        // only at their ends, so a right swipe here is at the Today page in a left-to-right layout
+        // and at the last page in Arabic.
         return when {
-            passes(backward, backwardSpeed) -> HomeGesture.SWIPE_PAST_FIRST_PAGE
-            passes(-backward, -backwardSpeed) -> HomeGesture.SWIPE_PAST_LAST_PAGE
+            passes(leftover.x, velocity.x) -> HomeGesture.EDGE_SWIPE_RIGHT
+            passes(-leftover.x, -velocity.x) -> HomeGesture.EDGE_SWIPE_LEFT
             else -> null
         }
     }

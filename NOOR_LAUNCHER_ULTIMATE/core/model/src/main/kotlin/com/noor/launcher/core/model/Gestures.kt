@@ -10,13 +10,15 @@ enum class HomeGesture {
     PINCH_IN,
 
     /**
-     * A sideways swipe on the first page toward a page before it, where there is none: to the
-     * right in a left-to-right layout, to the left in Arabic. Page turns are never taken from it.
+     * The finger moves right where the pages can go no further that way: on the Today page in a
+     * left-to-right layout, on the last page in Arabic (whose pages run right to left). Named by
+     * the finger, as the brief names it ("Swipe Right: Smart Tools"), so it means the same thing in
+     * both languages. Page turns are never taken from it.
      */
-    SWIPE_PAST_FIRST_PAGE,
+    EDGE_SWIPE_RIGHT,
 
-    /** The same past the last page: to the left in a left-to-right layout, to the right in Arabic. */
-    SWIPE_PAST_LAST_PAGE,
+    /** The finger moves left at the other end: on the last page in a left-to-right layout, on the Today page in Arabic. */
+    EDGE_SWIPE_LEFT,
 }
 
 /** What a gesture does. Persisted by [id]; [LaunchApp] carries its target. */
@@ -63,6 +65,9 @@ sealed interface GestureAction {
     data object OpenQibla : GestureAction { override val id = "qibla" }
     data object ToggleFlashlight : GestureAction { override val id = "flashlight" }
     data object OpenNightScreen : GestureAction { override val id = "night_screen" }
+
+    /** NOOR's Smart Tools: the widget panel (Phase 6). */
+    data object OpenSmartTools : GestureAction { override val id = "smart_tools" }
     data class LaunchApp(val app: AppKey) : GestureAction {
         override val id: String get() = PREFIX + app.flatten()
     }
@@ -76,7 +81,7 @@ sealed interface GestureAction {
             listOf(
                 None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings,
                 OpenControlCenter, LockScreen, HomeCustomization, PageOverview, OpenNoorSettings,
-                OpenIslamicCenter, OpenQibla, ToggleFlashlight, OpenNightScreen,
+                OpenIslamicCenter, OpenQibla, ToggleFlashlight, OpenNightScreen, OpenSmartTools,
             )
         }
 
@@ -88,7 +93,7 @@ sealed interface GestureAction {
          */
         val offered: List<GestureAction> by lazy {
             listOf(
-                None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings, LockScreen,
+                None, OpenAppLibrary, OpenSearch, OpenSmartTools, OpenNotifications, OpenQuickSettings, LockScreen,
                 HomeCustomization, PageOverview, OpenNoorSettings, OpenIslamicCenter, OpenQibla, OpenNightScreen,
             )
         }
@@ -112,10 +117,10 @@ data class GestureSettings(
     val doubleTap: GestureAction = GestureAction.None,
     val longPress: GestureAction = GestureAction.HomeCustomization,
     val pinchIn: GestureAction = GestureAction.PageOverview,
-    /** Smart Tools (brief: swipe right) is planned here for Phase 6. Nothing until then. */
-    val swipePastFirstPage: GestureAction = GestureAction.None,
-    /** NOOR AI (brief: swipe left) is planned here for Phase 7. Nothing until then. */
-    val swipePastLastPage: GestureAction = GestureAction.None,
+    /** Brief §5: "Swipe Right: Smart Tools". */
+    val edgeSwipeRight: GestureAction = GestureAction.OpenSmartTools,
+    /** Brief §5: "Swipe Left: NOOR AI", which arrives in Phase 7. Nothing until then. */
+    val edgeSwipeLeft: GestureAction = GestureAction.None,
     val haptics: Boolean = true,
 ) {
     fun actionFor(gesture: HomeGesture): GestureAction = when (gesture) {
@@ -125,8 +130,8 @@ data class GestureSettings(
         HomeGesture.DOUBLE_TAP -> doubleTap
         HomeGesture.LONG_PRESS -> longPress
         HomeGesture.PINCH_IN -> pinchIn
-        HomeGesture.SWIPE_PAST_FIRST_PAGE -> swipePastFirstPage
-        HomeGesture.SWIPE_PAST_LAST_PAGE -> swipePastLastPage
+        HomeGesture.EDGE_SWIPE_RIGHT -> edgeSwipeRight
+        HomeGesture.EDGE_SWIPE_LEFT -> edgeSwipeLeft
     }
 
     fun with(gesture: HomeGesture, action: GestureAction): GestureSettings = when (gesture) {
@@ -136,8 +141,8 @@ data class GestureSettings(
         HomeGesture.DOUBLE_TAP -> copy(doubleTap = action)
         HomeGesture.LONG_PRESS -> copy(longPress = action)
         HomeGesture.PINCH_IN -> copy(pinchIn = action)
-        HomeGesture.SWIPE_PAST_FIRST_PAGE -> copy(swipePastFirstPage = action)
-        HomeGesture.SWIPE_PAST_LAST_PAGE -> copy(swipePastLastPage = action)
+        HomeGesture.EDGE_SWIPE_RIGHT -> copy(edgeSwipeRight = action)
+        HomeGesture.EDGE_SWIPE_LEFT -> copy(edgeSwipeLeft = action)
     }
 
     /** Whether any gesture needs the optional gesture service. */

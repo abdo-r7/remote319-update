@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smart Tools: the panel -->
+    <string name="tools_title">Smart Tools</string>
+    <string name="tools_search">Search</string>
+    <string name="tools_edit">Edit</string>
+    <string name="tools_done">Done</string>
+    <string name="tools_add">Add a widget</string>
+    <string name="tools_close">Close Smart Tools</string>
+    <string name="tools_empty_title">No widgets yet</string>
+    <string name="tools_empty_body">Add NOOR\'s widgets or your apps\' widgets to see what matters at a glance.</string>
+    <string name="tools_options">Widget options</string>
+    <string name="tools_remove_named">Remove %1$s</string>
+    <string name="tools_remove_title">Remove widget?</string>
+    <string name="tools_remove_body">“%1$s” will leave Smart Tools. You can add it again any time.</string>
+    <string name="tools_remove">Remove</string>
+    <string name="tools_cancel">Cancel</string>
+    <string name="tools_move_up">Move up</string>
+    <string name="tools_move_down">Move down</string>
+    <string name="tools_size">Size</string>
+    <string name="tools_size_small">Small</string>
+    <string name="tools_size_slim">Strip</string>
+    <string name="tools_size_medium">Medium</string>
+    <string name="tools_size_large">Large</string>
+    <string name="tools_widget_settings">Widget settings</string>
+    <string name="tools_edit_tools">Edit Smart Tools</string>
+    <string name="tools_open_tasbih">Open tasbih</string>
+    <string name="tools_app_widget">Widget</string>
+    <string name="tools_unavailable">Widget unavailable</string>
+    <string name="tools_unavailable_body">Its app was removed or no longer offers it.</string>
+    <string name="tools_editing_hint">Drag a widget to move it, tap it to change its size.</string>
+
+    <!-- NOOR's widgets -->
+    <string name="widget_prayer">Prayer Times</string>
+    <string name="widget_prayer_about">The next prayer, the time left, and today\'s times.</string>
+    <string name="widget_clock">Clock</string>
+    <string name="widget_clock_about">The time, both dates and your next alarm.</string>
+    <string name="widget_quran">The Holy Quran</string>
+    <string name="widget_quran_about">Continue reading where you stopped.</string>
+    <string name="widget_calendar">Hijri Calendar</string>
+    <string name="widget_calendar_about">Today in both calendars, the week, and the month\'s occasions.</string>
+    <string name="widget_battery">Battery</string>
+    <string name="widget_battery_about">The charge, and Android\'s estimate of when it will be full.</string>
+    <string name="widget_tasbih">Tasbih</string>
+    <string name="widget_tasbih_about">Count your dhikr with a tap, without opening anything.</string>
+
+    <!-- Prayer -->
+    <string name="prayer_next">Next prayer</string>
+    <string name="prayer_set_location">Set your location so NOOR can work out the times.</string>
+    <string name="prayer_set_location_action">Set location</string>
+    <string name="prayer_unavailable">No prayer times here today.</string>
+    <string name="prayer_tomorrow">Tomorrow</string>
+    <string name="prayer_current_location">Current location</string>
+    <string name="prayer_description">Next prayer %1$s, %2$s, %3$s</string>
+
+    <!-- Clock -->
+    <string name="clock_alarm">Alarm</string>
+    <string name="clock_tomorrow">Tomorrow</string>
+    <string name="clock_description">It\'s %1$s, %2$s</string>
+    <string name="clock_alarm_description">Next alarm %1$s</string>
+
+    <!-- Quran -->
+    <string name="quran_continue">Continue reading</string>
+    <string name="quran_start">Start reading</string>
+    <string name="quran_start_body">NOOR keeps your place in the Quran for you.</string>
+    <string name="quran_surah">Surah %1$s</string>
+    <string name="quran_ayah">Ayah %1$s</string>
+    <string name="quran_juz_page">Juz %1$s · Page %2$s</string>
+    <string name="quran_description">Continue reading, Surah %1$s, ayah %2$s</string>
+
+    <!-- Calendar -->
+    <string name="calendar_today">Today</string>
+    <plurals name="calendar_in_days">
+        <item quantity="one">Tomorrow</item>
+        <item quantity="other">In %1$s days</item>
+    </plurals>
+    <string name="calendar_description">%1$s, %2$s, %3$s</string>
+
+    <!-- Battery -->
+    <string name="battery_percent">%1$s%%</string>
+    <string name="battery_charging">Charging</string>
+    <string name="battery_charging_wireless">Charging wirelessly</string>
+    <string name="battery_full">Fully charged</string>
+    <string name="battery_on_battery">Not charging</string>
+    <string name="battery_low">Battery low</string>
+    <string name="battery_full_in">Full %1$s</string>
+    <string name="battery_description">Battery %1$s, %2$s</string>
+
+    <!-- Tasbih -->
+    <string name="tasbih_free">Free count</string>
+    <string name="tasbih_count_of">%1$s of %2$s</string>
+    <string name="tasbih_total">Total %1$s</string>
+    <string name="tasbih_tap">Tap to count</string>
+    <string name="tasbih_count">Count</string>
+    <string name="tasbih_description">%1$s, %2$s</string>
+
+    <!-- Widget gallery -->
+    <string name="gallery_title">Add a widget</string>
+    <string name="gallery_search">Search widgets</string>
+    <string name="gallery_noor">NOOR widgets</string>
+    <string name="gallery_apps">App widgets</string>
+    <string name="gallery_add">Add widget</string>
+    <string name="gallery_clear">Clear search</string>
+    <string name="gallery_close">Close</string>
+    <string name="gallery_back">Back</string>
+    <plurals name="gallery_widgets_count">
+        <item quantity="one">1 widget</item>
+        <item quantity="other">%1$s widgets</item>
+    </plurals>
+    <string name="gallery_no_results">No widget by that name.</string>
+    <string name="gallery_no_apps">None of your apps offer widgets yet.</string>
+    <string name="gallery_loading">Loading…</string>
+    <string name="gallery_consent_note">Android asks for your permission the first time you add an app\'s widget.</string>
+    <string name="gallery_weather_note">NOOR shows no weather of its own: add the widget of a weather app you trust.</string>
+    <string name="gallery_preview">Preview of %1$s</string>
+</resources>

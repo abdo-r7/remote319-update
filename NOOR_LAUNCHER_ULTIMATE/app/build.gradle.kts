@@ -28,8 +28,8 @@ android {
 
     defaultConfig {
         applicationId = "com.noor.launcher"
-        versionCode = 10_006
-        versionName = "1.0.0-alpha06"
+        versionCode = 10_007
+        versionName = "1.0.0-alpha07"
         vectorDrawables.useSupportLibrary = false
     }
 
@@ -98,6 +98,7 @@ dependencies {
     implementation(project(":feature:appdrawer"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:islamic"))
+    implementation(project(":feature:widgets"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

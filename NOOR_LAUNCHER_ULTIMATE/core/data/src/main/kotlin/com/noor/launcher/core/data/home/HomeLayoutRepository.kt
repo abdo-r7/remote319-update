@@ -1,6 +1,8 @@
 package com.noor.launcher.core.data.home
 
+import com.noor.launcher.core.database.dao.FirstRunDao
 import com.noor.launcher.core.database.dao.LauncherItemDao
+import com.noor.launcher.core.database.entity.FirstRunEntity
 import com.noor.launcher.core.database.entity.LauncherItemEntity
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.HomeItem
@@ -16,8 +18,15 @@ import javax.inject.Singleton
 interface HomeLayoutRepository {
     val items: Flow<List<HomeItem>>
 
-    /** Fills the dock once, on first start only. */
+    /** Fills the dock with [defaults] if the home screen is empty. */
     suspend fun seedDockIfEmpty(defaults: List<AppKey>)
+
+    /**
+     * Fills an empty dock on this database's first run only: a new install, cleared data, or a
+     * phone restored from a cloud backup (which brings the settings back but not the layout).
+     * Never again after, so a dock the user emptied stays empty. [defaults] is asked only then.
+     */
+    suspend fun seedFirstRunDock(defaults: suspend () -> List<AppKey>)
 
     suspend fun addToDock(app: AppKey): Boolean
     suspend fun addToHome(app: AppKey, pageCapacity: Int): Int
@@ -61,6 +70,7 @@ interface HomeLayoutRepository {
 @Singleton
 class RoomHomeLayoutRepository @Inject constructor(
     private val dao: LauncherItemDao,
+    private val firstRun: FirstRunDao,
 ) : HomeLayoutRepository {
 
     private val mutex = Mutex()
@@ -74,6 +84,12 @@ class RoomHomeLayoutRepository @Inject constructor(
                 LauncherItemEntity(container = DOCK, containerId = 0, position = index, type = APP, appKey = key.flatten())
             },
         )
+    }
+
+    override suspend fun seedFirstRunDock(defaults: suspend () -> List<AppKey>) {
+        if (firstRun.isDone(FirstRunEntity.HOME_DOCK)) return
+        seedDockIfEmpty(defaults())
+        firstRun.markDone(FirstRunEntity(FirstRunEntity.HOME_DOCK))
     }
 
     override suspend fun addToDock(app: AppKey): Boolean = mutex.withLock {

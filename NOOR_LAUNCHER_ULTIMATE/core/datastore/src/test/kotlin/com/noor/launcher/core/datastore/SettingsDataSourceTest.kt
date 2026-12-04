@@ -1,6 +1,7 @@
 package com.noor.launcher.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
@@ -119,5 +120,28 @@ class SettingsDataSourceTest {
         assertThat(gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenQuickSettings)
         assertThat(gestures.doubleTap).isEqualTo(GestureAction.None)
         assertThat(gestures.swipeUp).isEqualTo(GestureAction.OpenAppLibrary)
+    }
+
+    @Test
+    fun `keys an older version wrote are dropped at the next save`() = runTest(UnconfinedTestDispatcher()) {
+        val file = tmp.newFile("alpha06.preferences_pb").also { it.delete() }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        val legacy = listOf(
+            booleanPreferencesKey("home.smart_tools"),
+            booleanPreferencesKey("home.ai_panel"),
+            // Restored from a cloud backup onto a new phone, this kept its first-run dock away.
+            booleanPreferencesKey("home.layout_seeded"),
+        )
+        val legacyEdges = listOf(stringPreferencesKey("gesture.past_first_page"), stringPreferencesKey("gesture.past_last_page"))
+        store.edit { p ->
+            legacy.forEach { p[it] = true }
+            legacyEdges.forEach { p[it] = "search" }
+        }
+
+        SettingsDataSource(store).update { it.copy(onboardingCompleted = true) }
+
+        val saved = store.data.first().asMap().keys.map { it.name }
+        assertThat(saved).containsNoneIn((legacy + legacyEdges).map { it.name })
+        assertThat(saved).contains("gesture.edge_right")
     }
 }

@@ -11,7 +11,6 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.noor.launcher.Shots.cairo
 import com.noor.launcher.core.data.islamic.AssetAdhkarRepository
 import com.noor.launcher.core.data.islamic.AssetQuranRepository
-import com.noor.launcher.core.data.islamic.IslamicAssets
 import com.noor.launcher.core.data.islamic.RoomTasbihRepository
 import com.noor.launcher.core.data.prayer.AlertPrecision
 import com.noor.launcher.core.data.prayer.PrayerAlertScheduler
@@ -61,7 +60,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -219,15 +217,5 @@ class IslamicScreenshotTest {
                 PrayerAlertsPage(onOpenLocation = {}, viewModel = vm)
             }
         }
-    }
-
-    /** The bundled texts, read from the source tree as the APK reads its assets. */
-    private object DiskAssets : IslamicAssets {
-        private val dir: File by lazy {
-            val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
-            File(root, "core/data/src/main/assets/islamic")
-        }
-
-        override fun read(name: String): String = File(dir, name).readText()
     }
 }

@@ -27,4 +27,6 @@ object DatabaseModule {
     @Provides fun quranUserDao(db: NoorDatabase) = db.quranUserDao()
     @Provides fun tasbihDao(db: NoorDatabase) = db.tasbihDao()
     @Provides fun taskDao(db: NoorDatabase) = db.taskDao()
+    @Provides fun smartToolDao(db: NoorDatabase) = db.smartToolDao()
+    @Provides fun firstRunDao(db: NoorDatabase) = db.firstRunDao()
 }

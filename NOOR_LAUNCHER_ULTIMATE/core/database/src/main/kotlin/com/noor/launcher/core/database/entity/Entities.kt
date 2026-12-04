@@ -102,3 +102,36 @@ data class TaskEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "due_at") val dueAt: Long? = null,
 )
+
+/**
+ * One widget in Smart Tools, at [position] in the stack (added in schema 2).
+ * `kind`: a NOOR widget's id, or "app" for another app's widget, which also has its
+ * `app_widget_id` (Android's id for it, bound to NOOR's widget host), its provider component and
+ * the serial number of the profile it belongs to.
+ */
+@Entity(
+    tableName = "smart_tools",
+    indices = [Index("position"), Index(value = ["app_widget_id"], unique = true)],
+)
+data class SmartToolEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val position: Int,
+    val kind: String,
+    val size: String,
+    @ColumnInfo(name = "app_widget_id") val appWidgetId: Int? = null,
+    val provider: String? = null,
+    @ColumnInfo(name = "user_serial") val userSerial: Long? = null,
+)
+
+/**
+ * A first-run step this database has had (added in schema 2): the default dock, Smart Tools' first
+ * widgets. Kept here and not with the settings because it describes this database: a cloud backup
+ * brings the settings to a new phone without the database, and that phone gets its own first run.
+ */
+@Entity(tableName = "first_run")
+data class FirstRunEntity(@PrimaryKey val step: String) {
+    companion object {
+        const val HOME_DOCK = "home_dock"
+        const val SMART_TOOLS = "smart_tools"
+    }
+}

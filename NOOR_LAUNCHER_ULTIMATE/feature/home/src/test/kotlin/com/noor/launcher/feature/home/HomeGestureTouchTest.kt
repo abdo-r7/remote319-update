@@ -65,8 +65,8 @@ class HomeGestureTouchTest {
         doubleTap = GestureAction.LockScreen,
         longPress = GestureAction.HomeCustomization,
         pinchIn = GestureAction.PageOverview,
-        swipePastFirstPage = GestureAction.OpenNoorSettings,
-        swipePastLastPage = GestureAction.OpenNotifications,
+        edgeSwipeRight = GestureAction.OpenNoorSettings,
+        edgeSwipeLeft = GestureAction.OpenNotifications,
     )
 
     private var gestures by mutableStateOf(allOn)
@@ -162,31 +162,31 @@ class HomeGestureTouchTest {
     }
 
     @Test
-    fun `swiping past the first page fires its gesture`() {
+    fun `swiping right on the Today page is the right edge swipe`() {
         show(page = 0)
         swipeAcross(0.2f, 0.75f, 0.8f, 0.75f)
-        assertThat(fired).containsExactly(HomeGesture.SWIPE_PAST_FIRST_PAGE)
+        assertThat(fired).containsExactly(HomeGesture.EDGE_SWIPE_RIGHT)
     }
 
     @Test
-    fun `in Arabic the first page is passed by swiping the other way`() {
+    fun `in Arabic the Today page is the right-hand end, so there it is the left edge swipe`() {
         show(LayoutDirection.Rtl, page = 0)
         swipeAcross(0.8f, 0.75f, 0.2f, 0.75f)
-        assertThat(fired).containsExactly(HomeGesture.SWIPE_PAST_FIRST_PAGE)
+        assertThat(fired).containsExactly(HomeGesture.EDGE_SWIPE_LEFT)
     }
 
     @Test
-    fun `swiping past the last page fires its gesture`() {
+    fun `swiping left on the last page is the left edge swipe`() {
         show(page = 2)
         swipeAcross(0.8f, 0.6f, 0.2f, 0.6f)
-        assertThat(fired).containsExactly(HomeGesture.SWIPE_PAST_LAST_PAGE)
+        assertThat(fired).containsExactly(HomeGesture.EDGE_SWIPE_LEFT)
     }
 
     @Test
-    fun `in Arabic the last page is passed by swiping the other way`() {
+    fun `in Arabic swiping right on the last page is the right edge swipe, so Smart Tools stays a right swipe`() {
         show(LayoutDirection.Rtl, page = 2)
         swipeAcross(0.2f, 0.6f, 0.8f, 0.6f)
-        assertThat(fired).containsExactly(HomeGesture.SWIPE_PAST_LAST_PAGE)
+        assertThat(fired).containsExactly(HomeGesture.EDGE_SWIPE_RIGHT)
     }
 
     @Test

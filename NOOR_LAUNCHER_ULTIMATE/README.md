@@ -3,9 +3,9 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha06 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
-و4 (Gesture Engine) و5 (Islamic Center) مبنية ومختبرة آليًا (420 اختبارًا ناجحًا). الفحص على الهاتف
-الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.0.0-alpha07 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) مبنية ومختبرة آليًا (487 اختبارًا ناجحًا). الفحص
+على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
 |---|---|---|---|---|---|
@@ -14,6 +14,10 @@
 | المركز الإسلامي | المصحف | الأذكار | السبحة | القبلة | شاشة الليل |
 |---|---|---|---|---|---|
 | ![المركز الإسلامي](app/src/test/screenshots/islamic_hub_ar.png) | ![المصحف](app/src/test/screenshots/islamic_reader_ar.png) | ![الأذكار](app/src/test/screenshots/islamic_adhkar_chapter_ar.png) | ![السبحة](app/src/test/screenshots/islamic_tasbih_ar.png) | ![القبلة](app/src/test/screenshots/islamic_qibla_ar.png) | ![شاشة الليل](app/src/test/screenshots/islamic_night_ar.png) |
+
+| الأدوات الذكية | ترتيب الأدوات | قائمة الأداة | معرض الأدوات | أداة الصلاة في المعرض | Smart Tools |
+|---|---|---|---|---|---|
+| ![الأدوات الذكية](app/src/test/screenshots/smart_tools_ar.png) | ![ترتيب الأدوات](app/src/test/screenshots/smart_tools_editing_ar.png) | ![قائمة الأداة](app/src/test/screenshots/smart_tools_menu_ar.png) | ![معرض الأدوات](app/src/test/screenshots/smart_tools_gallery_ar.png) | ![أداة الصلاة](app/src/test/screenshots/smart_tools_gallery_prayer_ar.png) | ![Smart Tools](app/src/test/screenshots/smart_tools_en.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -27,8 +31,12 @@
 - **مكتبة التطبيقات:** فئات تلقائية (منها "إسلامي") يمكنك تغييرها لأي تطبيق، وقائمة أ–ي.
 - **البحث الذكي:** في التطبيقات واختصاراتها، وإعدادات نور والهاتف، وآلة حاسبة، وجهات الاتصال
   والملفات إن شغّلتها. تطبيع عربي يجد "اذكار" في "أذكار"، وكله على الجهاز بلا إنترنت.
+- **الأدوات الذكية:** لوحة أدوات بجانب الصفحات، كشاشة الأدوات في iOS، تفتحها بالسحب عند طرف الصفحات.
+  ست أدوات من نور بلا إنترنت (مواقيت الصلاة، والساعة والمنبه القادم، والقرآن الكريم من حيث توقفت،
+  والتقويم الهجري، والبطارية، والمسبحة تعدّ من الأداة نفسها)، وأدوات أي تطبيق على هاتفك من معرض
+  بمعاينات حية. أربعة أحجام موحّدة، وترتيب بالسحب أو بقائمة الأداة أو بـ TalkBack.
 - **الإيماءات:** ثماني إيماءات على الرئيسية، ولكل منها إجراء تختاره: المكتبة، أو البحث، أو التخصيص،
-  أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
+  أو الأدوات الذكية، أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
   اختيارية تشرح نفسها قبل أن تشغّلها. مصممة لتترك لأندرويد وXOS إيماءاتهما.
 - **المركز الإسلامي:** القرآن الكريم بنص مشروع تنزيل كما هو وخط Amiri Quran، مع البحث والعلامات
   وموضع القراءة. وأذكار "حصن المسلم" برقم كل ذكر وعدّاد، والسبحة، والتقويم الهجري، وبوصلة القبلة،
@@ -84,9 +92,9 @@ tzdata (ملكية عامة). التفاصيل في [third_party/README.md](thir
 HOT 60 Pro (Android 15 / XOS 15).
 
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
-Room and DataStore, split into 15 modules. It has no internet permission, no ads and no analytics.
+Room and DataStore, split into 16 modules. It has no internet permission, no ads and no analytics.
 
-Version 1.0.0-alpha06 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha07 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -122,5 +130,14 @@ And Phase 5, Islamic Center:
   with the user's "Alarms & reminders" permission and never early without it,
 - every licence readable inside the app.
 
-All 420 automated tests pass. On-device QA is pending. Start with
+And Phase 6, Widgets:
+- Smart Tools, a widget panel beside the home pages, opened with a swipe where the pages end,
+- six NOOR widgets that work offline: prayer times, a clock with the next alarm, the Quran from
+  where the user stopped, the Hijri calendar, the battery, and a tasbih that counts from the widget,
+- other apps' widgets, added through Android's own consent and setup screens from a gallery of live
+  previews, with nothing left bound when the user backs out,
+- four shared sizes, and arranging by drag, by a widget's menu or with TalkBack,
+- the first database migration, which keeps every alpha06 user's data.
+
+All 487 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -24,6 +24,7 @@
     <string name="gesture_action_none">لا شيء</string>
     <string name="gesture_action_app_library">فتح مكتبة التطبيقات</string>
     <string name="gesture_action_search">فتح البحث</string>
+    <string name="gesture_action_smart_tools">فتح الأدوات الذكية</string>
     <string name="gesture_action_notifications">فتح الإشعارات</string>
     <string name="gesture_action_quick_settings">فتح الإعدادات السريعة</string>
     <string name="gesture_action_lock_screen">قفل الشاشة</string>

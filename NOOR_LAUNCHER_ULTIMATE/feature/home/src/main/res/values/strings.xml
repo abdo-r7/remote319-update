@@ -33,6 +33,9 @@
     <string name="home_customize_search_bar">شريط البحث في الأعلى</string>
     <string name="home_customize_pages">إدارة الصفحات</string>
     <string name="home_customize_pages_sub">رتّب الصفحات أو احذفها، أو أضف صفحة جديدة</string>
+    <string name="home_customize_widgets">الأدوات الذكية</string>
+    <string name="home_customize_widgets_sub">أضف أدوات نور وأدوات تطبيقاتك ورتّبها</string>
+    <string name="home_customize_widgets_swipe">تفتحها أيضًا بالسحب لليمين عند طرف الصفحات</string>
     <string name="home_customize_gestures">الإيماءات</string>
     <string name="home_customize_gestures_sub">اختر ما تفعله كل إيماءة على الشاشة الرئيسية</string>
     <string name="home_customize_all_settings">كل الإعدادات</string>

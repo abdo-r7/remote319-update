@@ -74,11 +74,11 @@ class SettingsViewModelTest {
     fun `each gesture keeps the action chosen for it, an app included`() = runTest {
         val vm = viewModel()
         vm.setGestureAction(HomeGesture.DOUBLE_TAP, GestureAction.LockScreen)
-        vm.setGestureAction(HomeGesture.SWIPE_PAST_LAST_PAGE, GestureAction.LaunchApp(quran.key))
+        vm.setGestureAction(HomeGesture.EDGE_SWIPE_LEFT, GestureAction.LaunchApp(quran.key))
         vm.uiState.test {
-            val gestures = awaitUntil { it.settings.gestures.swipePastLastPage is GestureAction.LaunchApp }.settings.gestures
+            val gestures = awaitUntil { it.settings.gestures.edgeSwipeLeft is GestureAction.LaunchApp }.settings.gestures
             assertThat(gestures.doubleTap).isEqualTo(GestureAction.LockScreen)
-            assertThat(gestures.swipePastLastPage).isEqualTo(GestureAction.LaunchApp(quran.key))
+            assertThat(gestures.edgeSwipeLeft).isEqualTo(GestureAction.LaunchApp(quran.key))
             assertThat(gestures.swipeUp).isEqualTo(GestureAction.OpenAppLibrary)
             cancelAndIgnoreRemainingEvents()
         }

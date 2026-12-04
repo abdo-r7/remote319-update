@@ -183,6 +183,15 @@ class FakeHomeLayoutRepository : HomeLayoutRepository {
             .mapIndexed { i, key -> HomeItem.App(nextId++, ItemContainer.Dock, i, key) }
     }
 
+    /** Whether this layout's first run has been done, as the database records it. */
+    var firstRunDone = false
+
+    override suspend fun seedFirstRunDock(defaults: suspend () -> List<AppKey>) {
+        if (firstRunDone) return
+        seedDockIfEmpty(defaults())
+        firstRunDone = true
+    }
+
     override suspend fun addToDock(app: AppKey): Boolean {
         val dock = state.value.filter { it.container == ItemContainer.Dock }
         if (dock.any { it is HomeItem.App && it.appKey == app }) return true

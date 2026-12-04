@@ -53,6 +53,10 @@
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
+        <!-- Apps' widgets (their AppWidgetProvider receivers), for Smart Tools' gallery. -->
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
     </queries>
 
     <application
@@ -102,6 +106,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Adds an app's widget to Smart Tools: Android's consent dialog, then the widget's setup. -->
+        <activity
+            android:name=".widgets.AddWidgetActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.NoorLauncher.Invisible" />
 
         <!-- The Islamic Center, in its own task. Opened from its icon (the alias below), from home
              gestures, its shortcuts and search; it is not exported itself. -->

@@ -2,17 +2,20 @@ package com.noor.launcher.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import com.noor.launcher.core.database.entity.AppOverrideEntity
 import com.noor.launcher.core.database.entity.AppUsageEntity
+import com.noor.launcher.core.database.entity.FirstRunEntity
 import com.noor.launcher.core.database.entity.HiddenAppEntity
 import com.noor.launcher.core.database.entity.LaunchEventEntity
 import com.noor.launcher.core.database.entity.LauncherItemEntity
 import com.noor.launcher.core.database.entity.LockedAppEntity
 import com.noor.launcher.core.database.entity.SearchHistoryEntity
+import com.noor.launcher.core.database.entity.SmartToolEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -180,4 +183,49 @@ interface SearchHistoryDao {
 
     @Query("DELETE FROM search_history")
     suspend fun clear()
+}
+
+@Dao
+interface SmartToolDao {
+    @Query("SELECT * FROM smart_tools ORDER BY position ASC, id ASC")
+    fun observeAll(): Flow<List<SmartToolEntity>>
+
+    @Query("SELECT * FROM smart_tools ORDER BY position ASC, id ASC")
+    suspend fun getAll(): List<SmartToolEntity>
+
+    @Query("SELECT * FROM smart_tools WHERE id = :id")
+    suspend fun get(id: Long): SmartToolEntity?
+
+    @Query("SELECT COALESCE(MAX(position), -1) FROM smart_tools")
+    suspend fun lastPosition(): Int
+
+    @Insert
+    suspend fun insert(entity: SmartToolEntity): Long
+
+    @Query("UPDATE smart_tools SET size = :size WHERE id = :id")
+    suspend fun setSize(id: Long, size: String)
+
+    @Query("UPDATE smart_tools SET position = :position WHERE id = :id")
+    suspend fun setPosition(id: Long, position: Int)
+
+    @Query("DELETE FROM smart_tools WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM smart_tools WHERE app_widget_id IN (:appWidgetIds)")
+    suspend fun deleteAppWidgets(appWidgetIds: List<Int>)
+
+    /** Rewrites every position in the given order (ids not listed keep theirs). */
+    @Transaction
+    suspend fun reorder(ids: List<Long>) {
+        ids.forEachIndexed { index, id -> setPosition(id, index) }
+    }
+}
+
+@Dao
+interface FirstRunDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM first_run WHERE step = :step)")
+    suspend fun isDone(step: String): Boolean
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markDone(entity: FirstRunEntity)
 }

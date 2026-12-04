@@ -12,7 +12,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,8 +40,10 @@ import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.feature.appdrawer.AppLibraryRoute
 import com.noor.launcher.feature.home.HomeRoute
+import com.noor.launcher.feature.widgets.SmartToolsRoute
 import com.noor.launcher.islamic.IslamicActivity
 import com.noor.launcher.settings.SettingsActivity
+import com.noor.launcher.widgets.AddWidgetActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -47,8 +51,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * NOOR's home activity (ROLE_HOME). One window hosts the home screen and the App Library
- * overlay so that opening the library never starts a new activity.
+ * NOOR's home activity (ROLE_HOME). One window hosts the home screen, Smart Tools and the App
+ * Library, so that opening either never starts a new activity.
  */
 @AndroidEntryPoint
 class HomeActivity : ComponentActivity() {
@@ -139,6 +143,8 @@ private fun HomeActivity.NoorShell(
 ) {
     val dark = settings.isDarkTheme()
     var libraryOpen by rememberSaveable { mutableStateOf(false) }
+    var toolsOpen by rememberSaveable { mutableStateOf(false) }
+    var toolsEditing by rememberSaveable { mutableStateOf(false) }
     var searchRequest by rememberSaveable { mutableIntStateOf(0) }
     var initialQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var instantClose by remember { mutableStateOf(false) }
@@ -147,6 +153,7 @@ private fun HomeActivity.NoorShell(
         if (homeResets > 0) {
             instantClose = instantReset
             libraryOpen = false
+            toolsOpen = false
         }
     }
     // The home screen sits on NOOR's night-blue sky (or a scrimmed system wallpaper), so its bars
@@ -174,9 +181,42 @@ private fun HomeActivity.NoorShell(
                     },
                     onOpenSettings = onOpenSettings,
                     onOpenIslamic = onOpenIslamic,
+                    onOpenSmartTools = { editing ->
+                        toolsEditing = editing
+                        instantClose = false
+                        toolsOpen = true
+                    },
+                    covered = libraryOpen || toolsOpen,
                 )
             }
             val motion = Noor.motion
+            // Smart Tools comes in from the left in both languages, as the swipe that opens it.
+            AnimatedVisibility(
+                visible = toolsOpen,
+                enter = slideInHorizontally(motion.emphasized()) { -it },
+                exit = if (instantClose) ExitTransition.None else slideOutHorizontally(motion.standard()) { -it },
+            ) {
+                NoorAppTheme(settings, icons, reduceMotion, darkTheme = true) {
+                    SmartToolsRoute(
+                        open = toolsOpen,
+                        startEditing = toolsEditing,
+                        onClose = {
+                            instantClose = false
+                            toolsOpen = false
+                        },
+                        onOpenSearch = {
+                            toolsOpen = false
+                            initialQuery = null
+                            searchRequest++
+                            instantClose = false
+                            libraryOpen = true
+                        },
+                        onOpenIslamic = onOpenIslamic,
+                        onOpenSettings = { destination -> onOpenSettings(destination) },
+                        onAddAppWidget = { provider, size -> startActivity(AddWidgetActivity.intent(this@NoorShell, provider, size)) },
+                    )
+                }
+            }
             AnimatedVisibility(
                 visible = libraryOpen,
                 enter = slideInVertically(motion.emphasized()) { it / 8 } + fadeIn(motion.standard()),

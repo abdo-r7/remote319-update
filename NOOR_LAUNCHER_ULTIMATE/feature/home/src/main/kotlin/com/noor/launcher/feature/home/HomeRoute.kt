@@ -66,8 +66,12 @@ fun HomeRoute(
     onOpenSearch: (initialQuery: String?) -> Unit,
     onOpenSettings: (destination: String?) -> Unit,
     onOpenIslamic: (destination: String) -> Unit,
+    /** Opens Smart Tools; [editing] opens it ready to add and arrange widgets. */
+    onOpenSmartTools: (editing: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     homeResetSignal: Int = 0,
+    /** The App Library or Smart Tools is over the home. */
+    covered: Boolean = false,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,6 +90,7 @@ fun HomeRoute(
     val openSearch by rememberUpdatedState(onOpenSearch)
     val openSettings by rememberUpdatedState(onOpenSettings)
     val openIslamic by rememberUpdatedState(onOpenIslamic)
+    val openSmartTools by rememberUpdatedState(onOpenSmartTools)
 
     // Any Home press closes NOOR's own sheets and menus, like a system launcher.
     LaunchedEffect(homeResetSignal) {
@@ -152,6 +157,7 @@ fun HomeRoute(
                     GestureAction.None -> Unit
                     GestureAction.OpenAppLibrary -> openLibrary()
                     GestureAction.OpenSearch -> openSearch(null)
+                    GestureAction.OpenSmartTools -> openSmartTools(false)
                     GestureAction.OpenNotifications, GestureAction.OpenQuickSettings, GestureAction.LockScreen ->
                         when (viewModel.performSystemAction(action)) {
                             SystemActionResult.DONE -> Unit
@@ -202,7 +208,7 @@ fun HomeRoute(
         )
     }
 
-    HomeScreen(state, callbacks, homePressSignal, modifier, editing = editing, edit = edit, overview = overview)
+    HomeScreen(state, callbacks, homePressSignal, modifier, editing = editing, edit = edit, overview = overview, covered = covered)
 
     val menuApp = menu?.first
     val menuShortcuts by produceState(emptyList<AppShortcut>(), menuApp) {
@@ -257,6 +263,7 @@ fun HomeRoute(
             onArrange = { showCustomize = false; editing = true },
             onManagePages = { showCustomize = false; overview = true },
             onGestures = { showCustomize = false; onOpenSettings(HomeDestinations.SETTINGS_GESTURES) },
+            onSmartTools = { showCustomize = false; onOpenSmartTools(true) },
             onAllSettings = { showCustomize = false; onOpenSettings(null) },
             onDismiss = { showCustomize = false },
         )

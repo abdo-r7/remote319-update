@@ -81,10 +81,6 @@ data class HomeSettings(
     val showIslamicShortcuts: Boolean = true,
     /** Adaptive Home: local, on-device suggestions from NOOR's own launch history. */
     val smartSuggestions: Boolean = true,
-    val smartToolsPanel: Boolean = true,
-    val aiPanel: Boolean = true,
-    /** Set once the first-run dock has been filled, so an emptied layout is never re-seeded. */
-    val layoutSeeded: Boolean = false,
 )
 
 data class PrivacySettings(

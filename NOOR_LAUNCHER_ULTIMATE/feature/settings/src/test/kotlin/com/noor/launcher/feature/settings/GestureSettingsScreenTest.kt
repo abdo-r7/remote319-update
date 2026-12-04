@@ -117,9 +117,9 @@ class GestureSettingsScreenTest {
 
     @Test
     fun `a gesture can open an app chosen from the list`() {
-        tap("السحب بعد الصفحة الأخيرة")
-        // Right to left: past the last page is a swipe to the right.
-        compose.onNodeWithText("في الصفحة الأخيرة، اسحب نحو اليمين", substring = true).assertIsDisplayed()
+        tap("السحب لليسار عند طرف الصفحات")
+        // Right to left: the pages end on the left at the Today page.
+        compose.onNodeWithText("في صفحة «اليوم»، اسحب نحو اليسار", substring = true).assertIsDisplayed()
         tap("فتح تطبيق…")
         compose.onNode(hasSetTextAction()).performTextInput("لا يوجد")
         compose.onNodeWithText("لا يوجد تطبيق بهذا الاسم").assertIsDisplayed()
@@ -129,10 +129,10 @@ class GestureSettingsScreenTest {
 
     @Test
     fun `picking the app returns to the list of gestures`() {
-        tap("السحب بعد الصفحة الأخيرة")
+        tap("السحب لليسار عند طرف الصفحات")
         tap("فتح تطبيق…")
         tap("القرآن")
-        assertThat(saved().swipePastLastPage).isEqualTo(GestureAction.LaunchApp(quran.key))
+        assertThat(saved().edgeSwipeLeft).isEqualTo(GestureAction.LaunchApp(quran.key))
         scrollTo("فتح القرآن")
         compose.onNodeWithText("فتح القرآن").assertIsDisplayed()
     }

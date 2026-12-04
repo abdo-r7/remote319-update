@@ -6,6 +6,8 @@ plugins {
 
 android {
     namespace = "com.noor.launcher.core.database"
+    // The committed schemas, for MigrationTestHelper in the JVM tests.
+    sourceSets["test"].assets.directories.add("$projectDir/schemas")
 }
 
 dependencies {

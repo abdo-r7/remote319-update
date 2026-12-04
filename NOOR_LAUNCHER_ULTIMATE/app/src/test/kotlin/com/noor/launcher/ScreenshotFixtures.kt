@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.noor.launcher.core.common.text.BidiText
 import com.noor.launcher.core.common.text.MatchRank
 import com.noor.launcher.core.data.apps.IconRepository
+import com.noor.launcher.core.data.islamic.IslamicAssets
 import com.noor.launcher.core.data.location.LocationRepository
 import com.noor.launcher.core.data.prayer.PrayerRepository
 import com.noor.launcher.core.data.prayer.PrayerState
@@ -65,12 +66,13 @@ import com.noor.launcher.feature.home.HomeEntry
 import com.noor.launcher.feature.home.HomeUiState
 import com.noor.launcher.feature.home.SkyState
 import com.noor.launcher.feature.settings.SettingsViewModel
+import org.robolectric.RuntimeEnvironment
+import java.io.File
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.robolectric.RuntimeEnvironment
 
 /**
  * Shared data for the screenshot tests: sample apps (neutral tiles, never real brand artwork),
@@ -251,7 +253,7 @@ internal object Shots {
         override fun forget() = Unit
     }
 
-    const val VERSION = "1.0.0-alpha06"
+    const val VERSION = "1.0.0-alpha07"
 }
 
 /** Search screens shared by several screenshot classes. */
@@ -355,4 +357,14 @@ internal object SampleIcons : IconRepository {
         canvas.drawText(letter, size / 2f, size / 2f - (text.descent() + text.ascent()) / 2f, text)
         return bitmap
     }
+}
+
+/** The bundled Islamic texts, read from the source tree as the APK reads its assets. */
+internal object DiskAssets : IslamicAssets {
+    private val dir: File by lazy {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
+        File(root, "core/data/src/main/assets/islamic")
+    }
+
+    override fun read(name: String): String = File(dir, name).readText()
 }

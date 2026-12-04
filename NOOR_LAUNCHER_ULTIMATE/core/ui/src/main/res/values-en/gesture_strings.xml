@@ -24,6 +24,7 @@
     <string name="gesture_action_none">Nothing</string>
     <string name="gesture_action_app_library">Open App Library</string>
     <string name="gesture_action_search">Open search</string>
+    <string name="gesture_action_smart_tools">Open Smart Tools</string>
     <string name="gesture_action_notifications">Open notifications</string>
     <string name="gesture_action_quick_settings">Open Quick Settings</string>
     <string name="gesture_action_lock_screen">Lock the screen</string>

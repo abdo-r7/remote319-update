@@ -30,7 +30,7 @@ class HomeLayoutRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), NoorDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        repo = RoomHomeLayoutRepository(db.launcherItemDao())
+        repo = RoomHomeLayoutRepository(db.launcherItemDao(), db.firstRunDao())
     }
 
     @After
@@ -61,6 +61,20 @@ class HomeLayoutRepositoryTest {
 
         repo.seedDockIfEmpty(listOf(key("z")))
         assertThat(dock()).containsExactly("a", "b", "c", "d").inOrder()
+    }
+
+    @Test
+    fun `the first-run dock is filled once per database, asking for its apps only then`() = runTest {
+        var asked = 0
+        repo.seedFirstRunDock { asked++; listOf(key("a"), key("b")) }
+        assertThat(dock()).containsExactly("a", "b").inOrder()
+
+        // The user empties the dock: it is never filled again, and the apps are not even looked up.
+        repo.items.first().forEach { repo.remove(it.id) }
+        repo.seedFirstRunDock { asked++; listOf(key("c")) }
+
+        assertThat(dock()).isEmpty()
+        assertThat(asked).isEqualTo(1)
     }
 
     @Test

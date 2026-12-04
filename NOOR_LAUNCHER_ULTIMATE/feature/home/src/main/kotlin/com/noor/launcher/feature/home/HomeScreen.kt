@@ -166,8 +166,8 @@ data class HomeEditCallbacks(
  * The home surface: wallpaper, search pill, pages (Today + app pages) and the dock.
  *
  * Touch rules: sideways swipes belong to the pages. The home gestures (swipes up and down, two
- * fingers, pinch, double tap and long press on empty space, and swiping past the first or last
- * page) go to [HomeCallbacks.onGesture] when the user gave them an action; see [HomeGestureTracker]
+ * fingers, pinch, double tap and long press on empty space, and a swipe right or left where the
+ * pages end) go to [HomeCallbacks.onGesture] when the user gave them an action; see [HomeGestureTracker]
  * for how they stay clear of page turns, icons and Android's own gestures. Long-pressing an icon
  * lifts it: let go to open its menu, or move to drag it — onto a slot, into the dock, or onto
  * another app to make a folder. Dragging switches to edit mode ([editing]), which keeps the
@@ -184,6 +184,8 @@ fun HomeScreen(
     edit: HomeEditCallbacks = HomeEditCallbacks.None,
     initialPage: Int = 0,
     overview: Boolean = false,
+    /** Another screen (the App Library, Smart Tools) covers the home: its sky rests, TalkBack skips it. */
+    covered: Boolean = false,
 ) {
     // On the user's own photo: solid cards and shadowed text (see WallpaperLegibility.kt).
     // NOOR's sky has measured contrast and needs neither.
@@ -193,7 +195,7 @@ fun HomeScreen(
         LocalOnPhotoWallpaper provides onPhoto,
         LocalNoorColors provides if (onPhoto) colors.forPhotoWallpaper() else colors,
     ) {
-        HomeScreenContent(state, callbacks, homePressSignal, modifier, editing, edit, initialPage, overview)
+        HomeScreenContent(state, callbacks, homePressSignal, modifier, editing, edit, initialPage, overview, covered)
     }
 }
 
@@ -211,6 +213,7 @@ private fun HomeScreenContent(
     edit: HomeEditCallbacks,
     initialPage: Int,
     overview: Boolean,
+    covered: Boolean,
 ) {
     val appearance = state.settings.appearance
     val iconSize = NoorSizes.appIcon * (appearance.iconScalePercent / 100f)
@@ -229,7 +232,6 @@ private fun HomeScreenContent(
     val gestureInput = remember { HomeGestureInput() }
     val systemGestureInsets = WindowInsets.systemGestures
     val safeDrawingInsets = WindowInsets.safeDrawing
-    val rtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
     val fire = remember {
         { gesture: HomeGesture ->
             if (currentGestures.actionFor(gesture) != GestureAction.None) {
@@ -255,6 +257,7 @@ private fun HomeScreenContent(
     Box(
         modifier
             .fillMaxSize()
+            .then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)
             .onGloballyPositioned { drag.root = it }
             // Sees every event before the children while an icon is held, so the pager and the
             // swipe gestures stay still and the icon's tap doesn't fire on release.
@@ -291,7 +294,8 @@ private fun HomeScreenContent(
                 phase = state.sky.phase,
                 moonIllumination = state.sky.moonIllumination,
                 moonWaxing = state.sky.moonWaxing,
-                animated = appearance.animatedWallpaper && !Noor.motion.reduced,
+                // Nothing animates where no one can see it.
+                animated = appearance.animatedWallpaper && !Noor.motion.reduced && !covered,
             )
         } else {
             SystemWallpaperScrim()
@@ -303,11 +307,10 @@ private fun HomeScreenContent(
                 .then(if (overview) Modifier.clearAndSetSemantics { } else Modifier)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .nestedScroll(gestureInput.leftovers)
-                .pointerInput(gestureInput, rtlLayout) {
+                .pointerInput(gestureInput) {
                     with(gestureInput) {
                         detect(
                             enabled = { !isEditing && !drag.isActive },
-                            rtl = rtlLayout,
                             edges = { gestureEdges(it, systemGestureInsets, safeDrawingInsets) },
                             onGesture = fire,
                         )

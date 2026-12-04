@@ -33,6 +33,9 @@
     <string name="home_customize_search_bar">Search bar at the top</string>
     <string name="home_customize_pages">Manage pages</string>
     <string name="home_customize_pages_sub">Reorder or delete pages, or add a new one</string>
+    <string name="home_customize_widgets">Smart Tools</string>
+    <string name="home_customize_widgets_sub">Add and arrange NOOR’s widgets and your apps’ widgets</string>
+    <string name="home_customize_widgets_swipe">A swipe right where the pages end opens them too</string>
     <string name="home_customize_gestures">Gestures</string>
     <string name="home_customize_gestures_sub">Choose what each home-screen gesture does</string>
     <string name="home_customize_all_settings">All settings</string>

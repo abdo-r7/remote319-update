@@ -79,9 +79,6 @@ class SettingsDataSource @Inject constructor(
                 showPrayerCard = p[K.showPrayerCard] ?: d.home.showPrayerCard,
                 showIslamicShortcuts = p[K.showIslamicShortcuts] ?: d.home.showIslamicShortcuts,
                 smartSuggestions = p[K.smartSuggestions] ?: d.home.smartSuggestions,
-                smartToolsPanel = p[K.smartToolsPanel] ?: d.home.smartToolsPanel,
-                aiPanel = p[K.aiPanel] ?: d.home.aiPanel,
-                layoutSeeded = p[K.layoutSeeded] ?: false,
             ),
             gestures = GestureSettings(
                 swipeUp = p.action(K.gSwipeUp, d.gestures.swipeUp),
@@ -90,8 +87,8 @@ class SettingsDataSource @Inject constructor(
                 doubleTap = p.action(K.gDoubleTap, d.gestures.doubleTap),
                 longPress = p.action(K.gLongPress, d.gestures.longPress),
                 pinchIn = p.action(K.gPinch, d.gestures.pinchIn),
-                swipePastFirstPage = p.action(K.gPastFirst, d.gestures.swipePastFirstPage),
-                swipePastLastPage = p.action(K.gPastLast, d.gestures.swipePastLastPage),
+                edgeSwipeRight = p.action(K.gEdgeRight, d.gestures.edgeSwipeRight),
+                edgeSwipeLeft = p.action(K.gEdgeLeft, d.gestures.edgeSwipeLeft),
                 haptics = p[K.haptics] ?: d.gestures.haptics,
             ),
             prayer = PrayerSettings(
@@ -172,15 +169,20 @@ class SettingsDataSource @Inject constructor(
             p[K.islamicAccent] = islamicAccent.name
             p[K.language] = language.name
         }
+        // Keys of alpha01–06 that are no longer used. (`remove` returns the old value, null when
+        // there is none, so it is never the last line of a block whose result could be unboxed.)
+        // The two panel switches: the edge gestures now say what opens. "Dock filled": a cloud
+        // backup brought it to a new phone without the layout, so that phone never got its dock;
+        // the database keeps it now.
+        p.remove(K.legacySmartToolsPanel)
+        p.remove(K.legacyAiPanel)
+        p.remove(K.legacyLayoutSeeded)
         with(s.home) {
             p[K.gridColumns] = gridColumns
             p[K.showSearchBar] = showSearchBar
             p[K.showPrayerCard] = showPrayerCard
             p[K.showIslamicShortcuts] = showIslamicShortcuts
             p[K.smartSuggestions] = smartSuggestions
-            p[K.smartToolsPanel] = smartToolsPanel
-            p[K.aiPanel] = aiPanel
-            p[K.layoutSeeded] = layoutSeeded
         }
         with(s.gestures) {
             p[K.gSwipeUp] = swipeUp.id
@@ -189,8 +191,12 @@ class SettingsDataSource @Inject constructor(
             p[K.gDoubleTap] = doubleTap.id
             p[K.gLongPress] = longPress.id
             p[K.gPinch] = pinchIn.id
-            p[K.gPastFirst] = swipePastFirstPage.id
-            p[K.gPastLast] = swipePastLastPage.id
+            p[K.gEdgeRight] = edgeSwipeRight.id
+            p[K.gEdgeLeft] = edgeSwipeLeft.id
+            // alpha05–06 named the edges by page (first, last), which meant opposite fingers in
+            // Arabic and English. They were never set by default; a value set there is not carried over.
+            p.remove(K.legacyPastFirst)
+            p.remove(K.legacyPastLast)
             p[K.haptics] = haptics
         }
         with(s.prayer) {
@@ -273,9 +279,9 @@ class SettingsDataSource @Inject constructor(
         val showPrayerCard = booleanPreferencesKey("home.prayer_card")
         val showIslamicShortcuts = booleanPreferencesKey("home.islamic_shortcuts")
         val smartSuggestions = booleanPreferencesKey("home.smart_suggestions")
-        val smartToolsPanel = booleanPreferencesKey("home.smart_tools")
-        val aiPanel = booleanPreferencesKey("home.ai_panel")
-        val layoutSeeded = booleanPreferencesKey("home.layout_seeded")
+        val legacySmartToolsPanel = booleanPreferencesKey("home.smart_tools")
+        val legacyAiPanel = booleanPreferencesKey("home.ai_panel")
+        val legacyLayoutSeeded = booleanPreferencesKey("home.layout_seeded")
 
         val gSwipeUp = stringPreferencesKey("gesture.swipe_up")
         val gSwipeDown = stringPreferencesKey("gesture.swipe_down")
@@ -283,8 +289,10 @@ class SettingsDataSource @Inject constructor(
         val gDoubleTap = stringPreferencesKey("gesture.double_tap")
         val gLongPress = stringPreferencesKey("gesture.long_press")
         val gPinch = stringPreferencesKey("gesture.pinch")
-        val gPastFirst = stringPreferencesKey("gesture.past_first_page")
-        val gPastLast = stringPreferencesKey("gesture.past_last_page")
+        val gEdgeRight = stringPreferencesKey("gesture.edge_right")
+        val gEdgeLeft = stringPreferencesKey("gesture.edge_left")
+        val legacyPastFirst = stringPreferencesKey("gesture.past_first_page")
+        val legacyPastLast = stringPreferencesKey("gesture.past_last_page")
         val haptics = booleanPreferencesKey("gesture.haptics")
 
         val locName = stringPreferencesKey("prayer.location.name")
