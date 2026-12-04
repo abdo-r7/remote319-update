@@ -7,7 +7,9 @@ import com.noor.launcher.core.model.AppCategory
  * Automatic App Library categories.
  *
  * Order of evidence: (1) the developer-declared `ApplicationInfo.category`, (2) well-known
- * package names, (3) keywords in the package name or label. The user can override any app.
+ * package names, (3) keywords in the package name or label. A per-app choice stored in
+ * `app_overrides` wins over all three (applied by AppsRepository; the screen to change it comes
+ * with Phase 3, App Library & Search).
  */
 object AppCategorizer {
 

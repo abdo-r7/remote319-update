@@ -36,4 +36,16 @@
     <string name="shape_rounded_square">مربع</string>
     <string name="shape_teardrop">قطرة</string>
     <string name="shape_system">الأصلي</string>
+    <string name="home_edit_done">تم</string>
+    <string name="home_edit_hint">اسحب لترتيب التطبيقات، وأفلت تطبيقًا فوق آخر لإنشاء مجلد</string>
+    <string name="home_edit_new_page">أفلت تطبيقًا هنا لبدء صفحة جديدة</string>
+    <string name="home_menu_edit">ترتيب الشاشة الرئيسية</string>
+    <string name="home_customize_arrange">ترتيب التطبيقات والمجلدات</string>
+    <string name="home_customize_arrange_sub">اسحب الأيقونات بين الصفحات والشريط السفلي، وأنشئ مجلدات</string>
+    <string name="home_remove_item">إزالة %1$s من الشاشة الرئيسية</string>
+    <string name="home_move_earlier">نقل إلى الموضع السابق</string>
+    <string name="home_move_later">نقل إلى الموضع التالي</string>
+    <string name="home_folder_rename">إعادة تسمية المجلد</string>
+    <string name="home_folder_rename_save">حفظ الاسم</string>
+    <string name="home_folder_name_hint">اسم المجلد</string>
 </resources>

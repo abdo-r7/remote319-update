@@ -219,7 +219,24 @@ class HomeViewModel @Inject constructor(
 
     fun removeItem(itemId: Long) = viewModelScope.launch { layout.remove(itemId) }
 
-    fun removeFromFolder(folderId: Long, app: LauncherApp) = viewModelScope.launch { layout.removeFromFolder(folderId, app.key) }
+    /** "Move out of folder": the app goes back on the home page, right after the folder. */
+    fun moveOutOfFolder(folderId: Long, app: LauncherApp) {
+        viewModelScope.launch { layout.moveOutOfFolder(folderId, app.key, grid.pageCapacity) }
+    }
+
+    fun renameFolder(folderId: Long, title: String) {
+        viewModelScope.launch { layout.renameFolder(folderId, title.trim().take(FOLDER_TITLE_MAX)) }
+    }
+
+    /** Saves the arrangement left by a drag. */
+    fun arrange(arrangement: Arrangement) {
+        viewModelScope.launch { layout.arrange(arrangement.pages, arrangement.dock, grid.pageCapacity) }
+    }
+
+    /** An app dropped onto another app (a new folder) or onto a folder (joins it). */
+    fun merge(draggedId: Long, targetId: Long, title: String) {
+        viewModelScope.launch { layout.mergeIntoFolder(draggedId, targetId, title) }
+    }
 
     fun addToDock(app: LauncherApp) = viewModelScope.launch {
         events.send(if (layout.addToDock(app.key)) HomeEvent.AddedToDock(app.label) else HomeEvent.DockFull)
@@ -241,5 +258,6 @@ class HomeViewModel @Inject constructor(
 
     companion object {
         const val SUGGESTIONS = 4
+        const val FOLDER_TITLE_MAX = 40
     }
 }

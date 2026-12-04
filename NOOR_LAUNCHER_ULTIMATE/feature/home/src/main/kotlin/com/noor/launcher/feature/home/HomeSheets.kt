@@ -15,6 +15,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.NoorIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,15 +78,55 @@ internal fun FolderSheet(
     folder: HomeEntry.Folder,
     onLaunch: (LauncherApp, Rect?) -> Unit,
     onLongPress: (LauncherApp) -> Unit,
+    onRename: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    var draft by rememberSaveable(folder.itemId) { mutableStateOf(folder.title) }
+    val untitled = stringResource(R.string.home_folder_untitled)
+    fun save() {
+        onRename(draft)
+        renaming = false
+    }
     NoorBottomSheet(onDismiss) {
-        Text(
-            folder.title.ifBlank { stringResource(R.string.home_folder_untitled) },
-            style = Noor.type.title,
-            color = Noor.colors.textPrimary,
-            modifier = Modifier.padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.md),
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(start = NoorSpacing.xl, end = NoorSpacing.md, top = NoorSpacing.sm, bottom = NoorSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (renaming) {
+                val focus = remember { FocusRequester() }
+                val hint = stringResource(R.string.home_folder_name_hint)
+                BasicTextField(
+                    value = draft,
+                    onValueChange = { draft = it.take(HomeViewModel.FOLDER_TITLE_MAX) },
+                    singleLine = true,
+                    textStyle = Noor.type.title.copy(color = Noor.colors.textPrimary),
+                    cursorBrush = SolidColor(Noor.colors.accentGlow),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Sentences),
+                    keyboardActions = KeyboardActions(onDone = { save() }),
+                    modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = hint },
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (draft.isEmpty()) Text(untitled, style = Noor.type.title, color = Noor.colors.textTertiary)
+                            inner()
+                        }
+                    },
+                )
+                LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+                NoorIconButton(NoorIcons.Check, stringResource(R.string.home_folder_rename_save), onClick = ::save)
+            } else {
+                Text(
+                    folder.title.ifBlank { untitled },
+                    style = Noor.type.title,
+                    color = Noor.colors.textPrimary,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                NoorIconButton(NoorIcons.Edit, stringResource(R.string.home_folder_rename)) {
+                    draft = folder.title
+                    renaming = true
+                }
+            }
+        }
         Column(Modifier.padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)) {
             folder.apps.chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
@@ -172,6 +231,7 @@ internal fun PrayerSheet(state: HomeUiState, onEdit: () -> Unit, onDismiss: () -
 internal fun CustomizeSheet(
     settings: NoorSettings,
     onUpdate: ((NoorSettings) -> NoorSettings) -> Unit,
+    onArrange: () -> Unit,
     onAllSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -183,6 +243,14 @@ internal fun CustomizeSheet(
             color = Noor.colors.textPrimary,
             modifier = Modifier.padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.md),
         )
+        GlassGroup {
+            NavigationRow(
+                stringResource(R.string.home_customize_arrange),
+                subtitle = stringResource(R.string.home_customize_arrange_sub),
+                icon = NoorIcons.Pages,
+                onClick = onArrange,
+            )
+        }
         SectionHeader(stringResource(R.string.home_customize_wallpaper))
         GlassGroup {
             ChoiceRow(stringResource(R.string.home_wallpaper_noor), appearance.wallpaperMode == WallpaperMode.NOOR_DYNAMIC, {

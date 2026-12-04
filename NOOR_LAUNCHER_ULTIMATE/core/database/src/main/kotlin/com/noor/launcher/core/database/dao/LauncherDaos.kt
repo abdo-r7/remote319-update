@@ -56,6 +56,12 @@ interface LauncherItemDao {
     @Query("DELETE FROM launcher_items WHERE substr(app_key, 1, length(:packagePrefix) + 1) = :packagePrefix || '/'")
     suspend fun deleteByPackage(packagePrefix: String)
 
+    /** Runs [block] as one transaction, so observers never see a half-applied layout change. */
+    @Transaction
+    suspend fun inTransaction(block: suspend () -> Unit) {
+        block()
+    }
+
     /** Re-numbers positions 0..n-1 inside one container, keeping the current order. */
     @Transaction
     suspend fun compact(container: String, containerId: Long) {

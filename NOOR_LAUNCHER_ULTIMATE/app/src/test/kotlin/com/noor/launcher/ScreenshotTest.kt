@@ -7,8 +7,17 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.data.home.HomeGrid
@@ -168,6 +177,46 @@ class ScreenshotTest {
     fun home_today_english() {
         val state = homeState(cairoTime(12, 50), withLocation = true)
         captureRoboImage("src/test/screenshots/home_today_en.png") { Themed(state.settings) { HomeScreen(state, callbacks, 0) } }
+    }
+
+    /**
+     * The launcher icon as a 512 px full-bleed square (the Play Store size; the store applies its
+     * own mask). Adaptive-icon layers are 108 dp with the visible 72 dp in the centre, so they are
+     * drawn at 1.5x and cropped, as the launcher does.
+     */
+    @Test
+    fun app_icon() {
+        captureRoboImage("src/test/screenshots/app_icon_512.png") {
+            val side = with(LocalDensity.current) { 512.toDp() }
+            Box(Modifier.size(side).clipToBounds(), contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.requiredSize(side * 1.5f))
+                Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(side * 1.5f))
+            }
+        }
+    }
+
+    /** The first app page, with a folder made by dropping one Islamic app on the other. */
+    private fun appsPageState(): HomeUiState {
+        val base = homeState(cairoTime(10, 22), withLocation = true)
+        var id = 100L
+        val folder = HomeEntry.Folder(id++, "إسلامي", listOf(app("quran"), app("athkar")))
+        val apps = listOf("maps", "calendar", "mail", "photos", "calc", "notes", "music", "bank", "store", "health", "chat", "game")
+            .map { HomeEntry.App(id++, app(it)) }
+        return base.copy(pages = listOf(listOf(folder) + apps))
+    }
+
+    @Test
+    fun home_apps_page() {
+        val state = appsPageState()
+        captureRoboImage("src/test/screenshots/home_apps_page_ar.png") { Themed(state.settings) { HomeScreen(state, callbacks, 0, initialPage = 1) } }
+    }
+
+    @Test
+    fun home_edit_mode() {
+        val state = appsPageState()
+        captureRoboImage("src/test/screenshots/home_edit_mode_ar.png") {
+            Themed(state.settings) { HomeScreen(state, callbacks, 0, editing = true, initialPage = 1) }
+        }
     }
 
     private fun libraryState(query: String = "", mode: LibraryMode = LibraryMode.CATEGORIES) = AppLibraryUiState(

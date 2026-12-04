@@ -1,0 +1,224 @@
+# NOOR — Architecture
+
+> **ملخص بالعربية:** نور مبني بـ Kotlin وJetpack Compose على نمط Clean Architecture + MVVM،
+> مقسّم إلى وحدات (modules) صغيرة: طبقة `core` مشتركة، وطبقة `feature` لكل شاشة، وتطبيق `app`
+> يجمعها. لا تعتمد ميزة على ميزة أخرى. كل تكامل مع النظام (التطبيقات المثبتة، الموقع، الدور
+> الافتراضي) مخفي خلف واجهة (interface) لها نسخة وهمية في الاختبارات. البيانات محلية بالكامل:
+> Room لتخطيط الشاشة والسجلات، وDataStore للإعدادات. لا يوجد إذن إنترنت في هذا الإصدار.
+
+Version 1.0.0-alpha02 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
+
+## 1. Principles
+
+1. **The launcher must never stall.** Nothing heavy runs on the main thread. Icons are rendered and
+   masked on a background dispatcher and cached. Lists are lazy. There is no permanent background
+   service.
+2. **Real data only.** Prayer times are calculated on the device (Adhan library). The Hijri date
+   comes from Android's ICU (Umm al-Qura). App data comes from `LauncherApps`. Nothing is faked.
+   When data is missing (no location yet), the UI says so and offers the fix.
+3. **Official APIs only.** No root, no hidden APIs, no reflection into the system. NOOR becomes the
+   home app through `RoleManager.ROLE_HOME`, which the user approves.
+4. **One-way dependencies.** `app → feature → core`. A feature never depends on another feature.
+   `core:model` depends on nothing.
+5. **Testable by construction.** Every system integration has an interface in `core:data` and a fake
+   in `core:testing`. ViewModels and repositories are tested on the JVM, and Compose screens with
+   Robolectric.
+
+## 2. Module map
+
+```mermaid
+graph TD
+  app --> feature_home[feature:home]
+  app --> feature_appdrawer[feature:appdrawer]
+  app --> feature_settings[feature:settings]
+  feature_home --> core_ui[core:ui]
+  feature_appdrawer --> core_ui
+  feature_settings --> core_ui
+  core_ui --> core_designsystem[core:designsystem]
+  core_ui --> core_data[core:data]
+  core_data --> core_database[core:database]
+  core_data --> core_datastore[core:datastore]
+  core_data --> core_islamic[core:islamic]
+  core_data --> core_common[core:common]
+  core_designsystem --> core_model[core:model]
+  core_islamic --> core_model
+  core_database --> core_model
+  core_datastore --> core_model
+  core_common --> core_model
+```
+
+| Module | Responsibility | Key types |
+|---|---|---|
+| `app` | The process and window. Hosts `HomeActivity` (the HOME activity) and `SettingsActivity`. Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring. | `NoorApplication`, `HomeActivity`, `WindowTuning` |
+| `core:model` | Plain Kotlin models shared by every layer. No Android dependency except where unavoidable. | `LauncherApp`, `AppKey`, `HomeItem`, `NoorSettings`, `Prayer`, `GestureAction` |
+| `core:common` | Utilities without UI: Arabic/Latin search normalisation, numerals, time source, device conditions (Battery Saver, animator scale), coroutine dispatchers. | `ArabicText`, `Numerals`, `TimeSource`, `DeviceConditions` |
+| `core:designsystem` | Design tokens and base components. The **only** place that declares colours. | `NoorPalette`, `NoorColors`, `NoorTypography`, `NoorShapes`, `NoorMotion`, `Glass`, `NoorIcons`, `NoorDynamicWallpaper` |
+| `core:ui` | Composables shared by features that need data types: app icon and tile, app actions sheet, formatting, localised place names. | `AppIcon`, `AppTile`, `AppActionsSheet`, `NoorFormat`, `displayName()` |
+| `core:database` | Room database `noor.db` (schema v1) and DAOs. | `NoorDatabase`, `LauncherItemDao`, … |
+| `core:datastore` | DataStore Preferences → `NoorSettings`. | `SettingsDataSource` |
+| `core:islamic` | Pure-JVM Islamic calculations: prayer times, next-prayer logic, Hijri conversion, Qibla bearing, moon phase, Islamic events, method recommendation, IANA zone table. | `PrayerTimesCalculator`, `NextPrayerResolver`, `HijriConverter`, `Qibla`, `MoonPhase` |
+| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor` |
+| `core:testing` | Fakes for every repository, a main-dispatcher rule and flow helpers. | `FakeAppsRepository`, `FakeHomeLayoutRepository`, … |
+| `feature:home` | The home surface: Today page, app pages, dock, folders, drag-and-drop editing, sheets (prayer, folder, customise). | `HomeRoute`, `HomeScreen`, `HomeViewModel`, `HomeArrangement`, `HomeDropResolver` |
+| `feature:appdrawer` | App Library: categories, A–Z list, instant search, search history. | `AppLibraryRoute`, `AppLibraryViewModel`, `AppSearch` |
+| `feature:settings` | All settings pages (appearance, home, prayer and location, privacy, performance, about). | `SettingsRoute`, `SettingsViewModel` |
+
+Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
+library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`.
+
+### Modules planned by phase
+
+These follow the module list in the NOOR Design Book. Each is created when its phase starts, not
+before (an empty module is a fake feature).
+
+| Phase | Module |
+|---|---|
+| 3 | `feature:search` (Smart Search: apps, settings, calculator, web hand-off) |
+| 4 | gesture engine inside `feature:home`, with gesture settings in `feature:settings` |
+| 5 | `feature:islamic` (Islamic Center: Qibla, adhkar, tasbih, Quran, Hijri calendar, prayer alerts) |
+| 6 | `feature:widgets` (AppWidgetHost) |
+| 7 | `feature:ai` (provider abstraction, user-supplied keys, explicit consent) |
+| 8 | `feature:controlcenter` (Settings panels, flashlight, official intents) |
+| 9 | `feature:privacy` (BiometricPrompt for NOOR's protected features) |
+
+## 3. Layers inside a feature
+
+```
+Composable screen  ←  StateFlow<UiState>  ←  ViewModel  ←  Repository (interface)  ←  Room / DataStore / Android services
+        │                                       ▲
+        └──────── user intent (callback) ───────┘
+```
+
+* **Route vs Screen.** `HomeRoute` is stateful: it collects state, owns sheets and menus, and turns
+  one-shot events into toasts. `HomeScreen` is stateless: it gets `HomeUiState` and callbacks, so
+  tests and screenshots render it directly.
+* **State.** Each ViewModel exposes one immutable `UiState` through `StateFlow` (`stateIn`,
+  `WhileSubscribed(5 s)`). One-shot events (dock full, launch failed) use a `Channel`-backed flow.
+* **Intents.** User actions are plain ViewModel functions (`arrange`, `merge`, `hide`, …) that
+  launch a coroutine on `viewModelScope` and call a repository.
+
+## 4. Data and persistence
+
+### Room — `noor.db`, schema version 1
+
+| Table | Used by | Phase |
+|---|---|---|
+| `launcher_items` | Home pages, dock and folders (one row per item: container, page, position, type, app key, folder title) | 1 ✅ |
+| `app_usage`, `launch_events` | Recent apps and on-device suggestions (launches made from NOOR only, last 28 days) | 1 ✅ |
+| `hidden_apps` | Apps hidden from NOOR | 1 ✅ |
+| `app_overrides` | Per-app category choice (applied by `AppsRepository`; editing screen comes in Phase 3) | 1 (data) / 3 (UI) |
+| `search_history` | Recent App Library searches (can be turned off and cleared) | 1 ✅ |
+| `locked_apps` | Reserved for Phase 9 | 9 |
+| `quran_progress`, `quran_bookmarks`, `tasbih_counters` | Reserved for Phase 5 | 5 |
+| `tasks` | Reserved for Phase 11 | 11 |
+
+The reserved tables are empty and unused until their phase. They are in v1 so that the first
+public schema needs no migration for them. The exported schema JSON is in `core/database/schemas/`.
+
+### DataStore — `noor_settings.preferences_pb`
+
+`SettingsDataSource` maps preference keys to the immutable `NoorSettings` tree (appearance, home,
+gestures, prayer, privacy, performance). An unknown or corrupt value falls back to its default, so
+a bad value can never crash the home screen.
+
+### Backup
+
+Cloud backup includes **settings only**. A user-started phone-to-phone transfer copies settings and
+the database. Details are in [BACKUP_RESTORE.md](BACKUP_RESTORE.md).
+
+## 5. Key flows
+
+### Installed apps
+
+`LauncherAppsRepository` registers a `LauncherApps.Callback`. It updates its `StateFlow<List<LauncherApp>>`
+when packages are added, removed, changed, made available or suspended, for every user profile
+(work-profile apps get the system badge). Categories come from `AppCategorizer`: the developer's
+declared `ApplicationInfo.category`, then well-known packages, then keywords. `PackageJanitor`
+removes every trace of an uninstalled app: home and dock entries, folder entries and launch history.
+Hidden-app choices are kept, so an app that is reinstalled stays hidden.
+
+### Icons
+
+`IconRepository` loads the icon with `LauncherApps.getActivityList(...).getIcon(density)`. It renders
+adaptive icons with the chosen mask (squircle, circle, rounded square, teardrop or system), off the
+main thread, into an `LruCache`. `AppIcon` shows a glass placeholder of the same size while the
+bitmap loads, so the grid never jumps.
+
+### Home layout and editing (Phase 1)
+
+* The home is **Today page + app pages + dock**. App pages are the stored pages re-chunked by the
+  capacity the screen measures (`columns × rows that fit`). That capacity is shared through
+  `HomeGrid`, so "Add to Home" from the App Library fills pages the same way.
+* **Drag and drop.**
+  1. A long-press on an icon lifts it (`liftOnLongPress`).
+  2. Pointer tracking moves to the root in `PointerEventPass.Initial`, so the drag survives the tile
+     leaving composition when pages change.
+  3. `HomeDropResolver` turns the finger position into a `DropTarget`: a page slot, a dock slot, or
+     a merge onto another icon. It mirrors columns in RTL.
+  4. After a short rest, `HomeArrangement.move` computes the complete new `Arrangement`. A full page
+     passes its last item to the next page.
+  5. Neighbours animate to their new slots with springs, or snap when reduced motion is on.
+  6. On drop, the ViewModel calls `HomeLayoutRepository.arrange(pages, dock)`, which rewrites every
+     position **in one Room transaction**.
+  7. The UI shows the expected arrangement until the database emits it, so nothing flickers.
+* **Folders.** Dropping an app on an app makes a folder at the target's place. The folder is named
+  after the apps' shared category when they have one. Dropping on a folder adds the app. A folder
+  left with one app turns back into that app, in place. Folders can be renamed (40 characters at
+  most) and apps moved out next to the folder.
+* **Accessibility.** In edit mode every icon has TalkBack actions: move earlier, move later and
+  remove. Every drag operation therefore has a non-drag alternative.
+
+### Prayer times
+
+```
+SettingsRepository (method, madhab, offsets, Hijri adjustment)
+        +  LocationRepository (city list, one coarse fix on request, or manual coordinates)
+        +  TimeSource (minute ticks, time-zone and date changes)
+        →  PrayerRepository → PrayerState.Ready(today, tomorrow, next, hijri)
+```
+
+`PrayerTimesCalculator` wraps Adhan 1.2.1 (MIT). Times are calculated for the location's own IANA
+time zone. `NextPrayerResolver` gives the next prayer and the countdown. After Isha, the home
+shows **tomorrow's** timetable, including Jumuah on Friday. The Hijri date uses ICU's
+`islamic-umalqura` calendar with the user's ±day adjustment. `MethodRecommender` suggests the
+method most commonly used in the location's region. It is only a suggestion; the user chooses.
+
+### Default home
+
+`DefaultHomeManager` asks `RoleManager` whether NOOR holds `ROLE_HOME`. It requests the role through
+the system dialog (`createRequestRoleIntent`) and falls back to the system Home settings screen.
+The state is refreshed on every resume, because the user can change it outside NOOR.
+
+## 6. Threading and performance
+
+* Dispatchers are injected (`@IoDispatcher`, `@DefaultDispatcher`), never hard-coded, so tests run
+  on a test dispatcher.
+* The home's clock ticks once a minute (aligned to the minute), not every second.
+* The dynamic wallpaper is static by default. The optional animation is off in Battery Saver and
+  when "Reduce motion" is on.
+* `NoorMotion(reduced = true)` turns every animation spec into an instant snap. It is forced on in
+  Battery Saver and when system animations are off.
+* Refresh rate: **System** (default) leaves it to XOS. **Smooth** asks for the highest mode (up to
+  144 Hz on the HOT 60 Pro) while NOOR is in front. **Battery** asks for 60 Hz. This uses
+  `preferredDisplayModeId` only; the system decides.
+* `profileinstaller` lets the Baseline Profiles shipped inside AndroidX/Compose be compiled on
+  sideloaded installs. NOOR's own Baseline Profile is a Phase 10 task, and needs the real device.
+
+## 7. Dependency injection
+
+Hilt. The modules are `CommonBindingsModule`, `CoroutinesModule` (core:common), `DatabaseModule`
+(core:database), `DataStoreModule` (core:datastore) and `DataModule` (core:data, which binds every
+repository interface to its implementation). ViewModels use `@HiltViewModel`.
+
+## 8. Rules enforced in review
+
+* Interface colours come only from `NoorColors` (semantic tokens over `NoorPalette`). The one
+  exception is the wallpaper artwork: the sky gradient stops of each time of day live with the
+  scene in `NoorDynamicWallpaper.kt`, in the same module.
+* Spacing, radii and standard sizes come from `NoorDimens.kt`. Small geometry that belongs to one
+  component (a badge offset, a stroke width) may stay in that component.
+* Every user-visible string is in `strings.xml`, in Arabic (`values/`) and English (`values-en/`).
+* Every interactive element has a TalkBack label and a touch target of at least 48 dp.
+* No button that does nothing. A feature that isn't built is not shown.
+* No secrets in source or resources. Release signing comes from `keystore.properties` or
+  environment variables, both outside git.

@@ -191,4 +191,36 @@ class HomeViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun `a drag's arrangement, folders and renames reach the home state`() = runTest {
+        val vm = viewModel(dockPackages = emptyList())
+        listOf(quran, whatsapp, browser).forEach { layout.addToHome(it.key, pageCapacity = 24) }
+        vm.uiState.test {
+            val start = awaitUntil { it.pages.flatten().size == 3 }
+            val (q, w, b) = start.pages.single().map { it.itemId }
+
+            vm.arrange(Arrangement(pages = listOf(listOf(b, q), listOf(w)), dock = emptyList()))
+            val arranged = awaitUntil { it.pages.size == 2 }
+            assertThat(arranged.pages.map { page -> page.map { (it as HomeEntry.App).app } })
+                .containsExactly(listOf(browser, quran), listOf(whatsapp)).inOrder()
+
+            vm.merge(draggedId = w, targetId = q, title = "Daily")
+            val folder = awaitUntil { state -> state.pages.flatten().any { it is HomeEntry.Folder } }
+                .pages.flatten().filterIsInstance<HomeEntry.Folder>().single()
+            assertThat(folder.title).isEqualTo("Daily")
+            assertThat(folder.apps).containsExactly(quran, whatsapp).inOrder()
+
+            vm.renameFolder(folder.itemId, "  Quran & chats  ")
+            assertThat(
+                awaitUntil { state -> state.pages.flatten().any { it is HomeEntry.Folder && it.title == "Quran & chats" } },
+            ).isNotNull()
+
+            // Moving one app out leaves one inside: the folder turns back into that app.
+            vm.moveOutOfFolder(folder.itemId, whatsapp)
+            val unwrapped = awaitUntil { state -> state.pages.flatten().none { it is HomeEntry.Folder } }
+            assertThat(unwrapped.pages.flatten().map { (it as HomeEntry.App).app }).containsExactly(browser, quran, whatsapp)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

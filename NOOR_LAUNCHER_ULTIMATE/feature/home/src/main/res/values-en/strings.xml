@@ -36,4 +36,16 @@
     <string name="shape_rounded_square">Square</string>
     <string name="shape_teardrop">Teardrop</string>
     <string name="shape_system">Original</string>
+    <string name="home_edit_done">Done</string>
+    <string name="home_edit_hint">Drag to arrange. Drop an app on another to make a folder.</string>
+    <string name="home_edit_new_page">Drop an app here to start a new page</string>
+    <string name="home_menu_edit">Arrange Home screen</string>
+    <string name="home_customize_arrange">Arrange apps and folders</string>
+    <string name="home_customize_arrange_sub">Drag icons between pages and the dock, and make folders</string>
+    <string name="home_remove_item">Remove %1$s from Home screen</string>
+    <string name="home_move_earlier">Move to previous position</string>
+    <string name="home_move_later">Move to next position</string>
+    <string name="home_folder_rename">Rename folder</string>
+    <string name="home_folder_rename_save">Save name</string>
+    <string name="home_folder_name_hint">Folder name</string>
 </resources>

@@ -191,6 +191,65 @@ class FakeHomeLayoutRepository : HomeLayoutRepository {
             }
         }
     }
+
+    /** Last arrangement saved through [arrange], for assertions. */
+    var lastArrangement: Pair<List<List<Long>>, List<Long>>? = null
+        private set
+
+    override suspend fun arrange(pages: List<List<Long>>, dock: List<Long>, pageCapacity: Int) {
+        lastArrangement = pages to dock
+        val byId = state.value.associateBy { it.id }
+        val placed = mutableSetOf<Long>()
+        val dockItems = dock.filter { byId[it] is HomeItem.App && placed.add(it) }
+            .take(HomeLayoutRepository.DOCK_CAPACITY)
+            .mapIndexed { i, id -> (byId.getValue(id) as HomeItem.App).copy(container = ItemContainer.Dock, position = i) }
+        val pageItems = pages.map { ids -> ids.filter { it in byId && placed.add(it) } }
+            .filter { it.isNotEmpty() }
+            .flatMapIndexed { page, ids -> ids.mapIndexed { pos, id -> byId.getValue(id).moved(ItemContainer.Page(page), pos) } }
+        state.value = dockItems + pageItems + state.value.filter { it.id !in placed }
+    }
+
+    override suspend fun mergeIntoFolder(draggedId: Long, targetId: Long, title: String): Long? {
+        val dragged = state.value.firstOrNull { it.id == draggedId } as? HomeItem.App ?: return null
+        val target = state.value.firstOrNull { it.id == targetId } ?: return null
+        if (dragged.id == target.id || target.container !is ItemContainer.Page) return null
+        return when (target) {
+            is HomeItem.App -> {
+                if (target.appKey == dragged.appKey) return null
+                val id = nextId++
+                state.value = state.value.filterNot { it.id == dragged.id || it.id == target.id } +
+                    HomeItem.Folder(id, target.container, target.position, title, listOf(target.appKey, dragged.appKey))
+                id
+            }
+            is HomeItem.Folder -> {
+                state.value = state.value.filterNot { it.id == dragged.id }.map {
+                    if (it.id == target.id) target.copy(apps = (target.apps + dragged.appKey).distinct()) else it
+                }
+                target.id
+            }
+        }
+    }
+
+    override suspend fun moveOutOfFolder(folderId: Long, app: AppKey, pageCapacity: Int) {
+        val folder = state.value.firstOrNull { it.id == folderId } as? HomeItem.Folder ?: return
+        if (app !in folder.apps) return
+        val remaining = folder.apps - app
+        val moved = HomeItem.App(nextId++, folder.container, folder.position + 1, app)
+        val others = state.value.filterNot { it.id == folderId }.map {
+            if (it.container == folder.container && it.position > folder.position) it.moved(it.container, it.position + 1) else it
+        }
+        val replacement = when (remaining.size) {
+            0 -> emptyList()
+            1 -> listOf(HomeItem.App(nextId++, folder.container, folder.position, remaining.single()))
+            else -> listOf(folder.copy(apps = remaining))
+        }
+        state.value = others + replacement + moved
+    }
+
+    private fun HomeItem.moved(container: ItemContainer, position: Int): HomeItem = when (this) {
+        is HomeItem.App -> copy(container = container, position = position)
+        is HomeItem.Folder -> copy(container = container, position = position)
+    }
 }
 
 class FakeDefaultHomeManager(var isDefault: Boolean = false) : com.noor.launcher.core.data.system.DefaultHomeManager {

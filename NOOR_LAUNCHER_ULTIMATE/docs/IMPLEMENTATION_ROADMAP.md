@@ -1,35 +1,135 @@
-# NOOR Launcher — Implementation Roadmap
+# NOOR — Implementation Roadmap (Phases 1–12)
 
-## Phase 1 — Launcher Core
-- Query installed launchable apps through PackageManager.
-- Build app drawer, favorites, folders, paging and search.
-- Implement drag/drop and home editing.
-- Register and validate HOME role/default launcher behavior.
+القاعدة من الموجز: **لا انتقال إلى مرحلة جديدة قبل بناء واختبار المرحلة السابقة.** لكل مرحلة
+"بوابة" يجب اجتيازها: اختبارات آلية خضراء، ولقطات شاشة مراجَعة، وتحديث الوثائق، ثم فحص الجهاز
+الفعلي لما يخص المرحلة.
 
-## Phase 2 — Interaction
-- Gesture detector with configurable actions.
-- Avoid conflicts with Android system navigation.
-- Add settings screen and persisted preferences using DataStore.
+| # | المرحلة | الحالة |
+|---|---|---|
+| 1 | Core Launcher | ✅ مبنية ومختبرة آليًا · 📱 بانتظار فحص الجهاز |
+| 2 | Design System | 🟡 الأساس مبني مع المرحلة 1 (الرموز والمكونات). المتبقي أدناه |
+| 3 | App Library & Search | 🟡 المكتبة والبحث في التطبيقات مبنيان. المتبقي أدناه |
+| 4 | Gesture Engine | ⏳ |
+| 5 | Islamic Center | ⏳ (الحسابات الأساسية جاهزة ومختبرة في `core:islamic`) |
+| 6 | Widgets | ⏳ |
+| 7 | NOOR AI | ⏳ |
+| 8 | Control Center | ⏳ |
+| 9 | Privacy & Security | ⏳ (إخفاء التطبيقات وضوابط البيانات المحلية جاهزة) |
+| 10 | Performance | ⏳ (الأساسيات مبنية: لا خدمات خلفية، وأيقونات خارج الخيط الرئيسي، وتقليل الحركة، ومعدل التحديث) |
+| 11 | Additional Ecosystem | ⏳ |
+| 12 | Final Integration & Release | ⏳ |
 
-## Phase 3 — Islamic Center
-- Prayer calculation library with selectable methods and manual offsets.
-- Qibla using location + rotation sensors with calibration guidance.
-- Quran text from a verified source with provenance and offline storage.
-- Adhkar content with references.
+---
 
-## Phase 4 — Widgets and AI
-- AppWidgetHost for third-party widgets.
-- Native NOOR widgets.
-- Provider abstraction for optional AI backend.
-- No embedded API secrets; explicit consent for network features.
+## 1. Core Launcher ✅
+**النطاق:** نشاط HOME ودور ROLE_HOME، وقراءة التطبيقات عبر LauncherApps، ومكتبة التطبيقات،
+والصفحات، والشريط السفلي، والمجلدات، والسحب والإفلات، وتنظيف التطبيقات المحذوفة، والإعدادات
+الأساسية، وصفحة "اليوم" بمواقيت حقيقية.
+**البوابة:**
+- ✅ 143 اختبارًا آليًا ناجحًا، منها لمس حقيقي للسحب والإفلات.
+- ✅ 14 لقطة شاشة مراجَعة.
+- ✅ نسخة إصدار موقّعة تُبنى.
+- 📱 فحص الجهاز ([TESTING.md §3](TESTING.md#3-فحص-الجهاز-الفعلي-infinix-hot-60-pro)): الدور الافتراضي، وإعادة التشغيل، والتثبيت والحذف، والصفحات، والحجم الكبير للخط.
 
-## Phase 5 — Privacy and Performance
-- BiometricPrompt for protected NOOR features.
-- Explain limitations of launcher-level app hiding/locking.
-- Baseline profiles, startup tracing, memory and battery tests.
+## 2. Design System 🟡
+**مبني:** الرموز (الألوان والخط والمسافات والزوايا والحركة)، والزجاج، والأيقونات، والخلفية
+الديناميكية، والوضع الفاتح، وRTL.
+**المتبقي:**
+- كتالوج مكونات داخلي (شاشة للمطوّر) يعرض كل مكوّن بحالاته.
+- مراجعة التباين آليًا (نسبة WCAG لكل زوج نص/خلفية) في اختبار.
+- لقطات للحجم الكبير للخط وللإنجليزية لكل الشاشات.
 
-## Release gates
+**البوابة:** اختبار التباين أخضر، ولقطات بالحجمين واللغتين.
+
+## 3. App Library & Search 🟡
+**مبني:** الفئات، وأ–ي، والأخيرة، والبحث العربي الفوري، والسجل، والبحث الصوتي، والتسليم للمتصفح.
+**المتبقي:**
+- شاشة تغيير فئة تطبيق (البيانات جاهزة).
+- وحدة `feature:search` مستقلة: البحث في إعدادات نور وإعدادات النظام، وآلة حاسبة سريعة،
+  واختصارات التطبيقات (App Shortcuts عبر LauncherApps)، وجهات الاتصال بإذن وموافقة فقط.
+
+**البوابة:** اختبارات ترتيب النتائج لكل مصدر، ولا طلب صلاحية إلا عند استخدام المصدر.
+
+## 4. Gesture Engine ⏳
+- محرك موحّد: سحب للأعلى، وللأسفل، وبإصبعين، ونقر مزدوج، وضغط مطوّل، وقرص.
+- إجراءات قابلة للتخصيص من الإعدادات (النموذج `GestureSettings` جاهز).
+- لوحتا الأدوات الذكية وNOOR AI عند حافتَي الصفحات، حتى لا تتعارضا مع تقليب الصفحات.
+- منع التعارض مع تنقّل النظام بالإيماءات (system gesture insets).
+- خدمة إمكانية وصول **اختيارية** لفتح الإشعارات والإعدادات السريعة وقفل الشاشة، بموافقة صريحة وشرح.
+
+**البوابة:** اختبارات تصنيف الإيماءات، واختبار لمس لكل إيماءة، وفحص الجهاز لعدم التعارض مع XOS.
+
+## 5. Islamic Center ⏳
+- شاشة المركز الإسلامي.
+- القبلة بالحساسات، مع إرشاد المعايرة (الحساب جاهز).
+- تنبيهات الأذان (AlarmManager، وإذن الإشعارات بموافقة)، وتحديثها عند تغيّر المنطقة الزمنية وبعد إعادة التشغيل.
+- التقويم الهجري والمناسبات (المنطق جاهز).
+- القرآن الكريم من مصدر موثّق (Tanzil)، مع ذكر المصدر والترخيص، وخط مناسب (Amiri، OFL).
+- الأذكار: كل ذكر مع مرجعه من مصدر موثّق. لا نصوص مخترعة.
+- السبحة، والشاشة الليلية.
+
+**البوابة:** مطابقة نص القرآن للمصدر (اختبار checksum)، واختبار التنبيهات بعد إعادة التشغيل
+وتغيير المنطقة، ومراجعة كل نص ديني مع مرجعه.
+
+## 6. Widgets ⏳
+- AppWidgetHost: إضافة أدوات التطبيقات الأخرى، وتغيير حجمها، وحفظ مكانها.
+- أدوات نور (الصلاة، والتاريخ، والسبحة).
+
+**البوابة:** اختبار ربط الأداة (`bindAppWidgetIdIfAllowed` أو نافذة النظام)، وبقاء الأدوات بعد إعادة التشغيل.
+
+## 7. NOOR AI ⏳
+- واجهة مزوّد قابلة للتبديل.
+- مفتاح المستخدم محفوظ مشفّرًا (Android Keystore). لا مفاتيح داخل التطبيق.
+- موافقة صريحة قبل أول إرسال، ومؤشر واضح عند الإرسال.
+- لا استماع دائم للميكروفون.
+- `INTERNET` لهذه الميزة فقط، وتظهر بوضوح.
+
+**البوابة:** اختبار عدم الإرسال قبل الموافقة، واختبار عدم وجود أسرار في APK (فحص آلي).
+
+## 8. Control Center ⏳
+- Settings Panels (الإنترنت، والصوت، وNFC)، والكشاف (CameraManager)، والسطوع عبر إعدادات النظام،
+  واختصارات الإعدادات.
+- لا ادعاء بالتحكم بما تمنعه أندرويد.
+
+**البوابة:** كل زر يعمل على الجهاز أو لا يظهر.
+
+## 9. Privacy & Security ⏳
+- BiometricPrompt لميزات نور المحمية (المخفية، وإعدادات حساسة).
+- شرح صريح لحدود القفل على مستوى اللانشر.
+
+**البوابة:** اختبار التدفق مع بصمة ناجحة وفاشلة وغير مسجّلة، وفحص الجهاز بالبصمة.
+
+## 10. Performance ⏳
+- Baseline Profile خاص بنور (Macrobenchmark على الجهاز).
+- قياس زمن الإقلاع، وسلاسة السحب (JankStats)، والذاكرة، واستهلاك البطارية على HOT 60 Pro.
+- نشر الأرقام **المقاسة فقط** في تقرير الاختبار.
+
+**البوابة:** أرقام مقاسة على الجهاز، ولا تراجع بين إصدار وآخر.
+
+## 11. Additional Ecosystem ⏳
+- المهام والملاحظات السريعة (الجدول جاهز في قاعدة البيانات).
+- تكامل اختياري مع تطبيقات أخرى عبر الواجهات الرسمية.
+- **لا CarDroid Plus ولا أي وعد بدمجه.**
+
+## 12. Final Integration & Release ⏳
+- تصدير واستيراد الإعدادات والترتيب إلى ملف (SAF، بلا صلاحية تخزين).
+- مراجعة أمنية، وفحص الوصولية الكامل، وفحص الجهاز الكامل.
+- نسخة إصدار نهائية موقّعة، وملاحظات الإصدار.
+
+---
+
+## Release gates (from the original starter project, kept verbatim)
 - No fake prayer times or fabricated religious content.
 - No misleading system controls.
 - No unnecessary background services.
 - Test on physical Infinix Hot 60 Pro.
+
+## Additional release gates (from the Master Brief)
+- No API keys or secrets in the app or the repository.
+- No root, no hidden APIs, no permissions beyond what a feature needs, each one explained in [PERMISSIONS.md](PERMISSIONS.md).
+- No user data collected without consent. No always-on microphone.
+- Hiding an app is never presented as protection.
+- No button that does nothing. No placeholder data shown as real.
+- No performance number that was not measured.
+- Release APK signed with a key kept outside the repository.
+- A green build is not proof: every phase passes its tests **and** its on-device checks.

@@ -1,33 +1,76 @@
-# NOOR LAUNCHER ULTIMATE — Starter Project
+# نور — NOOR OS ULTIMATE · Powered by NOOR Launcher
 
-نسخة تأسيسية قابلة للفتح في Android Studio، وليست الإصدار النهائي الكامل.
+لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
+البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-## الهدف
-لانشر Android بهوية زرقاء إسلامية مدمجة، مخصص مبدئيًا لـ Infinix Hot 60 Pro.
+**الإصدار 1.0.0-alpha02 — المرحلة 1 (Core Launcher) مبنية ومختبرة آليًا (143 اختبارًا ناجحًا).
+الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
-## المتطلبات
-- Android Studio حديث
-- JDK 17
-- Android SDK Platform 35
-- Gradle Sync مع اتصال إنترنت أول مرة
+| صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | مكتبة التطبيقات |
+|---|---|---|---|
+| ![اليوم](app/src/test/screenshots/home_today_morning_ar.png) | ![التطبيقات](app/src/test/screenshots/home_apps_page_ar.png) | ![الترتيب](app/src/test/screenshots/home_edit_mode_ar.png) | ![المكتبة](app/src/test/screenshots/library_categories_ar.png) |
 
-## التشغيل
-1. فك ضغط المشروع.
-2. افتح مجلد `NOOR_LAUNCHER_ULTIMATE` في Android Studio.
-3. انتظر Gradle Sync.
-4. وصّل الهاتف USB وفعّل USB debugging من خيارات المطور.
-5. شغّل التطبيق.
-6. اختر NOOR Launcher كتطبيق Home افتراضي عند ظهور الاختيار.
+<sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
+أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
 
-## الحالة الحالية
-هذه Alpha 1 تحتوي على:
-- شاشة Home تجريبية بـ Jetpack Compose.
-- هوية الألوان الأساسية.
-- بطاقة الصلاة (بيانات توضيحية وليست مواقيت فعلية).
-- اختصارات واجهة أولية.
-- تعريف نشاط HOME في Manifest.
+## ماذا يعمل الآن
 
-## غير منفذ بعد
-درج التطبيقات الحقيقي، البحث، الإيماءات، قاعدة بيانات القرآن، حساب الصلاة، القبلة، AI، قفل التطبيقات، Widgets، مركز التحكم، واختبارات الأداء.
+- **صفحة "اليوم":** الساعة، والتاريخ الميلادي والهجري، والصلاة القادمة مع الوقت المتبقي (حساب
+  فلكي حقيقي على الجهاز)، وجدول الغد بعد العشاء، واقتراحات محلية حسب عادتك.
+- **صفحات وشريط سفلي ومجلدات:** ترتيب بالسحب والإفلات بين الخلايا والصفحات والشريط، ومجلدات
+  بإفلات تطبيق فوق آخر، وإعادة تسمية، وبدائل كاملة لـ TalkBack.
+- **مكتبة التطبيقات:** فئات تلقائية (منها "إسلامي")، وقائمة أ–ي، وبحث عربي ذكي فوري بلا إنترنت.
+- **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
+- **الإعدادات:** المظهر، والرئيسية، والصلاة والموقع، والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
+- **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. صلاحيتان فقط ([الأسباب](docs/PERMISSIONS.md)).
 
-لا تستخدم النسخة التجريبية باعتبارها منتجًا نهائيًا.
+القائمة الكاملة بحالة كل ميزة، بما فيها ما لم يُبنَ بعد: [docs/FEATURES.md](docs/FEATURES.md).
+
+## البدء
+
+- **للتثبيت على الهاتف:** [docs/INSTALL.md](docs/INSTALL.md)
+- **للبناء من الكود:** `./gradlew :app:assembleDebug`، والتفاصيل والتوقيع في [docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md)
+- **للاختبارات:** `./gradlew testDebugUnitTest :core:islamic:test :core:model:test`
+
+## الوثائق
+
+| الوثيقة | المحتوى |
+|---|---|
+| [PROJECT_AUDIT](docs/PROJECT_AUDIT.md) | تدقيق البيئة والمشروع الأصلي، وخطة المعمارية، وهيكل الملفات، والافتراضات، والمخاطر |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | الوحدات والطبقات وتدفق البيانات |
+| [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | الألوان، والخطوط، والمسافات، والحركة، والزجاج، والأيقونات |
+| [FEATURES](docs/FEATURES.md) | كل ميزة وحالتها بصدق |
+| [PERMISSIONS](docs/PERMISSIONS.md) | الصلاحيات وأسبابها، وما لا يُطلب |
+| [IMPLEMENTATION_ROADMAP](docs/IMPLEMENTATION_ROADMAP.md) | المراحل 1–12 وبواباتها |
+| [BUILD_GUIDE](docs/BUILD_GUIDE.md) | البناء والتوقيع |
+| [TESTING](docs/TESTING.md) | الاختبارات وقائمة فحص الجهاز |
+| [TEST_REPORT](docs/TEST_REPORT.md) | نتائج هذا الإصدار |
+| [INSTALL](docs/INSTALL.md) | التثبيت والإعداد الأول |
+| [BACKUP_RESTORE](docs/BACKUP_RESTORE.md) | النسخ الاحتياطي والاستعادة |
+| [CHANGELOG](docs/CHANGELOG.md) | سجل التغييرات |
+
+## المصادر والتراخيص
+
+مواقيت الصلاة: مكتبة [Adhan](https://github.com/batoulapps/adhan-java) (MIT). الخط: IBM Plex Sans
+Arabic (SIL OFL 1.1). المدن والمناطق الزمنية: IANA tzdata (ملكية عامة). التفاصيل في
+[third_party/README.md](third_party/README.md).
+
+---
+
+### English
+
+**NOOR** is an Android launcher with a calm, blue, Islamic identity, built only for the Infinix
+HOT 60 Pro (Android 15 / XOS 15).
+
+It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
+Room and DataStore, split into 13 modules. It has no internet permission, no ads and no analytics.
+
+Version 1.0.0-alpha02 delivers Phase 1, Core Launcher:
+- a Today page with real on-device prayer times and Hijri date,
+- app pages, dock and folders with full drag and drop,
+- an App Library with Arabic-aware instant search,
+- a dynamic sky wallpaper,
+- settings.
+
+All 143 automated tests pass. On-device QA is pending. Start with
+[docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

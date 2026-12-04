@@ -29,6 +29,24 @@ interface HomeLayoutRepository {
     suspend fun renameFolder(folderId: Long, title: String)
     suspend fun removeFromFolder(folderId: Long, app: AppKey)
 
+    /**
+     * Saves the arrangement the user sees after a drag: item ids per home page, in order, and the
+     * dock. Folders keep their contents; a page that would hold more than [pageCapacity] items
+     * passes the rest on to the next page. Items that are not listed (hidden apps) keep a place
+     * at the end, so unhiding them later brings them back.
+     */
+    suspend fun arrange(pages: List<List<Long>>, dock: List<Long>, pageCapacity: Int)
+
+    /**
+     * Drops the app item [draggedId] on [targetId], an item on a home page. Onto an app it makes a
+     * folder named [title] in the target's place; onto a folder it joins it. Returns the folder
+     * id, or null when refused (a folder can't go into a folder, nor an app onto itself).
+     */
+    suspend fun mergeIntoFolder(draggedId: Long, targetId: Long, title: String): Long?
+
+    /** Takes [app] out of the folder and places it on the home page right after the folder. */
+    suspend fun moveOutOfFolder(folderId: Long, app: AppKey, pageCapacity: Int)
+
     companion object {
         const val DOCK_CAPACITY = 4
     }
@@ -74,8 +92,8 @@ class RoomHomeLayoutRepository @Inject constructor(
         return if (used < pageCapacity) last else last + 1
     }
 
-    override suspend fun remove(itemId: Long) = mutex.withLock {
-        val item = dao.getAll().firstOrNull { it.id == itemId } ?: return@withLock
+    override suspend fun remove(itemId: Long) = transaction {
+        val item = dao.getAll().firstOrNull { it.id == itemId } ?: return@transaction
         if (item.type == FOLDER) dao.deleteFolderContents(item.id)
         dao.delete(item.id)
         dao.compact(item.container, item.containerId)
@@ -83,13 +101,13 @@ class RoomHomeLayoutRepository @Inject constructor(
         compactPages()
     }
 
-    override suspend fun removeApp(app: AppKey) = mutex.withLock {
+    override suspend fun removeApp(app: AppKey) = transaction {
         dao.deleteByAppKey(app.flatten())
         cleanupFolders()
         compactAll()
     }
 
-    override suspend fun removePackage(packageName: String) = mutex.withLock {
+    override suspend fun removePackage(packageName: String) = transaction {
         dao.deleteByPackage(packageName)
         cleanupFolders()
         compactAll()
@@ -103,6 +121,12 @@ class RoomHomeLayoutRepository @Inject constructor(
     }
 
     override suspend fun createFolder(title: String, apps: List<AppKey>, pageCapacity: Int): Long = mutex.withLock {
+        var folderId = 0L
+        dao.inTransaction { folderId = insertFolder(title, apps, pageCapacity) }
+        folderId
+    }
+
+    private suspend fun insertFolder(title: String, apps: List<AppKey>, pageCapacity: Int): Long {
         val keys = apps.map { it.flatten() }.toSet()
         // Apps moved into the folder leave their home-page slots (dock keeps its own copy).
         dao.getAll().filter { it.container == PAGE && it.appKey in keys }.forEach { dao.delete(it.id) }
@@ -119,7 +143,7 @@ class RoomHomeLayoutRepository @Inject constructor(
                 LauncherItemEntity(container = FOLDER_CONTAINER, containerId = folderId, position = index, type = APP, appKey = key.flatten())
             },
         )
-        folderId
+        return folderId
     }
 
     override suspend fun renameFolder(folderId: Long, title: String) = mutex.withLock {
@@ -127,18 +151,146 @@ class RoomHomeLayoutRepository @Inject constructor(
         Unit
     }
 
-    override suspend fun removeFromFolder(folderId: Long, app: AppKey) = mutex.withLock {
+    override suspend fun removeFromFolder(folderId: Long, app: AppKey) = transaction {
         dao.inContainer(FOLDER_CONTAINER, folderId).firstOrNull { it.appKey == app.flatten() }?.let { dao.delete(it.id) }
         dao.compact(FOLDER_CONTAINER, folderId)
         cleanupFolders()
         compactPages()
     }
 
-    /** Folders with fewer than one app are removed. */
+    override suspend fun arrange(pages: List<List<Long>>, dock: List<Long>, pageCapacity: Int) = transaction {
+        val surface = dao.getAll().filter { it.container == PAGE || it.container == DOCK }
+        val byId = surface.associateBy { it.id }
+        val placed = mutableSetOf<Long>()
+        val updates = mutableListOf<LauncherItemEntity>()
+        dock.filter { byId[it]?.type == APP && it !in placed }
+            .take(HomeLayoutRepository.DOCK_CAPACITY)
+            .forEachIndexed { index, id ->
+                placed += id
+                updates += byId.getValue(id).copy(container = DOCK, containerId = 0, position = index)
+            }
+        var pageIndex = 0L
+        for (ids in pages) {
+            val valid = ids.filter { it in byId && placed.add(it) }
+            if (valid.isEmpty()) continue
+            valid.forEachIndexed { position, id ->
+                updates += byId.getValue(id).copy(container = PAGE, containerId = pageIndex, position = position)
+            }
+            pageIndex++
+        }
+        // Not listed (hidden or not yet cleaned up): keep them, after everything the user placed.
+        val lastPage = (pageIndex - 1).coerceAtLeast(0)
+        var lastPageSize = updates.count { it.container == PAGE && it.containerId == lastPage }
+        var dockSize = updates.count { it.container == DOCK }
+        surface.filter { it.id !in placed }
+            .sortedWith(compareBy({ it.container != DOCK }, { it.containerId }, { it.position }))
+            .forEach { item ->
+                updates += if (item.container == DOCK && dockSize < HomeLayoutRepository.DOCK_CAPACITY) {
+                    item.copy(position = dockSize++)
+                } else {
+                    item.copy(container = PAGE, containerId = lastPage, position = lastPageSize++)
+                }
+            }
+        dao.update(updates)
+        cascade(pageCapacity)
+        compactPages()
+    }
+
+    override suspend fun mergeIntoFolder(draggedId: Long, targetId: Long, title: String): Long? = mutex.withLock {
+        var result: Long? = null
+        dao.inTransaction {
+            val all = dao.getAll()
+            val dragged = all.firstOrNull { it.id == draggedId } ?: return@inTransaction
+            val target = all.firstOrNull { it.id == targetId } ?: return@inTransaction
+            if (dragged.id == target.id || dragged.type != APP || target.container != PAGE) return@inTransaction
+            if (dragged.container != PAGE && dragged.container != DOCK) return@inTransaction
+            val folderId = when (target.type) {
+                APP -> {
+                    if (target.appKey == dragged.appKey) return@inTransaction
+                    val id = dao.insert(
+                        LauncherItemEntity(
+                            container = PAGE, containerId = target.containerId, position = target.position,
+                            type = FOLDER, title = title,
+                        ),
+                    )
+                    dao.update(
+                        listOf(
+                            target.copy(container = FOLDER_CONTAINER, containerId = id, position = 0),
+                            dragged.copy(container = FOLDER_CONTAINER, containerId = id, position = 1),
+                        ),
+                    )
+                    id
+                }
+                FOLDER -> {
+                    val contents = all.filter { it.container == FOLDER_CONTAINER && it.containerId == target.id }
+                    if (contents.any { it.appKey == dragged.appKey }) {
+                        dao.delete(dragged.id) // already inside: the dragged copy just merges away
+                    } else {
+                        dao.update(listOf(dragged.copy(container = FOLDER_CONTAINER, containerId = target.id, position = contents.size)))
+                    }
+                    target.id
+                }
+                else -> return@inTransaction
+            }
+            dao.compact(dragged.container, dragged.containerId)
+            compactPages()
+            result = folderId
+        }
+        result
+    }
+
+    override suspend fun moveOutOfFolder(folderId: Long, app: AppKey, pageCapacity: Int) = transaction {
+        val folder = dao.getAll().firstOrNull { it.id == folderId && it.type == FOLDER && it.container == PAGE } ?: return@transaction
+        val entry = dao.inContainer(FOLDER_CONTAINER, folderId).firstOrNull { it.appKey == app.flatten() } ?: return@transaction
+        val after = dao.inContainer(PAGE, folder.containerId).filter { it.position > folder.position }
+        dao.update(after.map { it.copy(position = it.position + 1) } + entry.copy(container = PAGE, containerId = folder.containerId, position = folder.position + 1))
+        dao.compact(FOLDER_CONTAINER, folderId)
+        cleanupFolders()
+        cascade(pageCapacity)
+        compactPages()
+    }
+
+    /** Runs [block] under the lock and in one database transaction. */
+    private suspend fun transaction(block: suspend () -> Unit) = mutex.withLock { dao.inTransaction(block) }
+
+    /**
+     * An empty folder is removed; a folder left with one app turns back into that app, in the
+     * folder's place.
+     */
     private suspend fun cleanupFolders() {
         val all = dao.getAll()
         all.filter { it.type == FOLDER }.forEach { folder ->
-            if (all.none { it.container == FOLDER_CONTAINER && it.containerId == folder.id }) dao.delete(folder.id)
+            val contents = all.filter { it.container == FOLDER_CONTAINER && it.containerId == folder.id }
+            when (contents.size) {
+                0 -> dao.delete(folder.id)
+                1 -> {
+                    dao.update(listOf(contents.single().copy(container = folder.container, containerId = folder.containerId, position = folder.position)))
+                    dao.delete(folder.id)
+                }
+            }
+        }
+    }
+
+    /** A page holding more than [pageCapacity] items passes its last items to the next page. */
+    private suspend fun cascade(pageCapacity: Int) {
+        if (pageCapacity <= 0) return
+        val pages = dao.getAll().filter { it.container == PAGE }
+            .groupBy { it.containerId }.toSortedMap().values
+            .map { it.sortedBy { item -> item.position }.toMutableList() }
+            .toMutableList()
+        var changed = false
+        var i = 0
+        while (i < pages.size) {
+            while (pages[i].size > pageCapacity) {
+                val last = pages[i].removeAt(pages[i].lastIndex)
+                if (i + 1 == pages.size) pages.add(mutableListOf())
+                pages[i + 1].add(0, last)
+                changed = true
+            }
+            i++
+        }
+        if (changed) {
+            dao.update(pages.flatMapIndexed { page, items -> items.mapIndexed { position, item -> item.copy(containerId = page.toLong(), position = position) } })
         }
     }
 

@@ -95,7 +95,7 @@ class HomeLayoutRepositoryTest {
     }
 
     @Test
-    fun `a folder takes its apps off the page and disappears with its last app`() = runTest {
+    fun `a folder takes its apps off the page and turns back into an app when one is left`() = runTest {
         listOf("a", "b", "c").forEach { repo.addToHome(key(it), pageCapacity = 24) }
         val folderId = repo.createFolder("Work", listOf(key("a"), key("b")), pageCapacity = 24)
         assertThat(pages()).containsExactly(0, listOf("c", "folder:Work"))
@@ -103,9 +103,95 @@ class HomeLayoutRepositoryTest {
         assertThat(folder.apps.map { it.packageName }).containsExactly("a", "b").inOrder()
 
         repo.removeFromFolder(folderId, key("a"))
-        repo.removeFromFolder(folderId, key("b"))
         assertThat(repo.items.first().filterIsInstance<HomeItem.Folder>()).isEmpty()
-        assertThat(pages()).containsExactly(0, listOf("c"))
+        assertThat(pages()).containsExactly(0, listOf("c", "b"))
+    }
+
+    private suspend fun idOf(pkg: String, container: ItemContainer? = null): Long = repo.items.first()
+        .filterIsInstance<HomeItem.App>()
+        .first { it.appKey.packageName == pkg && (container == null || it.container == container) }
+        .id
+
+    private suspend fun folder(): HomeItem.Folder = repo.items.first().filterIsInstance<HomeItem.Folder>().single()
+
+    @Test
+    fun `arrange saves what the user sees and keeps items that were not listed`() = runTest {
+        repo.seedDockIfEmpty(listOf(key("d")))
+        listOf("a", "b", "c", "hidden").forEach { repo.addToHome(key(it), pageCapacity = 24) }
+
+        repo.arrange(
+            pages = listOf(listOf(idOf("c"), idOf("a")), listOf(idOf("b"))),
+            dock = listOf(idOf("d")),
+            pageCapacity = 24,
+        )
+
+        assertThat(dock()).containsExactly("d")
+        assertThat(pages()).containsExactly(0, listOf("c", "a"), 1, listOf("b", "hidden")).inOrder()
+    }
+
+    @Test
+    fun `arrange moves apps between dock and pages and passes overflow on`() = runTest {
+        repo.seedDockIfEmpty(listOf(key("d")))
+        listOf("a", "b", "c").forEach { repo.addToHome(key(it), pageCapacity = 24) }
+
+        repo.arrange(
+            pages = listOf(listOf(idOf("d"), idOf("a"), idOf("c"))),
+            dock = listOf(idOf("b")),
+            pageCapacity = 2,
+        )
+
+        assertThat(dock()).containsExactly("b")
+        assertThat(pages()).containsExactly(0, listOf("d", "a"), 1, listOf("c")).inOrder()
+    }
+
+    @Test
+    fun `dropping an app on an app makes a folder in the target's place`() = runTest {
+        listOf("a", "b", "c").forEach { repo.addToHome(key(it), pageCapacity = 24) }
+
+        val folderId = repo.mergeIntoFolder(draggedId = idOf("c"), targetId = idOf("a"), title = "Tools")
+
+        assertThat(folderId).isNotNull()
+        assertThat(pages()).containsExactly(0, listOf("folder:Tools", "b"))
+        assertThat(folder().apps.map { it.packageName }).containsExactly("a", "c").inOrder()
+    }
+
+    @Test
+    fun `dropping on a folder adds the app, and a folder never goes into a folder`() = runTest {
+        listOf("a", "b", "c", "x").forEach { repo.addToHome(key(it), pageCapacity = 24) }
+        val folderId = repo.mergeIntoFolder(idOf("b"), idOf("a"), "F")!!
+
+        assertThat(repo.mergeIntoFolder(idOf("c"), folderId, "ignored")).isEqualTo(folderId)
+        assertThat(folder().apps.map { it.packageName }).containsExactly("a", "b", "c").inOrder()
+        assertThat(pages()).containsExactly(0, listOf("folder:F", "x"))
+
+        assertThat(repo.mergeIntoFolder(folderId, idOf("x"), "nested")).isNull()
+        assertThat(pages()).containsExactly(0, listOf("folder:F", "x"))
+    }
+
+    @Test
+    fun `a dock app dropped on a page app leaves the dock`() = runTest {
+        repo.seedDockIfEmpty(listOf(key("d"), key("e")))
+        repo.addToHome(key("a"), pageCapacity = 24)
+
+        repo.mergeIntoFolder(idOf("d"), idOf("a"), "")
+
+        assertThat(dock()).containsExactly("e")
+        assertThat(folder().apps.map { it.packageName }).containsExactly("a", "d").inOrder()
+    }
+
+    @Test
+    fun `moving an app out of a folder places it right after the folder`() = runTest {
+        listOf("x", "a", "b", "c", "y").forEach { repo.addToHome(key(it), pageCapacity = 24) }
+        val folderId = repo.mergeIntoFolder(idOf("b"), idOf("a"), "F")!!
+        repo.mergeIntoFolder(idOf("c"), folderId, "F")
+        assertThat(pages()).containsExactly(0, listOf("x", "folder:F", "y"))
+
+        repo.moveOutOfFolder(folderId, key("c"), pageCapacity = 24)
+        assertThat(pages()).containsExactly(0, listOf("x", "folder:F", "c", "y"))
+
+        // One app left: the folder becomes that app, in the folder's place.
+        repo.moveOutOfFolder(folderId, key("b"), pageCapacity = 24)
+        assertThat(pages()).containsExactly(0, listOf("x", "a", "b", "c", "y"))
     }
 
     @Test

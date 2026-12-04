@@ -8,6 +8,7 @@ import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.speech.RecognizerIntent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -63,6 +64,7 @@ fun HomeRoute(
     var openFolder by remember { mutableStateOf<HomeEntry.Folder?>(null) }
     var showPrayerSheet by rememberSaveable { mutableStateOf(false) }
     var showCustomize by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
     val openLibrary by rememberUpdatedState(onOpenLibrary)
     val openSearch by rememberUpdatedState(onOpenSearch)
     val openSettings by rememberUpdatedState(onOpenSettings)
@@ -74,8 +76,10 @@ fun HomeRoute(
             openFolder = null
             showPrayerSheet = false
             showCustomize = false
+            editing = false
         }
     }
+    BackHandler(enabled = editing) { editing = false }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshDefaultHome() }
 
@@ -140,10 +144,19 @@ fun HomeRoute(
         )
     }
 
-    HomeScreen(state, callbacks, homePressSignal, modifier)
+    val edit = remember(viewModel) {
+        HomeEditCallbacks(
+            onEditingChange = { editing = it },
+            onArrange = viewModel::arrange,
+            onMerge = viewModel::merge,
+            onRemove = { viewModel.removeItem(it.itemId) },
+        )
+    }
+
+    HomeScreen(state, callbacks, homePressSignal, modifier, editing = editing, edit = edit)
 
     menu?.let { (app, entry, surface) ->
-        AppActionsSheet(app, actionsFor(app, entry, surface, viewModel, context), onDismiss = { menu = null })
+        AppActionsSheet(app, actionsFor(app, entry, surface, viewModel, context, onEdit = { editing = true }), onDismiss = { menu = null })
     }
     openFolder?.let { folder ->
         val live = state.pages.flatten().filterIsInstance<HomeEntry.Folder>().firstOrNull { it.itemId == folder.itemId }
@@ -154,6 +167,7 @@ fun HomeRoute(
                 folder = live,
                 onLaunch = { app, bounds -> viewModel.launch(app, bounds?.toAndroidRect(), launchOptions(view, bounds)) },
                 onLongPress = { app -> menu = Triple(app, live, HomeSurface.Folder) },
+                onRename = { title -> viewModel.renameFolder(live.itemId, title) },
                 onDismiss = { openFolder = null },
             )
         }
@@ -165,6 +179,7 @@ fun HomeRoute(
         CustomizeSheet(
             settings = state.settings,
             onUpdate = viewModel::updateSettings,
+            onArrange = { showCustomize = false; editing = true },
             onAllSettings = { showCustomize = false; onOpenSettings(null) },
             onDismiss = { showCustomize = false },
         )
@@ -178,11 +193,18 @@ private fun actionsFor(
     surface: HomeSurface,
     viewModel: HomeViewModel,
     context: Context,
+    onEdit: () -> Unit,
 ): List<SheetAction> = buildList {
     when (surface) {
-        HomeSurface.Page -> entry?.let { add(SheetAction(stringResource(UiR.string.menu_remove_from_home), NoorIcons.Close) { viewModel.removeItem(it.itemId) }) }
-        HomeSurface.Dock -> entry?.let { add(SheetAction(stringResource(UiR.string.menu_remove_from_dock), NoorIcons.Close) { viewModel.removeItem(it.itemId) }) }
-        HomeSurface.Folder -> entry?.let { add(SheetAction(stringResource(UiR.string.menu_remove_from_folder), NoorIcons.Folder) { viewModel.removeFromFolder(it.itemId, app) }) }
+        HomeSurface.Page -> entry?.let {
+            add(SheetAction(stringResource(R.string.home_menu_edit), NoorIcons.Pages, onClick = onEdit))
+            add(SheetAction(stringResource(UiR.string.menu_remove_from_home), NoorIcons.Close) { viewModel.removeItem(it.itemId) })
+        }
+        HomeSurface.Dock -> entry?.let {
+            add(SheetAction(stringResource(R.string.home_menu_edit), NoorIcons.Pages, onClick = onEdit))
+            add(SheetAction(stringResource(UiR.string.menu_remove_from_dock), NoorIcons.Close) { viewModel.removeItem(it.itemId) })
+        }
+        HomeSurface.Folder -> entry?.let { add(SheetAction(stringResource(UiR.string.menu_remove_from_folder), NoorIcons.Folder) { viewModel.moveOutOfFolder(it.itemId, app) }) }
         HomeSurface.Suggestion -> {
             add(SheetAction(stringResource(UiR.string.menu_add_to_home), NoorIcons.Plus) { viewModel.addToHome(app) })
             add(SheetAction(stringResource(UiR.string.menu_add_to_dock), NoorIcons.Plus) { viewModel.addToDock(app) })

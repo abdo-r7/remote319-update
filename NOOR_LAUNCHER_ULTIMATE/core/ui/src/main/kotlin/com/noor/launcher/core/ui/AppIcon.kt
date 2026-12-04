@@ -27,6 +27,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -69,7 +71,11 @@ fun AppIcon(appKey: AppKey, size: Dp, modifier: Modifier = Modifier, contentDesc
     }
 }
 
-/** Icon with an optional label; tap launches, long-press opens the item menu. */
+/**
+ * Icon with an optional label; tap launches, long-press opens the item menu. With
+ * [detectLongPress] false the caller's own gesture handles touch long-presses (to lift the icon
+ * for dragging); accessibility services still get [onLongClick] as the long-click action.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AppTile(
@@ -82,6 +88,7 @@ fun AppTile(
     showLabel: Boolean = true,
     badge: Boolean = false,
     longClickLabel: String? = null,
+    detectLongPress: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
     val hapticsEnabled = LocalHapticsEnabled.current
@@ -93,12 +100,23 @@ fun AppTile(
             .combinedClickable(
                 role = Role.Button,
                 onClickLabel = label,
-                onLongClickLabel = longClickLabel,
-                onLongClick = {
-                    if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onLongClick()
+                onLongClickLabel = longClickLabel.takeIf { detectLongPress },
+                onLongClick = if (detectLongPress) {
+                    {
+                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onLongClick()
+                    }
+                } else {
+                    null
                 },
                 onClick = { onClick(bounds.rect) },
+            )
+            .then(
+                if (detectLongPress) {
+                    Modifier
+                } else {
+                    Modifier.semantics { onLongClick(label = longClickLabel) { onLongClick(); true } }
+                },
             )
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
