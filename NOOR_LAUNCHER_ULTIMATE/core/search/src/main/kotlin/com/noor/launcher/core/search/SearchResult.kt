@@ -17,12 +17,15 @@ enum class SearchSource(val limit: Int) {
     ISLAMIC(6),
     CONTACTS(5),
     FILES(6),
+
+    /** NOOR AI: a command it understands, or "Ask NOOR AI" for a question. */
+    ASSISTANT(1),
 }
 
 /** What a result's icon shows. The UI layer maps each to one of NOOR's icons. */
 enum class SearchGlyph {
     SETTINGS, APPEARANCE, HOME, GESTURE, PRAYER, LOCATION, PRIVACY, PERFORMANCE, ABOUT, SEARCH, CALCULATOR, SHORTCUT, CONTACT,
-    DOCUMENT, IMAGE, MEDIA, FOLDER, QURAN, ADHKAR, TASBIH, QIBLA, CALENDAR, NIGHT,
+    DOCUMENT, IMAGE, MEDIA, FOLDER, QURAN, ADHKAR, TASBIH, QIBLA, CALENDAR, NIGHT, ASSISTANT,
 }
 
 /** What opening a result does. */
@@ -41,6 +44,9 @@ sealed interface SearchTarget {
 
     /** Text put on the clipboard: a calculation's result. */
     data class Copy(val text: String) : SearchTarget
+
+    /** [query] asked of NOOR AI, in a new conversation. */
+    data class NoorAi(val query: String) : SearchTarget
 }
 
 /** A second button at the end of a row, such as calling a contact. */

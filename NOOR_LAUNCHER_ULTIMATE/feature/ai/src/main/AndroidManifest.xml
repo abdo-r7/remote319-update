@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        NOOR AI's voice input. A runtime permission, asked for the first time the user taps the
+        microphone; NOOR listens only from that tap until the speech ends (PERMISSIONS.md).
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <!-- The phone's speech recognition service, which SpeechRecognizer binds to. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- Android's own speech screen, the fallback when no service can be driven directly. -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+</manifest>

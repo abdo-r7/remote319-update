@@ -20,4 +20,17 @@ object NoorScreens {
             .setClassName(context, ISLAMIC_ACTIVITY)
             .putExtra(EXTRA_ISLAMIC_DESTINATION, destination)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+    const val NOOR_AI_ACTIVITY = "com.noor.launcher.ai.NoorAiActivity"
+
+    /** What NoorAiActivity shows first: [AI_SETTINGS] or the conversation. */
+    const val EXTRA_AI_PAGE = "com.noor.launcher.extra.AI_PAGE"
+    const val AI_SETTINGS = "settings"
+
+    /** NOOR AI's settings, from NOOR's own settings. */
+    fun noorAiSettings(context: Context): Intent =
+        Intent(Intent.ACTION_VIEW)
+            .setClassName(context, NOOR_AI_ACTIVITY)
+            .putExtra(EXTRA_AI_PAGE, AI_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }

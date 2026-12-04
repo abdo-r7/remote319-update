@@ -39,6 +39,8 @@ import com.noor.launcher.core.data.system.PackageManagerDefaultAppsResolver
 import com.noor.launcher.core.data.system.RoleDefaultHomeManager
 import com.noor.launcher.core.data.usage.RoomUsageRepository
 import com.noor.launcher.core.data.usage.UsageRepository
+import com.noor.launcher.core.data.tasks.RoomTasksRepository
+import com.noor.launcher.core.data.tasks.TasksRepository
 import com.noor.launcher.core.data.widgets.AlarmManagerNextAlarm
 import com.noor.launcher.core.data.widgets.AndroidBatteryStatus
 import com.noor.launcher.core.data.widgets.AndroidWidgetHost
@@ -81,6 +83,7 @@ interface DataBindingsModule {
     @Binds fun smartTools(impl: RoomSmartToolsRepository): SmartToolsRepository
     @Binds fun battery(impl: AndroidBatteryStatus): BatteryStatus
     @Binds fun nextAlarm(impl: AlarmManagerNextAlarm): NextAlarmSource
+    @Binds fun tasks(impl: RoomTasksRepository): TasksRepository
 }
 
 /** Android's widget hosting, on its own so tests can put a fake host in its place. */

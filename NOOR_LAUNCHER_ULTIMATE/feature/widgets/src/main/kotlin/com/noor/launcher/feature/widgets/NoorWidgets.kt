@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -68,6 +70,8 @@ import com.noor.launcher.core.data.prayer.isNext
 import com.noor.launcher.core.data.prayer.showsTomorrow
 import com.noor.launcher.core.data.widgets.BatteryState
 import com.noor.launcher.core.data.widgets.ChargeSource
+import com.noor.launcher.core.designsystem.component.NoorOrb
+import com.noor.launcher.core.designsystem.component.OrbState
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
@@ -102,6 +106,8 @@ internal class WidgetActions(
     val openClock: () -> Unit,
     val openBatteryUsage: () -> Unit,
     val tapTasbih: () -> Unit,
+    /** Opens NOOR AI; with a question, asks it. */
+    val openNoorAi: (question: String?) -> Unit = {},
 )
 
 /** NOOR's widget of [kind] at [size], drawn from [state]. [actions] is null while arranging. */
@@ -129,6 +135,7 @@ internal fun NoorWidget(kind: NoorWidgetKind, size: WidgetSize, state: SmartTool
         )
         NoorWidgetKind.BATTERY -> BatteryWidget(state.battery, size, modifier, onOpen = actions?.openBatteryUsage)
         NoorWidgetKind.TASBIH -> TasbihWidget(state.tasbih, size, modifier, onTap = actions?.tapTasbih)
+        NoorWidgetKind.AI -> AiWidget(size, modifier, onOpen = actions?.openNoorAi)
     }
 }
 
@@ -901,6 +908,68 @@ internal fun TasbihWidget(card: TasbihCard?, size: WidgetSize, modifier: Modifie
                     if (onTap != null) {
                         Spacer(Modifier.height(NoorSpacing.sm))
                         Line(tapLabel, Noor.type.label, colors.accentGlow)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// NOOR AI
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * NOOR AI's widget: its light (still, as widgets are) and a way in. The medium one also offers two
+ * things to ask, which open NOOR AI with the question already asked; TalkBack reads the card as one
+ * item and offers the two questions as its actions.
+ */
+@Composable
+internal fun AiWidget(size: WidgetSize, modifier: Modifier, onOpen: ((question: String?) -> Unit)?) {
+    val colors = Noor.colors
+    val title = stringResource(R.string.widget_ai)
+    val prompt = stringResource(R.string.widget_ai_prompt)
+    if (size == WidgetSize.SMALL) {
+        WidgetSurface(modifier, islamic = false, description = "$title. $prompt", onClick = onOpen?.let { open -> { open(null) } }) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                NoorOrb(OrbState.Idle, Modifier.weight(1f).aspectRatio(1f), animated = false)
+                Spacer(Modifier.height(NoorSpacing.sm))
+                Line(title, Noor.type.titleSmall, colors.textPrimary)
+                Line(prompt, Noor.type.caption, colors.textSecondary)
+            }
+        }
+        return
+    }
+    val asks = listOf(stringResource(R.string.widget_ai_ask_adhkar), stringResource(R.string.widget_ai_ask_prayer))
+    val askLabels = asks.map { ask -> stringResource(R.string.widget_ai_ask_action, ask) }
+    val stackActions = LocalStackActions.current
+    val actions = if (onOpen == null) stackActions else {
+        asks.mapIndexed { index, ask -> CustomAccessibilityAction(askLabels[index]) { onOpen(ask); true } } + stackActions
+    }
+    CompositionLocalProvider(LocalStackActions provides actions) {
+        WidgetSurface(modifier, islamic = false, description = "$title. $prompt", onClick = onOpen?.let { open -> { open(null) } }) {
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                NoorOrb(OrbState.Idle, Modifier.fillMaxHeight(0.72f).aspectRatio(1f), animated = false)
+                Spacer(Modifier.width(NoorSpacing.lg))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+                    Line(title, Noor.type.label, colors.textSecondary)
+                    Line(prompt, Noor.type.title, colors.textPrimary)
+                    Spacer(Modifier.height(NoorSpacing.xs))
+                    Row(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+                        asks.forEach { ask ->
+                            Text(
+                                ask,
+                                style = Noor.type.caption,
+                                color = colors.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f, fill = false)
+                                    .glass(colors, NoorShapes.pill)
+                                    .then(if (onOpen != null) Modifier.clickable(role = Role.Button) { onOpen(ask) } else Modifier)
+                                    .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
+                            )
+                        }
                     }
                 }
             }

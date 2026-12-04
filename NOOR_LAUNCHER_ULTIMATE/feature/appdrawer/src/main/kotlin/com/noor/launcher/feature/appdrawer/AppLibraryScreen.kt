@@ -118,6 +118,8 @@ fun AppLibraryRoute(
     onOpenSettings: (destination: String) -> Unit,
     modifier: Modifier = Modifier,
     onOpenIslamic: (destination: String) -> Unit = {},
+    /** Asks NOOR AI [query] in a new conversation. */
+    onOpenNoorAi: (query: String) -> Unit = {},
     viewModel: AppLibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -188,6 +190,10 @@ fun AppLibraryRoute(
             is SearchTarget.Copy -> {
                 viewModel.recordQuery()
                 context.copyToClipboard(target.text)
+            }
+            is SearchTarget.NoorAi -> {
+                viewModel.recordQuery()
+                onOpenNoorAi(target.query)
             }
         }
     }

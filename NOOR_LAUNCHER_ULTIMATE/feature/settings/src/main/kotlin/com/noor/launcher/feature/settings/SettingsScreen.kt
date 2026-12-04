@@ -78,6 +78,7 @@ import com.noor.launcher.core.designsystem.component.NoorTopBar
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.component.glass
+import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
@@ -352,6 +353,14 @@ private fun MainPage(state: SettingsUiState, push: (SettingsPage) -> Unit, onDef
             NavigationRow(stringResource(R.string.settings_gestures), icon = NoorIcons.Gesture, onClick = { push(SettingsPage.Gestures) })
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_search), icon = NoorIcons.Search, onClick = { push(SettingsPage.Search) })
+            GroupDivider()
+            val context = LocalContext.current
+            NavigationRow(
+                stringResource(R.string.settings_noor_ai),
+                subtitle = stringResource(R.string.settings_noor_ai_sub),
+                icon = NoorIcons.Sparkle,
+                onClick = { context.startSafely(NoorScreens.noorAiSettings(context)) },
+            )
             GroupDivider()
             NavigationRow(
                 stringResource(R.string.settings_prayer), icon = NoorIcons.Mosque, iconTint = Noor.colors.islamic,
@@ -776,6 +785,11 @@ private fun SearchPage(
             ToggleRow(
                 stringResource(R.string.search_source_islamic), se.islamic, { v -> set { it.copy(islamic = v) } },
                 subtitle = stringResource(R.string.search_source_islamic_sub), icon = NoorIcons.Quran, iconTint = Noor.colors.islamic,
+            )
+            GroupDivider()
+            ToggleRow(
+                stringResource(R.string.search_source_assistant), se.assistant, { v -> set { it.copy(assistant = v) } },
+                subtitle = stringResource(R.string.search_source_assistant_sub), icon = NoorIcons.Sparkle,
             )
             GroupDivider()
             ToggleRow(

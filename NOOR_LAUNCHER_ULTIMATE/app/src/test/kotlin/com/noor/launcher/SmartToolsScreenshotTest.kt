@@ -139,6 +139,7 @@ class SmartToolsScreenshotTest {
                         onOpenSearch = {},
                         onOpenIslamic = {},
                         onOpenSettings = {},
+                        onOpenNoorAi = {},
                         onAddAppWidget = { _, _ -> },
                         viewModel = vm,
                     )

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_opening_app">Opening %1$s.</string>
+    <string name="ai_which_app">More than one app is called “%1$s”. Which one?</string>
+    <string name="ai_app_not_found">I couldn’t find an app called “%1$s” on your phone.</string>
+    <string name="ai_action_search_for">Search for “%1$s”</string>
+    <string name="ai_opening_page">Opening %1$s.</string>
+    <string name="ai_page_islamic_center">the Islamic Center</string>
+    <string name="ai_page_quran">the Mushaf</string>
+    <string name="ai_page_adhkar">Adhkar</string>
+    <string name="ai_page_tasbih">Tasbih</string>
+    <string name="ai_page_qibla">Qibla</string>
+    <string name="ai_page_hijri_calendar">the Hijri calendar</string>
+    <string name="ai_page_prayer_times">prayer times</string>
+    <string name="ai_page_night_clock">the night clock</string>
+    <string name="ai_page_smart_tools">Smart Tools</string>
+    <string name="ai_page_app_library">the App Library</string>
+    <string name="ai_page_noor_settings">NOOR settings</string>
+    <string name="ai_page_ai_settings">NOOR AI settings</string>
+
+    <string name="ai_ayah_one">Surah %1$s, ayah %2$s</string>
+    <string name="ai_ayah_range">Surah %1$s, ayahs %2$s–%3$s</string>
+    <string name="ai_action_open_mushaf">Open in the Mushaf</string>
+    <string name="ai_surah_info">Surah %1$s is surah %2$s of the Quran, %3$s, with %4$s ayahs.</string>
+    <string name="ai_meccan">Meccan</string>
+    <string name="ai_medinan">Medinan</string>
+    <string name="ai_opening_surah">Opening Surah %1$s in the Mushaf.</string>
+    <string name="ai_quran_hits">I found %1$s with “%2$s”.</string>
+    <string name="ai_quran_no_hits">No ayah contains “%1$s”. Try another word from the ayah, in Arabic.</string>
+    <plurals name="ai_ayah_count">
+        <item quantity="one">one ayah</item>
+        <item quantity="other">%1$s ayahs</item>
+    </plurals>
+
+    <string name="ai_adhkar_intro">From Hisn al-Muslim: %1$s</string>
+    <string name="ai_adhkar_not_found">Hisn al-Muslim has no chapter matching “%1$s”.</string>
+    <string name="ai_action_open_chapter">Open the whole chapter</string>
+    <string name="ai_action_open_adhkar">Open Adhkar</string>
+
+    <string name="ai_prayer_needs_location">I need your location to work out prayer times. Choose your city in Settings.</string>
+    <string name="ai_action_set_location">Set location</string>
+    <string name="ai_prayer_unavailable">Prayer times can’t be worked out for your location today.</string>
+    <string name="ai_prayer_times_intro">Today’s prayer times in %1$s. Next is %2$s at %3$s, %4$s.</string>
+    <string name="ai_action_open_prayers">Open prayer times</string>
+    <string name="ai_next_prayer">Next is %1$s at %2$s, %3$s.</string>
+    <string name="ai_prayer_today">%1$s is at %2$s today, %3$s.</string>
+    <string name="ai_prayer_passed">%1$s was at %2$s today; tomorrow it is at %3$s.</string>
+    <string name="ai_prayer_passed_only">%1$s was at %2$s today.</string>
+
+    <string name="ai_hijri_today">Today is %1$s, %2$s AH (%3$s).</string>
+    <string name="ai_today">Today is %1$s, %2$s (%3$s AH).</string>
+    <string name="ai_action_open_calendar">Open the Hijri calendar</string>
+    <string name="ai_time_now">It’s %1$s.</string>
+    <string name="ai_battery">Battery is at %1$s%%.</string>
+    <string name="ai_battery_charging">Battery is at %1$s%% and charging.</string>
+    <string name="ai_battery_charging_eta">Battery is at %1$s%% and charging; full %2$s.</string>
+    <string name="ai_battery_full">The battery is full.</string>
+    <string name="ai_calculation">%1$s = %2$s</string>
+
+    <string name="ai_task_added">Added “%1$s” to your tasks.</string>
+    <string name="ai_tasks_none">You have no tasks. Say, for example, “add task buy bread”.</string>
+    <plurals name="ai_tasks_open">
+        <item quantity="one">You have one task:</item>
+        <item quantity="other">You have %1$s tasks:</item>
+    </plurals>
+    <string name="ai_tasks_all_done">All your tasks are done. Well done!</string>
+    <string name="ai_task_done">Well done! “%1$s” is marked done.</string>
+    <string name="ai_task_which">Which task do you mean?</string>
+    <string name="ai_task_not_found">None of your tasks is called “%1$s”.</string>
+
+    <string name="ai_tools_suggest">Tools you haven’t added to Smart Tools yet:</string>
+    <string name="ai_tools_all_added">You already have all of NOOR’s tools.</string>
+    <string name="ai_action_open_tools">Open Smart Tools</string>
+    <string name="ai_action_add_tool">Add %1$s</string>
+    <string name="ai_tool_prayer">Prayer times</string>
+    <string name="ai_tool_prayer_about">The next prayer and the time left</string>
+    <string name="ai_tool_clock">Clock</string>
+    <string name="ai_tool_clock_about">The time with the Hijri and Gregorian dates</string>
+    <string name="ai_tool_quran">Quran</string>
+    <string name="ai_tool_quran_about">Carry on reading where you stopped</string>
+    <string name="ai_tool_calendar">Hijri calendar</string>
+    <string name="ai_tool_calendar_about">The Hijri month and its occasions</string>
+    <string name="ai_tool_battery">Battery</string>
+    <string name="ai_tool_battery_about">Charge level and time to full</string>
+    <string name="ai_tool_tasbih">Tasbih</string>
+    <string name="ai_tool_tasbih_about">A tap-to-count tasbih</string>
+    <string name="ai_tool_ai">NOOR AI</string>
+    <string name="ai_tool_ai_about">A question with one tap from Smart Tools</string>
+
+    <string name="ai_searching">Searching for “%1$s”.</string>
+    <string name="ai_salam_reply">Wa alaykum as-salam wa rahmatullahi wa barakatuh.</string>
+    <string name="ai_hello_reply">Hello.</string>
+    <string name="ai_thanks_reply">You’re welcome. Jazak Allahu khayran.</string>
+    <string name="ai_how_can_i_help">How can I help?</string>
+    <string name="ai_help">I’m NOOR AI. I open apps and NOOR’s pages, show ayahs from the Mushaf and adhkar from Hisn al-Muslim, tell you prayer times and the Hijri date, calculate, keep your tasks and search your phone. All of this works on your phone, without the internet.</string>
+    <string name="ai_help_cloud_on">For other questions I ask the online assistant you turned on.</string>
+    <string name="ai_help_cloud_off">For general questions you can turn on the online assistant with your own key in NOOR AI settings.</string>
+    <string name="ai_not_understood">I didn’t understand that on the phone. Here is what I can do without the internet:</string>
+    <string name="ai_not_understood_cloud_off">This needs the online assistant, which is off. Here is what I can do without the internet:</string>
+    <string name="ai_action_enable_cloud">Turn on the online assistant</string>
+    <string name="ai_suggest_surah">Surah %1$s</string>
+    <string name="ai_suggest_kursi">Ayat al-Kursi</string>
+    <string name="ai_suggest_prayer_times">Prayer times</string>
+    <string name="ai_suggest_morning_adhkar">Morning adhkar</string>
+    <string name="ai_suggest_qibla">Open Qibla</string>
+    <string name="ai_suggest_tasks">My tasks</string>
+    <string name="ai_suggest_hijri">Hijri date</string>
+    <string name="ai_suggest_kahf">Surah Al-Kahf</string>
+    <string name="ai_suggest_calculation">15 × 4</string>
+
+    <string name="ai_now">now</string>
+    <string name="ai_in_one">in %1$s</string>
+    <string name="ai_in_two">in %1$s %2$s</string>
+    <plurals name="ai_hours">
+        <item quantity="one">%1$s hr</item>
+        <item quantity="other">%1$s hr</item>
+    </plurals>
+    <plurals name="ai_minutes">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <!-- Online assistant (Claude) -->
+    <string name="ai_files_need_cloud">Reading files and pictures needs the online assistant. You can turn it on and add your key in NOOR AI settings, then send the file again.</string>
+    <string name="ai_cloud_declined">Sorry, I can\'t help with that request.</string>
+    <string name="ai_cloud_stopped_note">— Stopped here.</string>
+    <string name="ai_cloud_cut_note">— The reply was cut off for length; you can ask to continue.</string>
+    <string name="ai_done">Done.</string>
+    <!-- NOOR AI in search -->
+    <string name="ai_search_command">A NOOR AI command</string>
+    <string name="ai_search_ask">Ask NOOR AI</string>
+</resources>

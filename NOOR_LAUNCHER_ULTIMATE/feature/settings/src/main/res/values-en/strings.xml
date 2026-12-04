@@ -135,6 +135,8 @@
 
     <!-- Search settings -->
     <string name="settings_search">Search</string>
+    <string name="settings_noor_ai">NOOR AI</string>
+    <string name="settings_noor_ai_sub">The assistant: on your phone, or online with your key</string>
     <string name="search_apps_always">Apps always appear in search. Choose what else to search.</string>
     <string name="search_sources">Search sources</string>
     <string name="search_source_settings">Settings</string>
@@ -143,6 +145,8 @@
     <string name="search_source_calculator_sub">Type a sum such as 12×8 to see the result</string>
     <string name="search_source_islamic">Quran and adhkar</string>
     <string name="search_source_islamic_sub">Ayahs of the Quran, chapters of Hisn al-Muslim and the Islamic Center\'s tools</string>
+    <string name="search_source_assistant">NOOR AI commands</string>
+    <string name="search_source_assistant_sub">A surah or ayah by name, prayer times, tasks, and “Ask NOOR AI” for questions</string>
     <string name="search_source_shortcuts">App shortcuts</string>
     <string name="search_source_shortcuts_sub">Such as “New chat” from an app\'s menu</string>
     <string name="search_source_shortcuts_needs_home">Works while NOOR is your home app, as Android requires</string>

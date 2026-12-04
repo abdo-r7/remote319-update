@@ -5,6 +5,9 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.core.model.AiDepth
+import com.noor.launcher.core.model.AiModel
+import com.noor.launcher.core.model.AiSettings
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AsrMadhab
 import com.noor.launcher.core.model.GestureAction
@@ -143,5 +146,41 @@ class SettingsDataSourceTest {
         val saved = store.data.first().asMap().keys.map { it.name }
         assertThat(saved).containsNoneIn((legacy + legacyEdges).map { it.name })
         assertThat(saved).contains("gesture.edge_right")
+    }
+    @Test
+    fun `NOOR AI starts local only and its settings round-trip`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        val fresh = ds.settings.first()
+        assertThat(fresh.ai.cloudEnabled).isFalse()
+        assertThat(fresh.ai.cloudAllowed).isFalse()
+        assertThat(fresh.ai.model).isEqualTo(AiModel.OPUS)
+        assertThat(fresh.ai.depth).isEqualTo(AiDepth.FAST)
+        assertThat(fresh.search.assistant).isTrue()
+
+        val chosen = AiSettings(
+            cloudEnabled = true,
+            consentVersion = AiSettings.CONSENT_VERSION,
+            model = AiModel.HAIKU,
+            depth = AiDepth.DEEP,
+            voiceAutoSend = false,
+        )
+        ds.update { it.copy(ai = chosen, search = it.search.copy(assistant = false)) }
+        val saved = ds.settings.first()
+        assertThat(saved.ai).isEqualTo(chosen)
+        assertThat(saved.ai.cloudAllowed).isTrue()
+        assertThat(saved.search.assistant).isFalse()
+    }
+
+    @Test
+    fun `the left edge opens NOOR AI after an update, unless it was set to nothing since`() = runTest(UnconfinedTestDispatcher()) {
+        val file = tmp.newFile("alpha07.preferences_pb").also { it.delete() }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        // alpha07 saved "none", the left edge's default then, with every change of any setting.
+        store.edit { it[stringPreferencesKey("gesture.edge_left")] = "none" }
+        val ds = SettingsDataSource(store)
+        assertThat(ds.settings.first().gestures.edgeSwipeLeft).isEqualTo(GestureAction.OpenNoorAi)
+
+        ds.update { it.copy(gestures = it.gestures.copy(edgeSwipeLeft = GestureAction.None)) }
+        assertThat(SettingsDataSource(store).settings.first().gestures.edgeSwipeLeft).isEqualTo(GestureAction.None)
     }
 }

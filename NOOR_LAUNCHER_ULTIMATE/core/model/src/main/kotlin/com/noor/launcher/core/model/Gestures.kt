@@ -68,6 +68,9 @@ sealed interface GestureAction {
 
     /** NOOR's Smart Tools: the widget panel (Phase 6). */
     data object OpenSmartTools : GestureAction { override val id = "smart_tools" }
+
+    /** NOOR AI, the assistant (Phase 7). */
+    data object OpenNoorAi : GestureAction { override val id = "noor_ai" }
     data class LaunchApp(val app: AppKey) : GestureAction {
         override val id: String get() = PREFIX + app.flatten()
     }
@@ -81,7 +84,7 @@ sealed interface GestureAction {
             listOf(
                 None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings,
                 OpenControlCenter, LockScreen, HomeCustomization, PageOverview, OpenNoorSettings,
-                OpenIslamicCenter, OpenQibla, ToggleFlashlight, OpenNightScreen, OpenSmartTools,
+                OpenIslamicCenter, OpenQibla, ToggleFlashlight, OpenNightScreen, OpenSmartTools, OpenNoorAi,
             )
         }
 
@@ -93,7 +96,7 @@ sealed interface GestureAction {
          */
         val offered: List<GestureAction> by lazy {
             listOf(
-                None, OpenAppLibrary, OpenSearch, OpenSmartTools, OpenNotifications, OpenQuickSettings, LockScreen,
+                None, OpenAppLibrary, OpenSearch, OpenNoorAi, OpenSmartTools, OpenNotifications, OpenQuickSettings, LockScreen,
                 HomeCustomization, PageOverview, OpenNoorSettings, OpenIslamicCenter, OpenQibla, OpenNightScreen,
             )
         }
@@ -119,8 +122,8 @@ data class GestureSettings(
     val pinchIn: GestureAction = GestureAction.PageOverview,
     /** Brief §5: "Swipe Right: Smart Tools". */
     val edgeSwipeRight: GestureAction = GestureAction.OpenSmartTools,
-    /** Brief §5: "Swipe Left: NOOR AI", which arrives in Phase 7. Nothing until then. */
-    val edgeSwipeLeft: GestureAction = GestureAction.None,
+    /** Brief §5: "Swipe Left: NOOR AI". */
+    val edgeSwipeLeft: GestureAction = GestureAction.OpenNoorAi,
     val haptics: Boolean = true,
 ) {
     fun actionFor(gesture: HomeGesture): GestureAction = when (gesture) {

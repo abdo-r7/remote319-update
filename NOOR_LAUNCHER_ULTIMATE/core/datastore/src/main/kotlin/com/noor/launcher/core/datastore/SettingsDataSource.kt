@@ -9,6 +9,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.noor.launcher.core.model.AiDepth
+import com.noor.launcher.core.model.AiModel
+import com.noor.launcher.core.model.AiSettings
 import com.noor.launcher.core.model.AppLanguage
 import com.noor.launcher.core.model.AppearanceSettings
 import com.noor.launcher.core.model.AsrMadhab
@@ -88,7 +91,7 @@ class SettingsDataSource @Inject constructor(
                 longPress = p.action(K.gLongPress, d.gestures.longPress),
                 pinchIn = p.action(K.gPinch, d.gestures.pinchIn),
                 edgeSwipeRight = p.action(K.gEdgeRight, d.gestures.edgeSwipeRight),
-                edgeSwipeLeft = p.action(K.gEdgeLeft, d.gestures.edgeSwipeLeft),
+                edgeSwipeLeft = p.edgeSwipeLeft(d.gestures.edgeSwipeLeft),
                 haptics = p[K.haptics] ?: d.gestures.haptics,
             ),
             prayer = PrayerSettings(
@@ -130,12 +133,20 @@ class SettingsDataSource @Inject constructor(
                 files = p[K.searchFiles] ?: d.search.files,
                 fileFolders = p[K.searchFolders]?.sorted() ?: d.search.fileFolders,
                 islamic = p[K.searchIslamic] ?: d.search.islamic,
+                assistant = p[K.searchAssistant] ?: d.search.assistant,
             ),
             islamic = IslamicSettings(
                 quranTextScale = (p[K.quranScale] ?: d.islamic.quranTextScale).coerceIn(IslamicSettings.textScales.first(), IslamicSettings.textScales.last()),
                 tasbihPhrase = p[K.tasbihPhrase] ?: d.islamic.tasbihPhrase,
                 tasbihHaptics = p[K.tasbihHaptics] ?: d.islamic.tasbihHaptics,
                 nightDimScreen = p[K.nightDim] ?: d.islamic.nightDimScreen,
+            ),
+            ai = AiSettings(
+                cloudEnabled = p[K.aiCloud] ?: d.ai.cloudEnabled,
+                consentVersion = (p[K.aiConsent] ?: d.ai.consentVersion).coerceAtLeast(0),
+                model = p.enum(K.aiModel, d.ai.model),
+                depth = p.enum(K.aiDepth, d.ai.depth),
+                voiceAutoSend = p[K.aiVoiceAutoSend] ?: d.ai.voiceAutoSend,
             ),
             onboardingCompleted = p[K.onboarding] ?: false,
         )
@@ -193,6 +204,7 @@ class SettingsDataSource @Inject constructor(
             p[K.gPinch] = pinchIn.id
             p[K.gEdgeRight] = edgeSwipeRight.id
             p[K.gEdgeLeft] = edgeSwipeLeft.id
+            p[K.gEdgeLeftSince8] = true
             // alpha05–06 named the edges by page (first, last), which meant opposite fingers in
             // Arabic and English. They were never set by default; a value set there is not carried over.
             p.remove(K.legacyPastFirst)
@@ -241,12 +253,20 @@ class SettingsDataSource @Inject constructor(
             p[K.searchFiles] = files
             p[K.searchFolders] = fileFolders.toSet()
             p[K.searchIslamic] = islamic
+            p[K.searchAssistant] = assistant
         }
         with(s.islamic) {
             p[K.quranScale] = quranTextScale
             p[K.tasbihPhrase] = tasbihPhrase
             p[K.tasbihHaptics] = tasbihHaptics
             p[K.nightDim] = nightDimScreen
+        }
+        with(s.ai) {
+            p[K.aiCloud] = cloudEnabled
+            p[K.aiConsent] = consentVersion
+            p[K.aiModel] = model.name
+            p[K.aiDepth] = depth.name
+            p[K.aiVoiceAutoSend] = voiceAutoSend
         }
         p[K.onboarding] = s.onboardingCompleted
     }
@@ -261,6 +281,16 @@ class SettingsDataSource @Inject constructor(
      */
     private fun Preferences.action(key: Preferences.Key<String>, default: GestureAction): GestureAction =
         GestureAction.fromId(this[key])?.takeIf(GestureAction::isOffered) ?: default
+
+    /**
+     * Until alpha07 the left edge had nothing to open, so "none" was its default and every save
+     * stored it. Settings saved before alpha08 that still say "none" get NOOR AI, its default now;
+     * from alpha08 on, a stored "none" is the user's choice and stays.
+     */
+    private fun Preferences.edgeSwipeLeft(default: GestureAction): GestureAction {
+        val stored = action(K.gEdgeLeft, default)
+        return if (stored == GestureAction.None && this[K.gEdgeLeftSince8] != true) default else stored
+    }
 
     private object K {
         val themeMode = stringPreferencesKey("appearance.theme")
@@ -291,6 +321,7 @@ class SettingsDataSource @Inject constructor(
         val gPinch = stringPreferencesKey("gesture.pinch")
         val gEdgeRight = stringPreferencesKey("gesture.edge_right")
         val gEdgeLeft = stringPreferencesKey("gesture.edge_left")
+        val gEdgeLeftSince8 = booleanPreferencesKey("gesture.edge_left_saved_since_alpha08")
         val legacyPastFirst = stringPreferencesKey("gesture.past_first_page")
         val legacyPastLast = stringPreferencesKey("gesture.past_last_page")
         val haptics = booleanPreferencesKey("gesture.haptics")
@@ -331,11 +362,18 @@ class SettingsDataSource @Inject constructor(
         val searchFiles = booleanPreferencesKey("search.files")
         val searchFolders = stringSetPreferencesKey("search.file_folders")
         val searchIslamic = booleanPreferencesKey("search.islamic")
+        val searchAssistant = booleanPreferencesKey("search.assistant")
 
         val quranScale = intPreferencesKey("islamic.quran_text_scale")
         val tasbihPhrase = stringPreferencesKey("islamic.tasbih_phrase")
         val tasbihHaptics = booleanPreferencesKey("islamic.tasbih_haptics")
         val nightDim = booleanPreferencesKey("islamic.night_dim")
+
+        val aiCloud = booleanPreferencesKey("ai.cloud_enabled")
+        val aiConsent = intPreferencesKey("ai.consent_version")
+        val aiModel = stringPreferencesKey("ai.model")
+        val aiDepth = stringPreferencesKey("ai.depth")
+        val aiVoiceAutoSend = booleanPreferencesKey("ai.voice_auto_send")
 
         val onboarding = booleanPreferencesKey("onboarding.completed")
     }

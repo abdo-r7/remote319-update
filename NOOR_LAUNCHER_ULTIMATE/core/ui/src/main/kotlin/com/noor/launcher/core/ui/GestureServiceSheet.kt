@@ -38,6 +38,7 @@ fun GestureAction.labelRes(): Int = when (this) {
     GestureAction.OpenAppLibrary -> R.string.gesture_action_app_library
     GestureAction.OpenSearch -> R.string.gesture_action_search
     GestureAction.OpenSmartTools -> R.string.gesture_action_smart_tools
+    GestureAction.OpenNoorAi -> R.string.gesture_action_noor_ai
     GestureAction.OpenNotifications -> R.string.gesture_action_notifications
     GestureAction.OpenQuickSettings -> R.string.gesture_action_quick_settings
     GestureAction.LockScreen -> R.string.gesture_action_lock_screen

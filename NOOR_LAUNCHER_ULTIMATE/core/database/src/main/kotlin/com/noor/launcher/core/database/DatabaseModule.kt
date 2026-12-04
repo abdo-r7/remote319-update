@@ -29,4 +29,5 @@ object DatabaseModule {
     @Provides fun taskDao(db: NoorDatabase) = db.taskDao()
     @Provides fun smartToolDao(db: NoorDatabase) = db.smartToolDao()
     @Provides fun firstRunDao(db: NoorDatabase) = db.firstRunDao()
+    @Provides fun aiDao(db: NoorDatabase) = db.aiDao()
 }

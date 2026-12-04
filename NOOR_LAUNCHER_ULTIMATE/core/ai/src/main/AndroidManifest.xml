@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        NOOR AI's online assistant only: requests go to api.anthropic.com, and only after the user
+        turned it on, accepted what it sends and added their own key (docs/PERMISSIONS.md).
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>

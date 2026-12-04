@@ -135,3 +135,37 @@ data class FirstRunEntity(@PrimaryKey val step: String) {
         const val SMART_TOOLS = "smart_tools"
     }
 }
+
+/** A NOOR AI conversation (added in schema 3). [updatedAt] orders the list: the latest first. */
+@Entity(tableName = "ai_conversations", indices = [Index("updated_at")])
+data class AiConversationEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+/**
+ * One message of a NOOR AI conversation (added in schema 3), at [position] in it.
+ * `role`: "user" or "assistant". `origin`: "local" (answered on the phone) or "cloud" (by Claude).
+ * [text] is what the screen shows and [cards] a local answer's cards, as JSON. [payload] is what the
+ * message adds to the conversation the Claude API sees, as a JSON array of API messages: it is sent
+ * back exactly as stored, since Claude's thinking blocks stay valid only unchanged. [replay] false
+ * leaves the message out of what is sent (a question whose answer failed or was stopped).
+ */
+@Entity(
+    tableName = "ai_messages",
+    indices = [Index(value = ["conversation_id", "position"], unique = true)],
+)
+data class AiMessageEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "conversation_id") val conversationId: Long,
+    val position: Int,
+    val role: String,
+    val origin: String,
+    val text: String,
+    val cards: String? = null,
+    val payload: String? = null,
+    val replay: Boolean = true,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)

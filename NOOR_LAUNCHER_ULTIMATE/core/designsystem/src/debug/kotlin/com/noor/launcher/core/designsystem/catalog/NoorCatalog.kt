@@ -286,6 +286,7 @@ internal fun iconTokens(): List<Pair<String, ImageVector>> = with(NoorIcons) {
         "Image" to Image, "Play" to Play, "Bolt" to Bolt, "Copy" to Copy,
         "Share" to Share, "BookmarkFilled" to BookmarkFilled, "TextSize" to TextSize, "BellOff" to BellOff,
         "Widgets" to Widgets, "Battery" to Battery,
+        "Send" to Send, "Stop" to Stop, "Attach" to Attach, "Key" to Key, "Compose" to Compose,
     )
 }
 

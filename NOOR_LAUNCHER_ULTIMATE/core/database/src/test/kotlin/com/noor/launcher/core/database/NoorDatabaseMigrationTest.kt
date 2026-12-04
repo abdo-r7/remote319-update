@@ -6,7 +6,10 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.core.database.entity.AiConversationEntity
+import com.noor.launcher.core.database.entity.AiMessageEntity
 import com.noor.launcher.core.database.entity.SmartToolEntity
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +58,66 @@ class NoorDatabaseMigrationTest {
             dao.insert(SmartToolEntity(position = 0, kind = "prayer", size = "MEDIUM"))
             assertThat(dao.getAll().map { it.kind }).containsExactly("prayer")
             assertThat(room.quranUserDao().observeBookmarks()).isNotNull()
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
+    fun `alpha07's data survives the move to version 3, which adds NOOR AI's conversations`() = runTest {
+        helper.createDatabase(DB, 2).use { db ->
+            db.execSQL("INSERT INTO smart_tools (position, kind, size) VALUES (0, 'prayer', 'MEDIUM')")
+            db.execSQL("INSERT INTO first_run (step) VALUES ('home_dock')")
+            db.execSQL("INSERT INTO tasks (title, done, created_at) VALUES ('Buy bread', 0, 1)")
+            db.execSQL("INSERT INTO quran_bookmarks (surah, ayah, created_at) VALUES (18, 10, 1)")
+        }
+
+        helper.runMigrationsAndValidate(DB, 3, true).use { db ->
+            fun single(sql: String): String = db.query(sql).use { it.moveToFirst(); it.getString(0) }
+            assertThat(single("SELECT kind || '/' || size FROM smart_tools")).isEqualTo("prayer/MEDIUM")
+            assertThat(single("SELECT step FROM first_run")).isEqualTo("home_dock")
+            assertThat(single("SELECT title FROM tasks")).isEqualTo("Buy bread")
+            assertThat(single("SELECT surah || ':' || ayah FROM quran_bookmarks")).isEqualTo("18:10")
+            assertThat(single("SELECT COUNT(*) FROM ai_conversations")).isEqualTo("0")
+            assertThat(single("SELECT COUNT(*) FROM ai_messages")).isEqualTo("0")
+        }
+
+        val room = Room.databaseBuilder(context, NoorDatabase::class.java, DB).allowMainThreadQueries().build()
+        try {
+            val dao = room.aiDao()
+            val id = dao.insertConversation(AiConversationEntity(title = "Ayat al-Kursi", createdAt = 1, updatedAt = 1))
+            dao.append(AiMessageEntity(conversationId = id, position = 0, role = "user", origin = "local", text = "2:255", createdAt = 2))
+            assertThat(dao.messages(id).map { it.text }).containsExactly("2:255")
+            assertThat(room.taskDao().observeAll()).isNotNull()
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
+    fun `messages are appended in order, and deleting a conversation takes its messages`() = runTest {
+        val room = Room.inMemoryDatabaseBuilder(context, NoorDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val dao = room.aiDao()
+            val first = dao.insertConversation(AiConversationEntity(title = "a", createdAt = 1, updatedAt = 1))
+            val second = dao.insertConversation(AiConversationEntity(title = "b", createdAt = 2, updatedAt = 2))
+            // The position passed in is ignored: each message goes after the last one.
+            listOf("q1", "a1", "q2").forEachIndexed { i, text ->
+                dao.append(AiMessageEntity(conversationId = first, position = 99, role = if (i % 2 == 0) "user" else "assistant", origin = "local", text = text, createdAt = 10L + i))
+            }
+            dao.append(AiMessageEntity(conversationId = second, position = 0, role = "user", origin = "local", text = "other", createdAt = 5))
+            assertThat(dao.messages(first).map { it.position to it.text }).containsExactly(0 to "q1", 1 to "a1", 2 to "q2").inOrder()
+            // The conversation used last comes first.
+            assertThat(dao.observeConversations().first().map { it.id }).containsExactly(first, second).inOrder()
+
+            val question = dao.messages(first).last()
+            dao.setReplay(question.id, false)
+            assertThat(dao.messages(first).last().replay).isFalse()
+
+            dao.deleteConversation(first)
+            assertThat(dao.messages(first)).isEmpty()
+            assertThat(dao.conversation(first)).isNull()
+            assertThat(dao.messages(second).map { it.text }).containsExactly("other")
         } finally {
             room.close()
         }

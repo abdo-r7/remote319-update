@@ -68,6 +68,8 @@ fun HomeRoute(
     onOpenIslamic: (destination: String) -> Unit,
     /** Opens Smart Tools; [editing] opens it ready to add and arrange widgets. */
     onOpenSmartTools: (editing: Boolean) -> Unit,
+    /** Opens NOOR AI, the assistant. */
+    onOpenNoorAi: () -> Unit,
     modifier: Modifier = Modifier,
     homeResetSignal: Int = 0,
     /** The App Library or Smart Tools is over the home. */
@@ -91,6 +93,7 @@ fun HomeRoute(
     val openSettings by rememberUpdatedState(onOpenSettings)
     val openIslamic by rememberUpdatedState(onOpenIslamic)
     val openSmartTools by rememberUpdatedState(onOpenSmartTools)
+    val openNoorAi by rememberUpdatedState(onOpenNoorAi)
 
     // Any Home press closes NOOR's own sheets and menus, like a system launcher.
     LaunchedEffect(homeResetSignal) {
@@ -158,6 +161,7 @@ fun HomeRoute(
                     GestureAction.OpenAppLibrary -> openLibrary()
                     GestureAction.OpenSearch -> openSearch(null)
                     GestureAction.OpenSmartTools -> openSmartTools(false)
+                    GestureAction.OpenNoorAi -> openNoorAi()
                     GestureAction.OpenNotifications, GestureAction.OpenQuickSettings, GestureAction.LockScreen ->
                         when (viewModel.performSystemAction(action)) {
                             SystemActionResult.DONE -> Unit

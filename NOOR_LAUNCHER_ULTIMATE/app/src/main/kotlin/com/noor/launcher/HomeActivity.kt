@@ -33,11 +33,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.noor.launcher.core.ai.answer.AnswerAction
 import com.noor.launcher.core.common.device.DeviceConditions
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.model.NoorSettings
+import com.noor.launcher.feature.ai.NoorAiRequest
+import com.noor.launcher.feature.ai.NoorAiRoute
 import com.noor.launcher.feature.appdrawer.AppLibraryRoute
 import com.noor.launcher.feature.home.HomeRoute
 import com.noor.launcher.feature.widgets.SmartToolsRoute
@@ -51,8 +54,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * NOOR's home activity (ROLE_HOME). One window hosts the home screen, Smart Tools and the App
- * Library, so that opening either never starts a new activity.
+ * NOOR's home activity (ROLE_HOME). One window hosts the home screen, Smart Tools, NOOR AI and the
+ * App Library, so that opening any of them never starts a new activity.
  */
 @AndroidEntryPoint
 class HomeActivity : ComponentActivity() {
@@ -147,6 +150,8 @@ private fun HomeActivity.NoorShell(
     var toolsEditing by rememberSaveable { mutableStateOf(false) }
     var searchRequest by rememberSaveable { mutableIntStateOf(0) }
     var initialQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    var aiOpen by rememberSaveable { mutableStateOf(false) }
+    var aiRequest by remember { mutableStateOf<NoorAiRequest?>(null) }
     var instantClose by remember { mutableStateOf(false) }
 
     LaunchedEffect(homeResets) {
@@ -154,11 +159,47 @@ private fun HomeActivity.NoorShell(
             instantClose = instantReset
             libraryOpen = false
             toolsOpen = false
+            aiOpen = false
+            aiRequest = null
         }
     }
     // The home screen sits on NOOR's night-blue sky (or a scrimmed system wallpaper), so its bars
-    // stay light-on-dark; the App Library follows the chosen theme.
-    SideEffect { onLightSystemBars(libraryOpen && !dark) }
+    // stay light-on-dark, as on Smart Tools and NOOR AI; the App Library follows the chosen theme.
+    SideEffect { onLightSystemBars(libraryOpen && !aiOpen && !dark) }
+
+    /** Opens NOOR AI over the home screen, alone: Smart Tools and the App Library give way to it. */
+    fun openNoorAi(request: NoorAiRequest?) {
+        libraryOpen = false
+        toolsOpen = false
+        aiRequest = request
+        instantClose = false
+        aiOpen = true
+    }
+
+    /** What NOOR AI asks the launcher to open. Its own pages and actions it handles itself. */
+    fun openFromNoorAi(target: AnswerAction.Target) {
+        when (target) {
+            is AnswerAction.Target.Islamic -> startActivity(IslamicActivity.intent(this@NoorShell, target.destination))
+            is AnswerAction.Target.Settings -> onOpenSettings(target.page)
+            AnswerAction.Target.SmartTools -> {
+                aiOpen = false
+                toolsEditing = false
+                toolsOpen = true
+            }
+            AnswerAction.Target.AppLibrary -> {
+                aiOpen = false
+                initialQuery = null
+                libraryOpen = true
+            }
+            is AnswerAction.Target.Search -> {
+                aiOpen = false
+                initialQuery = target.query
+                searchRequest++
+                libraryOpen = true
+            }
+            AnswerAction.Target.AiSettings, is AnswerAction.Target.LaunchApp, is AnswerAction.Target.AddTool, is AnswerAction.Target.Ask -> Unit
+        }
+    }
 
     NoorAppTheme(settings, icons, reduceMotion, darkTheme = dark) {
         // NOOR is the home: Back on the home screen has nowhere to go.
@@ -186,7 +227,8 @@ private fun HomeActivity.NoorShell(
                         instantClose = false
                         toolsOpen = true
                     },
-                    covered = libraryOpen || toolsOpen,
+                    onOpenNoorAi = { openNoorAi(null) },
+                    covered = libraryOpen || toolsOpen || aiOpen,
                 )
             }
             val motion = Noor.motion
@@ -213,7 +255,27 @@ private fun HomeActivity.NoorShell(
                         },
                         onOpenIslamic = onOpenIslamic,
                         onOpenSettings = { destination -> onOpenSettings(destination) },
+                        onOpenNoorAi = { question -> openNoorAi(question?.let(NoorAiRequest::Ask)) },
                         onAddAppWidget = { provider, size -> startActivity(AddWidgetActivity.intent(this@NoorShell, provider, size)) },
+                    )
+                }
+            }
+            // NOOR AI comes in from the right in both languages, as the swipe that opens it.
+            AnimatedVisibility(
+                visible = aiOpen,
+                enter = slideInHorizontally(motion.emphasized()) { it },
+                exit = if (instantClose) ExitTransition.None else slideOutHorizontally(motion.standard()) { it },
+            ) {
+                NoorAppTheme(settings, icons, reduceMotion, darkTheme = true) {
+                    NoorAiRoute(
+                        open = aiOpen,
+                        onClose = {
+                            instantClose = false
+                            aiOpen = false
+                        },
+                        onOpen = ::openFromNoorAi,
+                        request = aiRequest,
+                        onRequestHandled = { aiRequest = null },
                     )
                 }
             }
@@ -231,6 +293,7 @@ private fun HomeActivity.NoorShell(
                     },
                     onOpenSettings = { destination -> onOpenSettings(destination) },
                     onOpenIslamic = onOpenIslamic,
+                    onOpenNoorAi = { query -> openNoorAi(NoorAiRequest.Ask(query)) },
                 )
             }
         }

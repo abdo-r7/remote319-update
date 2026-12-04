@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NOOR AI's screens. "المساعد السحابي" is the online assistant (Claude); the rest runs on the phone. -->
+    <string name="ai_title">NOOR AI</string>
+    <string name="ai_back">رجوع</string>
+    <string name="ai_close">إغلاق</string>
+    <string name="ai_cancel">إلغاء</string>
+    <string name="ai_delete">حذف</string>
+    <string name="ai_dismiss">إخفاء</string>
+    <string name="ai_retry">حاول مرة أخرى</string>
+    <string name="ai_open_settings">الإعدادات</string>
+
+    <!-- Top bar and status -->
+    <string name="ai_conversations">المحادثات</string>
+    <string name="ai_new_conversation">محادثة جديدة</string>
+    <string name="ai_settings_title">إعدادات NOOR AI</string>
+    <string name="ai_status_local">يعمل على هاتفك</string>
+    <string name="ai_status_cloud">المساعد السحابي مفعّل</string>
+    <string name="ai_status_no_key">المساعد السحابي ينتظر مفتاحك</string>
+    <string name="ai_status_key_unreadable">تعذّرت قراءة المفتاح المحفوظ؛ أضفه مرة أخرى</string>
+
+    <!-- A new conversation -->
+    <string name="ai_welcome_salam">السلام عليكم</string>
+    <string name="ai_welcome_question">كيف أساعدك اليوم؟</string>
+    <string name="ai_welcome_cloud_on">الأوامر الأساسية تُنفَّذ على هاتفك، والأسئلة المفتوحة يجيب عنها المساعد السحابي.</string>
+    <string name="ai_welcome_cloud_off">أعمل على هاتفك دون إنترنت: التطبيقات والقرآن والأذكار والصلاة والمهام والحاسبة. للأسئلة المفتوحة والمستندات فعّل المساعد السحابي.</string>
+    <string name="ai_welcome_no_key">المساعد السحابي مفعّل لكنه يحتاج مفتاح API من حسابك.</string>
+    <string name="ai_welcome_enable">تفعيل المساعد السحابي</string>
+    <string name="ai_welcome_add_key">إضافة المفتاح</string>
+
+    <!-- The conversation -->
+    <string name="ai_disclaimer">قد يخطئ NOOR AI؛ تحقّق من المصادر، وما يقوله ليس فتوى.</string>
+    <string name="ai_origin_local">أُجيب على هاتفك</string>
+    <string name="ai_origin_cloud">المساعد السحابي (Claude)</string>
+    <string name="ai_copy">نسخ</string>
+    <string name="ai_copied">نُسخ النص</string>
+    <string name="ai_share">مشاركة</string>
+    <string name="ai_activity_thinking">يفكّر…</string>
+    <string name="ai_activity_writing">يكتب…</string>
+    <string name="ai_activity_quran">يقرأ من المصحف…</string>
+    <string name="ai_activity_adhkar">يبحث في حصن المسلم…</string>
+    <string name="ai_activity_apps">يبحث في تطبيقاتك…</string>
+    <string name="ai_activity_pages">يفتح الصفحة…</string>
+    <string name="ai_activity_tasks">يراجع مهامك…</string>
+    <string name="ai_activity_tools">يراجع الأدوات الذكية…</string>
+
+    <!-- Answer cards: every Quran and adhkar text in them is quoted verbatim from NOOR's bundled sources -->
+    <string name="ai_card_surah">سورة %1$s</string>
+    <string name="ai_card_ayah_single">الآية %1$s</string>
+    <string name="ai_card_ayahs">الآيات %1$s–%2$s</string>
+    <string name="ai_card_more_ayahs">الآيات الباقية في المصحف: %1$s</string>
+    <string name="ai_card_read_mushaf">اقرأ في المصحف</string>
+    <string name="ai_card_open_surah">افتح السورة</string>
+    <string name="ai_card_fact_ayahs">عدد الآيات</string>
+    <string name="ai_card_fact_revealed">النزول</string>
+    <string name="ai_card_meccan">مكية</string>
+    <string name="ai_card_medinan">مدنية</string>
+    <string name="ai_card_fact_order">ترتيب النزول</string>
+    <string name="ai_card_fact_juz">الجزء</string>
+    <string name="ai_card_fact_page">الصفحة</string>
+    <string name="ai_card_quran_search">«%1$s» في القرآن</string>
+    <string name="ai_card_found">عدد النتائج: %1$s</string>
+    <string name="ai_card_ayah_ref">%1$s · الآية %2$s</string>
+    <string name="ai_card_all_results">كل النتائج في البحث</string>
+    <string name="ai_card_hisn_source">من حصن المسلم</string>
+    <string name="ai_card_repeat">التكرار: %1$s</string>
+    <string name="ai_card_more_adhkar">أذكار أخرى في هذا الباب: %1$s</string>
+    <string name="ai_card_open_chapter">افتح الباب كاملًا</string>
+    <string name="ai_card_next">القادمة</string>
+    <string name="ai_card_open_prayers">مواقيت الصلاة</string>
+    <string name="ai_card_tasks">المهام</string>
+    <string name="ai_card_tasks_none">لا توجد مهام.</string>
+    <string name="ai_card_tools">أدوات تستطيع إضافتها</string>
+    <string name="ai_card_tool_add">إضافة</string>
+    <string name="ai_card_tool_added">أُضيفت</string>
+
+    <!-- Failures of the online assistant -->
+    <string name="ai_failure_offline">لا يوجد اتصال بالإنترنت. ما زال NOOR يجيب عن الأوامر الأساسية من هاتفك.</string>
+    <string name="ai_failure_timeout">استغرق الرد وقتًا أطول من المعتاد. حاول مرة أخرى.</string>
+    <string name="ai_failure_bad_key">مفتاح API غير صحيح أو أُلغي. راجعه في إعدادات NOOR AI.</string>
+    <string name="ai_failure_billing">لا يوجد رصيد كافٍ في حسابك على Claude Console.</string>
+    <string name="ai_failure_forbidden">هذا المفتاح غير مسموح له بهذا الطلب.</string>
+    <string name="ai_failure_model">النموذج المختار غير متاح لهذا المفتاح. اختر نموذجًا آخر من الإعدادات.</string>
+    <string name="ai_failure_too_large">المحادثة أو ملفاتها أكبر من المسموح. ابدأ محادثة جديدة أو أرسل ملفًا أصغر.</string>
+    <string name="ai_failure_rate_limited">طلبات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.</string>
+    <string name="ai_failure_spend_limit">وصل حسابك إلى حد الإنفاق الشهري الذي حددته في Claude Console.</string>
+    <string name="ai_failure_overloaded">خدمة Claude مشغولة الآن. حاول بعد قليل.</string>
+    <string name="ai_failure_server">حدث خطأ في خدمة Claude. حاول مرة أخرى.</string>
+    <string name="ai_failure_bad_request">لم تقبل الخدمة هذا الطلب. ابدأ محادثة جديدة ثم حاول مرة أخرى.</string>
+    <string name="ai_failure_incomplete">توقف الرد قبل أن يكتمل. حاول مرة أخرى.</string>
+    <string name="ai_failure_key_unreadable">تعذّرت قراءة المفتاح المحفوظ، وقد يحدث هذا بعد تغيير قفل الشاشة. أضفه مرة أخرى من الإعدادات.</string>
+    <string name="ai_failure_unexpected">حدث خطأ غير متوقع. حاول مرة أخرى.</string>
+
+    <!-- The question box -->
+    <string name="ai_composer_hint">اسأل NOOR AI…</string>
+    <string name="ai_send">إرسال</string>
+    <string name="ai_stop">إيقاف الرد</string>
+    <string name="ai_speak">تحدّث</string>
+    <string name="ai_attach">إرفاق ملف أو صورة</string>
+    <string name="ai_attachment_remove">إزالة %1$s</string>
+    <string name="ai_listening">أستمع إليك…</string>
+    <string name="ai_listening_done">تم</string>
+    <string name="ai_listening_cancel">إلغاء الاستماع</string>
+    <string name="ai_notice_file_unsupported">يقرأ NOOR AI ملفات PDF والنصوص والصور فقط.</string>
+    <string name="ai_notice_file_too_large">الملف أكبر من المسموح (PDF حتى ١٠ ميغابايت، والنص حتى ٥١٢ كيلوبايت).</string>
+    <string name="ai_notice_file_unreadable">تعذّرت قراءة الملف.</string>
+    <string name="ai_notice_too_many_files">يمكن إرفاق %1$d ملفات على الأكثر مع الرسالة الواحدة.</string>
+    <string name="ai_notice_app_missing">لم يعد هذا التطبيق موجودًا على هاتفك.</string>
+    <string name="ai_notice_tool_added">أُضيفت إلى الأدوات الذكية.</string>
+    <string name="ai_voice_nothing_heard">لم أسمع شيئًا. اضغط على الميكروفون وتحدّث.</string>
+    <string name="ai_voice_no_connection">التعرّف على الكلام يحتاج اتصالًا بالإنترنت على هذا الهاتف.</string>
+    <string name="ai_voice_language">لغة الكلام غير متاحة في خدمة التعرّف على الكلام بهاتفك.</string>
+    <string name="ai_voice_busy">خدمة التعرّف على الكلام مشغولة. حاول بعد لحظة.</string>
+    <string name="ai_voice_permission">ليتحدث إليك NOOR AI اسمح له باستخدام الميكروفون. لا يستمع إلا حين تضغط على الميكروفون.</string>
+    <string name="ai_voice_no_service">لا توجد خدمة للتعرّف على الكلام في هذا الهاتف.</string>
+    <string name="ai_voice_failed">تعذّر الاستماع. حاول مرة أخرى.</string>
+
+    <!-- Conversations -->
+    <string name="ai_age_today">اليوم</string>
+    <string name="ai_age_yesterday">أمس</string>
+    <string name="ai_age_week">الأيام السبعة الماضية</string>
+    <string name="ai_age_older">أقدم</string>
+    <string name="ai_conversations_empty_title">لا توجد محادثات بعد</string>
+    <string name="ai_conversations_empty_body">محادثاتك مع NOOR AI تبقى على هاتفك هنا، ولا تدخل في النسخ الاحتياطي.</string>
+    <string name="ai_delete_named">حذف %1$s</string>
+    <string name="ai_delete_conversation_title">حذف المحادثة؟</string>
+    <string name="ai_delete_conversation_body">ستُحذف المحادثة وملفاتها من هاتفك.</string>
+
+    <!-- Settings -->
+    <string name="ai_settings_local">على هاتفك</string>
+    <string name="ai_settings_local_title">المساعد على الهاتف يعمل دائمًا</string>
+    <string name="ai_settings_local_body">دون إنترنت ودون مفتاح: فتح التطبيقات وصفحات NOOR، وآيات القرآن والأذكار من نصوص NOOR المضمّنة، ومواقيت الصلاة، والتاريخ الهجري، والمهام، والحاسبة.</string>
+    <string name="ai_settings_cloud">المساعد السحابي</string>
+    <string name="ai_settings_cloud_toggle">المساعد السحابي (Claude)</string>
+    <string name="ai_settings_cloud_toggle_body">للأسئلة المفتوحة والمستندات والصور، بمفتاح API من حسابك</string>
+    <string name="ai_settings_key">مفتاح API</string>
+    <string name="ai_settings_key_none">غير مضاف</string>
+    <string name="ai_settings_key_unreadable">تعذّرت قراءته</string>
+    <string name="ai_settings_key_check">اختبار المفتاح</string>
+    <string name="ai_settings_key_checking">جارٍ الاختبار…</string>
+    <string name="ai_settings_key_works">يعمل</string>
+    <string name="ai_settings_key_failed">لم ينجح</string>
+    <string name="ai_settings_what_is_sent">ما الذي يُرسل؟</string>
+    <string name="ai_settings_model">النموذج</string>
+    <string name="ai_model_opus">Claude Opus 5.5</string>
+    <string name="ai_model_opus_about">الأقدر على الأسئلة الصعبة والمستندات (الافتراضي)</string>
+    <string name="ai_model_sonnet">Claude Sonnet 5.5</string>
+    <string name="ai_model_sonnet_about">متوازن بين السرعة والقدرة</string>
+    <string name="ai_model_haiku">Claude Haiku 5.5</string>
+    <string name="ai_model_haiku_about">الأسرع والأقل تكلفة</string>
+    <string name="ai_settings_depth">عمق التفكير</string>
+    <string name="ai_depth_fast">سريع</string>
+    <string name="ai_depth_fast_about">أجوبة فورية للأسئلة اليومية (الافتراضي)</string>
+    <string name="ai_depth_balanced">متوازن</string>
+    <string name="ai_depth_balanced_about">تفكير أطول قليلًا قبل الإجابة</string>
+    <string name="ai_depth_deep">عميق</string>
+    <string name="ai_depth_deep_about">للأسئلة المعقدة والمستندات الطويلة؛ أبطأ وأعلى تكلفة</string>
+    <string name="ai_settings_voice">الصوت</string>
+    <string name="ai_settings_voice_send">إرسال الكلام فور انتهائه</string>
+    <string name="ai_settings_voice_send_body">إن أوقفته يبقى الكلام في مربع السؤال لتعدّله قبل الإرسال</string>
+    <string name="ai_settings_voice_note">لا يستمع NOOR AI إلا بعد أن تضغط على الميكروفون، ويتوقف عند انتهاء كلامك. تحوّل الكلامَ إلى نص خدمةُ التعرّف على الكلام في هاتفك، ولا يصل الصوت إلى NOOR ولا إلى المساعد السحابي.</string>
+    <string name="ai_settings_delete_all">حذف كل المحادثات</string>
+    <string name="ai_settings_delete_all_title">حذف كل المحادثات؟</string>
+    <string name="ai_settings_delete_all_body">ستُحذف كل محادثات NOOR AI وملفاتها من هاتفك. لا يمكن التراجع عن ذلك.</string>
+    <string name="ai_settings_privacy_note">لا يحتوي NOOR على أي مفتاح API. مفتاحك يُحفظ مشفّرًا بمفتاح من Android Keystore على هذا الهاتف، ولا يدخل في النسخ الاحتياطي، ولا يُرسل إلا إلى Anthropic مع طلباتك.</string>
+
+    <!-- What the online assistant sends: shown before it is turned on -->
+    <string name="ai_consent_title">قبل تفعيل المساعد السحابي</string>
+    <string name="ai_consent_sent">يُرسل NOOR سؤالك ونص المحادثة إلى Claude من Anthropic عبر اتصال مشفّر، باستخدام مفتاحك أنت.</string>
+    <string name="ai_consent_files">الملفات والصور التي ترفقها بنفسك تُرسل مع سؤالك. لا يقرأ NOOR ملفاتك أو صورك من تلقاء نفسه.</string>
+    <string name="ai_consent_time">يُرسل التاريخ والوقت الحاليان مع كل سؤال. لا يُرسل موقعك.</string>
+    <string name="ai_consent_tools">إذا طلب Claude فتح تطبيق أو صفحة، أو قراءة آيات أو أذكار، أو مراجعة مهامك، ينفّذ NOOR ذلك على هاتفك ويرسل إليه النتيجة فقط: اسم التطبيق، أو نص الآية، أو عناوين مهامك.</string>
+    <string name="ai_consent_local">الأوامر الأساسية تُنفَّذ على هاتفك دون إرسال. وإذا تابعت المحادثة نفسها مع المساعد السحابي، يُرسل ما سبق فيها ليفهم السياق.</string>
+    <string name="ai_consent_anthropic">تعالج Anthropic طلباتك وفق شروطها وسياسة الخصوصية لحسابات Claude Console. لا يرسل NOOR شيئًا إلى أي جهة أخرى.</string>
+    <string name="ai_consent_billing">يُحتسب الاستخدام على حسابك في Claude Console.</string>
+    <string name="ai_consent_accept">موافق، فعّل المساعد السحابي</string>
+    <string name="ai_consent_later">ليس الآن</string>
+
+    <!-- The API key -->
+    <string name="ai_key_title">مفتاح Claude API</string>
+    <string name="ai_key_body">أنشئ مفتاحًا من Claude Console على platform.claude.com، ثم الصقه هنا.</string>
+    <string name="ai_key_console">فتح Claude Console</string>
+    <string name="ai_key_hint">الصق المفتاح هنا</string>
+    <string name="ai_key_replace_hint">الصق مفتاحًا جديدًا بدل المحفوظ</string>
+    <string name="ai_key_show">إظهار المفتاح</string>
+    <string name="ai_key_hide">إخفاء المفتاح</string>
+    <string name="ai_key_invalid">هذا لا يبدو مفتاح API. انسخه كاملًا من Claude Console.</string>
+    <string name="ai_key_save">حفظ المفتاح</string>
+    <string name="ai_key_remove">إزالة المفتاح</string>
+    <string name="ai_key_storage_note">يُحفظ مشفّرًا في Android Keystore على هذا الهاتف فقط، ولا يُعرض كاملًا مرة أخرى.</string>
+</resources>

@@ -10,6 +10,7 @@ data class NoorSettings(
     val performance: PerformanceSettings = PerformanceSettings(),
     val search: SearchSettings = SearchSettings(),
     val islamic: IslamicSettings = IslamicSettings(),
+    val ai: AiSettings = AiSettings(),
     val onboardingCompleted: Boolean = false,
 )
 
@@ -103,6 +104,8 @@ data class SearchSettings(
     val fileFolders: List<String> = emptyList(),
     /** The bundled Quran text, adhkar chapters and the Islamic Center's tools. */
     val islamic: Boolean = true,
+    /** NOOR AI's commands (a surah by name, an ayah by number...) and "Ask NOOR AI" for questions. */
+    val assistant: Boolean = true,
 )
 
 enum class RefreshRateMode {

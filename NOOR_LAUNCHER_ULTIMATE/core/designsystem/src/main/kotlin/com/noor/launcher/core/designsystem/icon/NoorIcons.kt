@@ -474,6 +474,43 @@ object NoorIcons {
             fill { roundRect(5f, 9.5f, 12f, 14.5f, 0.8f) }
         }
     }
+
+    // NOOR AI.
+
+    /** Send: an arrow rising, as a message leaves. The same in both directions. */
+    val Send by lazy { icon("Send") { stroke(2f) { line(12f, 19f, 12f, 5.5f); moveTo(6f, 11f); lineTo(12f, 5f); lineTo(18f, 11f) } } }
+
+    /** Stop a reply being written. */
+    val Stop by lazy { icon("Stop") { fill { roundRect(7f, 7f, 17f, 17f, 2.6f) } } }
+
+    /** Attach a file: a paperclip. */
+    val Attach by lazy {
+        icon("Attach") {
+            stroke {
+                moveTo(17.5f, 11.5f); lineTo(11.3f, 17.7f); arcTo(4.2f, 4.2f, 0f, false, true, 5.4f, 11.8f)
+                lineTo(12.4f, 4.8f); arcTo(2.9f, 2.9f, 0f, false, true, 16.5f, 8.9f)
+                lineTo(9.7f, 15.7f); arcTo(1.5f, 1.5f, 0f, false, true, 7.6f, 13.6f); lineTo(13.8f, 7.4f)
+            }
+        }
+    }
+
+    /** The API key. */
+    val Key by lazy {
+        icon("Key") {
+            stroke { circle(8f, 16f, 3.6f); line(10.6f, 13.4f, 19.5f, 4.5f); line(16.2f, 7.8f, 18.4f, 10f); line(13.9f, 10.1f, 15.6f, 11.8f) }
+        }
+    }
+
+    /** A new conversation: a page and a pen. */
+    val Compose by lazy {
+        icon("Compose") {
+            stroke {
+                moveTo(11f, 4.5f); lineTo(6.5f, 4.5f); arcTo(2f, 2f, 0f, false, false, 4.5f, 6.5f); lineTo(4.5f, 17.5f)
+                arcTo(2f, 2f, 0f, false, false, 6.5f, 19.5f); lineTo(17.5f, 19.5f); arcTo(2f, 2f, 0f, false, false, 19.5f, 17.5f); lineTo(19.5f, 13f)
+            }
+            stroke { moveTo(17.8f, 3.8f); lineTo(20.2f, 6.2f); lineTo(12f, 14.4f); lineTo(8.8f, 15.2f); lineTo(9.6f, 12f); close() }
+        }
+    }
 }
 
 private class IconScope(private val builder: ImageVector.Builder) {

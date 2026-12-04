@@ -43,6 +43,12 @@
     <string name="widget_battery_about">نسبة الشحن، وتقدير أندرويد لموعد الامتلاء.</string>
     <string name="widget_tasbih">المسبحة</string>
     <string name="widget_tasbih_about">سبّح بلمسة من غير أن تفتح شيئًا.</string>
+    <string name="widget_ai">NOOR AI</string>
+    <string name="widget_ai_about">اسأله بالكتابة أو بالصوت، على هاتفك أو مع المساعد السحابي.</string>
+    <string name="widget_ai_prompt">اسأل NOOR AI</string>
+    <string name="widget_ai_ask_adhkar">أذكار الصباح</string>
+    <string name="widget_ai_ask_prayer">الصلاة القادمة</string>
+    <string name="widget_ai_ask_action">اسأل: %1$s</string>
 
     <!-- Prayer -->
     <string name="prayer_next">الصلاة القادمة</string>

@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.noor.launcher.core.database.dao.AiDao
 import com.noor.launcher.core.database.dao.AppOverrideDao
 import com.noor.launcher.core.database.dao.FirstRunDao
 import com.noor.launcher.core.database.dao.HiddenAppDao
@@ -17,6 +18,8 @@ import com.noor.launcher.core.database.dao.SmartToolDao
 import com.noor.launcher.core.database.dao.TaskDao
 import com.noor.launcher.core.database.dao.TasbihDao
 import com.noor.launcher.core.database.dao.UsageDao
+import com.noor.launcher.core.database.entity.AiConversationEntity
+import com.noor.launcher.core.database.entity.AiMessageEntity
 import com.noor.launcher.core.database.entity.AppOverrideEntity
 import com.noor.launcher.core.database.entity.AppUsageEntity
 import com.noor.launcher.core.database.entity.FirstRunEntity
@@ -34,7 +37,8 @@ import com.noor.launcher.core.database.entity.TasbihCounterEntity
 /**
  * NOOR's local database. All data stays on the device (see docs/PERMISSIONS.md).
  *
- * Versions: 1 (alpha01–06); 2 adds `smart_tools` (Smart Tools' widgets) and `first_run` (alpha07).
+ * Versions: 1 (alpha01–06); 2 adds `smart_tools` (Smart Tools' widgets) and `first_run` (alpha07);
+ * 3 adds NOOR AI's `ai_conversations` and `ai_messages` (alpha08).
  * Every step is a migration that keeps the user's data, checked by `NoorDatabaseMigrationTest`
  * against the committed schemas; there is no destructive fallback.
  */
@@ -53,10 +57,15 @@ import com.noor.launcher.core.database.entity.TasbihCounterEntity
         TaskEntity::class,
         SmartToolEntity::class,
         FirstRunEntity::class,
+        AiConversationEntity::class,
+        AiMessageEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2, spec = NoorDatabase.From1To2::class)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2, spec = NoorDatabase.From1To2::class),
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 abstract class NoorDatabase : RoomDatabase() {
     abstract fun launcherItemDao(): LauncherItemDao
@@ -71,6 +80,7 @@ abstract class NoorDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
     abstract fun smartToolDao(): SmartToolDao
     abstract fun firstRunDao(): FirstRunDao
+    abstract fun aiDao(): AiDao
 
     /**
      * A database of alpha01–06 has had its first-run dock (or the user emptied the dock since): it

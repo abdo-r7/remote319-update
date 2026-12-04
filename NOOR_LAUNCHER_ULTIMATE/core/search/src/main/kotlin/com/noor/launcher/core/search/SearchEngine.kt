@@ -78,4 +78,5 @@ fun SearchSettings.allows(source: SearchSource): Boolean = when (source) {
     SearchSource.CONTACTS -> contacts
     SearchSource.FILES -> files && fileFolders.isNotEmpty()
     SearchSource.ISLAMIC -> islamic
+    SearchSource.ASSISTANT -> assistant
 }

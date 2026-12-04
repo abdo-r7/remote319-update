@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NOOR AI's own replies, made on the phone. -->
+    <string name="ai_opening_app">أفتح %1$s.</string>
+    <string name="ai_which_app">وجدت أكثر من تطبيق باسم «%1$s». أيّها تقصد؟</string>
+    <string name="ai_app_not_found">لم أجد تطبيقًا باسم «%1$s» على هاتفك.</string>
+    <string name="ai_action_search_for">ابحث عن «%1$s»</string>
+    <string name="ai_opening_page">أفتح %1$s.</string>
+    <string name="ai_page_islamic_center">المركز الإسلامي</string>
+    <string name="ai_page_quran">المصحف</string>
+    <string name="ai_page_adhkar">الأذكار</string>
+    <string name="ai_page_tasbih">المسبحة</string>
+    <string name="ai_page_qibla">القبلة</string>
+    <string name="ai_page_hijri_calendar">التقويم الهجري</string>
+    <string name="ai_page_prayer_times">مواقيت الصلاة</string>
+    <string name="ai_page_night_clock">الساعة الليلية</string>
+    <string name="ai_page_smart_tools">الأدوات الذكية</string>
+    <string name="ai_page_app_library">مكتبة التطبيقات</string>
+    <string name="ai_page_noor_settings">إعدادات NOOR</string>
+    <string name="ai_page_ai_settings">إعدادات NOOR AI</string>
+
+    <string name="ai_ayah_one">سورة %1$s، الآية %2$s</string>
+    <string name="ai_ayah_range">سورة %1$s، الآيات %2$s–%3$s</string>
+    <string name="ai_action_open_mushaf">افتح في المصحف</string>
+    <string name="ai_surah_info">سورة %1$s هي السورة %2$s في المصحف، %3$s، وعدد آياتها %4$s.</string>
+    <string name="ai_meccan">مكية</string>
+    <string name="ai_medinan">مدنية</string>
+    <string name="ai_opening_surah">أفتح سورة %1$s في المصحف.</string>
+    <string name="ai_quran_hits">وجدت %1$s فيها «%2$s».</string>
+    <string name="ai_quran_no_hits">لم أجد آيات فيها «%1$s». جرّب كلمة أخرى من الآية.</string>
+    <plurals name="ai_ayah_count">
+        <item quantity="zero">%1$s آية</item>
+        <item quantity="one">آية واحدة</item>
+        <item quantity="two">آيتين</item>
+        <item quantity="few">%1$s آيات</item>
+        <item quantity="many">%1$s آية</item>
+        <item quantity="other">%1$s آية</item>
+    </plurals>
+
+    <string name="ai_adhkar_intro">من حصن المسلم: %1$s</string>
+    <string name="ai_adhkar_not_found">لم أجد في حصن المسلم بابًا يطابق «%1$s».</string>
+    <string name="ai_action_open_chapter">افتح الباب كاملًا</string>
+    <string name="ai_action_open_adhkar">افتح الأذكار</string>
+
+    <string name="ai_prayer_needs_location">أحتاج إلى موقعك لأحسب مواقيت الصلاة. اختر مدينتك من الإعدادات.</string>
+    <string name="ai_action_set_location">حدّد الموقع</string>
+    <string name="ai_prayer_unavailable">لا يمكن حساب مواقيت الصلاة لموقعك اليوم.</string>
+    <string name="ai_prayer_times_intro">مواقيت الصلاة اليوم في %1$s. الصلاة القادمة %2$s الساعة %3$s، %4$s.</string>
+    <string name="ai_action_open_prayers">افتح المواقيت</string>
+    <string name="ai_next_prayer">الصلاة القادمة %1$s الساعة %2$s، %3$s.</string>
+    <string name="ai_prayer_today">%1$s اليوم الساعة %2$s، %3$s.</string>
+    <string name="ai_prayer_passed">كان %1$s اليوم الساعة %2$s، وغدًا الساعة %3$s.</string>
+    <string name="ai_prayer_passed_only">كان %1$s اليوم الساعة %2$s.</string>
+
+    <string name="ai_hijri_today">اليوم %1$s %2$s هـ، الموافق %3$s م.</string>
+    <string name="ai_today">اليوم %1$s %2$s م، الموافق %3$s هـ.</string>
+    <string name="ai_action_open_calendar">افتح التقويم الهجري</string>
+    <string name="ai_time_now">الساعة الآن %1$s.</string>
+    <string name="ai_battery">البطارية %1$s٪.</string>
+    <string name="ai_battery_charging">البطارية %1$s٪ وتُشحن الآن.</string>
+    <string name="ai_battery_charging_eta">البطارية %1$s٪ وتُشحن، وتكتمل %2$s.</string>
+    <string name="ai_battery_full">البطارية مشحونة بالكامل.</string>
+    <string name="ai_calculation">%1$s = %2$s</string>
+
+    <string name="ai_task_added">أضفت «%1$s» إلى مهامك.</string>
+    <string name="ai_tasks_none">لا مهام عندك الآن. قل مثلًا: «أضف مهمة شراء الخبز».</string>
+    <plurals name="ai_tasks_open">
+        <item quantity="zero">عندك %1$s مهمة:</item>
+        <item quantity="one">عندك مهمة واحدة:</item>
+        <item quantity="two">عندك مهمتان:</item>
+        <item quantity="few">عندك %1$s مهام:</item>
+        <item quantity="many">عندك %1$s مهمة:</item>
+        <item quantity="other">عندك %1$s مهمة:</item>
+    </plurals>
+    <string name="ai_tasks_all_done">أنجزت كل مهامك، بارك الله فيك.</string>
+    <string name="ai_task_done">أحسنت! علّمتُ «%1$s» منجزة.</string>
+    <string name="ai_task_which">أيّ مهمة تقصد؟</string>
+    <string name="ai_task_not_found">لم أجد بين مهامك مهمة باسم «%1$s».</string>
+
+    <string name="ai_tools_suggest">أدوات لم تضفها بعد إلى الأدوات الذكية:</string>
+    <string name="ai_tools_all_added">أضفت كل أدوات NOOR بالفعل.</string>
+    <string name="ai_action_open_tools">افتح الأدوات الذكية</string>
+    <string name="ai_action_add_tool">أضف %1$s</string>
+    <string name="ai_tool_prayer">مواقيت الصلاة</string>
+    <string name="ai_tool_prayer_about">الصلاة القادمة والوقت الباقي عليها</string>
+    <string name="ai_tool_clock">الساعة</string>
+    <string name="ai_tool_clock_about">الوقت مع التاريخين الهجري والميلادي</string>
+    <string name="ai_tool_quran">القرآن</string>
+    <string name="ai_tool_quran_about">تابع وردك من حيث توقفت</string>
+    <string name="ai_tool_calendar">التقويم الهجري</string>
+    <string name="ai_tool_calendar_about">الشهر الهجري ومناسباته</string>
+    <string name="ai_tool_battery">البطارية</string>
+    <string name="ai_tool_battery_about">نسبة الشحن ووقت اكتماله</string>
+    <string name="ai_tool_tasbih">المسبحة</string>
+    <string name="ai_tool_tasbih_about">عدّاد تسبيح بلمسة</string>
+    <string name="ai_tool_ai">NOOR AI</string>
+    <string name="ai_tool_ai_about">سؤال بلمسة من الأدوات الذكية</string>
+
+    <string name="ai_searching">أبحث عن «%1$s».</string>
+    <string name="ai_salam_reply">وعليكم السلام ورحمة الله وبركاته.</string>
+    <string name="ai_hello_reply">أهلًا بك.</string>
+    <string name="ai_thanks_reply">العفو، وجزاك الله خيرًا.</string>
+    <string name="ai_how_can_i_help">كيف أساعدك؟</string>
+    <string name="ai_help">أنا NOOR AI. أفتح التطبيقات وصفحات NOOR، وأعرض الآيات من المصحف والأذكار من حصن المسلم، وأخبرك بمواقيت الصلاة والتاريخ الهجري، وأحسب، وأدير مهامك، وأبحث في هاتفك. كل هذا يعمل على هاتفك دون إنترنت.</string>
+    <string name="ai_help_cloud_on">ولبقية الأسئلة أستعين بالمساعد السحابي الذي فعّلته.</string>
+    <string name="ai_help_cloud_off">وللأسئلة العامة يمكنك تفعيل المساعد السحابي بمفتاحك الخاص من إعدادات NOOR AI.</string>
+    <string name="ai_not_understood">لم أفهم هذا الطلب على الهاتف. هذه أمثلة لما أستطيعه دون إنترنت:</string>
+    <string name="ai_not_understood_cloud_off">يحتاج هذا السؤال إلى المساعد السحابي، وهو غير مفعّل. هذه أمثلة لما أستطيعه دون إنترنت:</string>
+    <string name="ai_action_enable_cloud">فعّل المساعد السحابي</string>
+    <string name="ai_suggest_surah">سورة %1$s</string>
+    <string name="ai_suggest_kursi">آية الكرسي</string>
+    <string name="ai_suggest_prayer_times">مواقيت الصلاة</string>
+    <string name="ai_suggest_morning_adhkar">أذكار الصباح</string>
+    <string name="ai_suggest_qibla">افتح القبلة</string>
+    <string name="ai_suggest_tasks">مهامي</string>
+    <string name="ai_suggest_hijri">التاريخ الهجري</string>
+    <string name="ai_suggest_kahf">سورة الكهف</string>
+    <string name="ai_suggest_calculation">كم 15 × 4</string>
+
+    <string name="ai_now">الآن</string>
+    <string name="ai_in_one">بعد %1$s</string>
+    <string name="ai_in_two">بعد %1$s و%2$s</string>
+    <plurals name="ai_hours">
+        <item quantity="zero">%1$s ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتين</item>
+        <item quantity="few">%1$s ساعات</item>
+        <item quantity="many">%1$s ساعة</item>
+        <item quantity="other">%1$s ساعة</item>
+    </plurals>
+    <plurals name="ai_minutes">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
+    <!-- Online assistant (Claude) -->
+    <string name="ai_files_need_cloud">قراءة الملفات والصور تحتاج المساعد السحابي. يمكنك تفعيله وإضافة مفتاحك من إعدادات NOOR AI، ثم إرسال الملف مرة أخرى.</string>
+    <string name="ai_cloud_declined">عذرًا، لا أستطيع المساعدة في هذا الطلب.</string>
+    <string name="ai_cloud_stopped_note">— توقّف الرد هنا.</string>
+    <string name="ai_cloud_cut_note">— انقطع الرد لطوله؛ يمكنك طلب المتابعة.</string>
+    <string name="ai_done">تم.</string>
+    <!-- NOOR AI in search -->
+    <string name="ai_search_command">أمر لـ NOOR AI</string>
+    <string name="ai_search_ask">اسأل NOOR AI</string>
+</resources>

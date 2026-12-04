@@ -94,11 +94,13 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
     implementation(project(":core:islamic"))
+    implementation(project(":core:ai"))
     implementation(project(":feature:home"))
     implementation(project(":feature:appdrawer"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:islamic"))
     implementation(project(":feature:widgets"))
+    implementation(project(":feature:ai"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -136,6 +136,7 @@ private fun SearchSource.titleRes(): Int = when (this) {
     SearchSource.CONTACTS -> R.string.search_section_contacts
     SearchSource.FILES -> R.string.search_section_files
     SearchSource.ISLAMIC -> R.string.search_section_islamic
+    SearchSource.ASSISTANT -> R.string.search_section_assistant
 }
 
 @Composable
@@ -250,6 +251,7 @@ internal fun SearchGlyph.icon(): ImageVector = when (this) {
     SearchGlyph.QIBLA -> NoorIcons.Qibla
     SearchGlyph.CALENDAR -> NoorIcons.Calendar
     SearchGlyph.NIGHT -> NoorIcons.Crescent
+    SearchGlyph.ASSISTANT -> NoorIcons.Sparkle
 }
 
 /** Glyphs drawn in NOOR's Islamic accent instead of the blue one. */

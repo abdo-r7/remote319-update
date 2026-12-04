@@ -32,12 +32,14 @@ class GestureSettingsTest {
     }
 
     @Test
-    fun `swiping right opens Smart Tools, as the brief says, and swiping left waits for NOOR AI`() {
+    fun `swiping right opens Smart Tools and swiping left NOOR AI, as the brief says`() {
         val defaults = GestureSettings()
         assertThat(defaults.actionFor(HomeGesture.EDGE_SWIPE_RIGHT)).isEqualTo(GestureAction.OpenSmartTools)
-        assertThat(defaults.actionFor(HomeGesture.EDGE_SWIPE_LEFT)).isEqualTo(GestureAction.None)
-        assertThat(GestureAction.isOffered(GestureAction.OpenSmartTools)).isTrue()
-        assertThat(GestureAction.OpenSmartTools.needsGestureService).isFalse()
+        assertThat(defaults.actionFor(HomeGesture.EDGE_SWIPE_LEFT)).isEqualTo(GestureAction.OpenNoorAi)
+        listOf(GestureAction.OpenSmartTools, GestureAction.OpenNoorAi).forEach {
+            assertThat(GestureAction.isOffered(it)).isTrue()
+            assertThat(it.needsGestureService).isFalse()
+        }
     }
 
     @Test

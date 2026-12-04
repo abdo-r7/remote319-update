@@ -29,6 +29,7 @@ include(":core:datastore")
 include(":core:data")
 include(":core:islamic")
 include(":core:search")
+include(":core:ai")
 include(":core:testing")
 
 // Features
@@ -37,3 +38,4 @@ include(":feature:appdrawer")
 include(":feature:settings")
 include(":feature:islamic")
 include(":feature:widgets")
+include(":feature:ai")

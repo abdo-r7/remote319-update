@@ -139,6 +139,8 @@
 
     <!-- Search settings -->
     <string name="settings_search">البحث</string>
+    <string name="settings_noor_ai">NOOR AI</string>
+    <string name="settings_noor_ai_sub">المساعد الذكي: على الهاتف، أو السحابي بمفتاحك</string>
     <string name="search_apps_always">التطبيقات تظهر في البحث دائمًا. اختر ما يُبحث فيه معها.</string>
     <string name="search_sources">مصادر البحث</string>
     <string name="search_source_settings">الإعدادات</string>
@@ -147,6 +149,8 @@
     <string name="search_source_calculator_sub">اكتب عملية مثل ١٢×٨ فيظهر ناتجها</string>
     <string name="search_source_islamic">القرآن والأذكار</string>
     <string name="search_source_islamic_sub">آيات القرآن الكريم وأبواب حصن المسلم وأدوات المركز الإسلامي</string>
+    <string name="search_source_assistant">أوامر NOOR AI</string>
+    <string name="search_source_assistant_sub">سورة أو آية بالاسم، ومواقيت الصلاة، والمهام، و«اسأل NOOR AI» للأسئلة</string>
     <string name="search_source_shortcuts">اختصارات التطبيقات</string>
     <string name="search_source_shortcuts_sub">مثل «محادثة جديدة» من قائمة التطبيق</string>
     <string name="search_source_shortcuts_needs_home">تعمل حين يكون نور الشاشة الرئيسية، كما يشترط أندرويد</string>

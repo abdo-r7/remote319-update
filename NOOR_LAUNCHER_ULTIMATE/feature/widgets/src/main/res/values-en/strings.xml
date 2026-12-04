@@ -43,6 +43,12 @@
     <string name="widget_battery_about">The charge, and Android\'s estimate of when it will be full.</string>
     <string name="widget_tasbih">Tasbih</string>
     <string name="widget_tasbih_about">Count your dhikr with a tap, without opening anything.</string>
+    <string name="widget_ai">NOOR AI</string>
+    <string name="widget_ai_about">Ask by typing or speaking, on your phone or with the online assistant.</string>
+    <string name="widget_ai_prompt">Ask NOOR AI</string>
+    <string name="widget_ai_ask_adhkar">Morning adhkar</string>
+    <string name="widget_ai_ask_prayer">Next prayer</string>
+    <string name="widget_ai_ask_action">Ask: %1$s</string>
 
     <!-- Prayer -->
     <string name="prayer_next">Next prayer</string>

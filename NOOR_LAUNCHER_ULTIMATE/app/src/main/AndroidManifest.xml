@@ -107,6 +107,14 @@
             </intent-filter>
         </activity>
 
+        <!-- NOOR AI's settings, opened from NOOR's settings. The assistant itself is a panel of the
+             home activity. Not exported: only NOOR opens it. -->
+        <activity
+            android:name=".ai.NoorAiActivity"
+            android:exported="false"
+            android:label="@string/noor_ai_label"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Adds an app's widget to Smart Tools: Android's consent dialog, then the widget's setup. -->
         <activity
             android:name=".widgets.AddWidgetActivity"

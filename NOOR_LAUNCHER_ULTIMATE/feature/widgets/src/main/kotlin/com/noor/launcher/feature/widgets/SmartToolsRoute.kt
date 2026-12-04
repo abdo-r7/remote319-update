@@ -53,6 +53,8 @@ fun SmartToolsRoute(
     onOpenSearch: () -> Unit,
     onOpenIslamic: (destination: String) -> Unit,
     onOpenSettings: (destination: String) -> Unit,
+    /** Opens NOOR AI; with a question, asks it (the NOOR AI widget). */
+    onOpenNoorAi: (question: String?) -> Unit,
     onAddAppWidget: (provider: WidgetProvider, size: WidgetSize) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SmartToolsViewModel = hiltViewModel(),
@@ -109,10 +111,11 @@ fun SmartToolsRoute(
     val currentState by rememberUpdatedState(state)
     // The global "touch feedback" switch wins over the tasbih's own.
     val currentHaptics by rememberUpdatedState(hapticsOn)
-    val actions = remember(context, view, onOpenIslamic, onOpenSettings) {
+    val actions = remember(context, view, onOpenIslamic, onOpenSettings, onOpenNoorAi) {
         WidgetActions(
             openIslamic = onOpenIslamic,
             openSettings = onOpenSettings,
+            openNoorAi = onOpenNoorAi,
             openClock = { context.startFirst(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
             openBatteryUsage = { context.startFirst(Intent(Intent.ACTION_POWER_USAGE_SUMMARY), Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
             tapTasbih = {
