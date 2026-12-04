@@ -123,7 +123,7 @@
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_device">مُصمَّم لهاتف Infinix HOT 60 Pro · Android 15 / XOS 15</string>
     <string name="about_privacy_title">الخصوصية</string>
-    <string name="about_privacy">يعمل نور على جهازك. هذا الإصدار لا يطلب صلاحية الإنترنت، ولا يحتوي على إعلانات أو أدوات تحليل. سجل الاستخدام وسجل البحث محليّان ويمكنك إيقافهما أو مسحهما. يُستخدم الموقع لحساب مواقيت الصلاة فقط، ويُطلب عند ضغطك «استخدام موقعي».</string>
+    <string name="about_privacy">يعمل نور على جهازك، ولا يحتوي على إعلانات أو أدوات تحليل. لا يتصل بالإنترنت إلا المساعد السحابي في NOOR AI، وهو مطفأ حتى تفعّله وتوافق على ما يُرسل وتضيف مفتاحك أنت، فيرسل محادثتك معه وما ترفقه إلى Anthropic وحدها. سجل الاستخدام وسجل البحث محليّان ويمكنك إيقافهما أو مسحهما، ومحادثات NOOR AI تبقى على هاتفك حتى تحذفها. يُستخدم الموقع لحساب مواقيت الصلاة فقط، ويُطلب عند ضغطك «استخدام موقعي»، ولا يُرسل إلى أحد. والميكروفون لا يستمع إلا حين تضغطه.</string>
     <string name="about_sources">المصادر والتراخيص</string>
     <string name="about_sources_text">القرآن الكريم: نص مشروع تنزيل (tanzil.net) بالرسم العثماني، كما هو دون أي تعديل (CC BY 3.0).\nالأذكار: كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني، وبجانب كل ذكر رقمه في الكتاب.\nمواقيت الصلاة: حساب فلكي على الجهاز بمكتبة Adhan (رخصة MIT).\nالتاريخ الهجري: تقويم أم القرى من مكتبة ICU المدمجة في أندرويد.\nالمدن والمناطق الزمنية: قاعدة IANA tzdata (ملكية عامة).\nالخطوط: IBM Plex Sans Arabic للواجهة، وأميري قرآن للقرآن والأذكار (رخصة SIL OFL 1.1).\nالمواقيت حسابية؛ اعتمد تقويم مسجدك عند الاختلاف.</string>
     <plurals name="offset_minutes_spoken">
@@ -141,6 +141,8 @@
     <string name="settings_search">البحث</string>
     <string name="settings_noor_ai">NOOR AI</string>
     <string name="settings_noor_ai_sub">المساعد الذكي: على الهاتف، أو السحابي بمفتاحك</string>
+    <string name="settings_alarms">المنبهات</string>
+    <string name="settings_alarms_sub">الفجر والجمعة والعمل</string>
     <string name="search_apps_always">التطبيقات تظهر في البحث دائمًا. اختر ما يُبحث فيه معها.</string>
     <string name="search_sources">مصادر البحث</string>
     <string name="search_source_settings">الإعدادات</string>
@@ -169,7 +171,7 @@
     <string name="search_history_title">السجل</string>
     <string name="search_history_on">محفوظ</string>
     <string name="search_history_off">غير محفوظ</string>
-    <string name="search_privacy_note">كل البحث يجري على هاتفك، ونور لا يتصل بالإنترنت. البحث في الويب يسلّم عبارتك لمتصفحك عند ضغطك فقط.</string>
+    <string name="search_privacy_note">كل البحث يجري على هاتفك ولا يُرسل منه شيء. «اسأل NOOR AI» يرسل سؤالك إلى المساعد السحابي فقط إن فعّلته، وعند ضغطك. والبحث في الويب يسلّم عبارتك لمتصفحك عند ضغطك فقط.</string>
     <string name="settings_gestures">الإيماءات</string>
     <string name="gestures_section_home">إيماءات الشاشة الرئيسية</string>
     <string name="gesture_swipe_up">السحب للأعلى</string>

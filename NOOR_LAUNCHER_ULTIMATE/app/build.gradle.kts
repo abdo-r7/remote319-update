@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import noor.buildlogic.ApkSecretsCheck
 import java.util.Properties
 
 plugins {
@@ -23,13 +24,19 @@ fun signingValue(key: String, env: String): String? =
 
 val releaseStoreFile: String? = signingValue("storeFile", "NOOR_KEYSTORE_FILE")
 
+/** Must never be inside the APK: ApkSecretsCheck looks for them (and never prints them). */
+val signingSecrets: List<String> = listOfNotNull(
+    signingValue("storePassword", "NOOR_KEYSTORE_PASSWORD"),
+    signingValue("keyPassword", "NOOR_KEY_PASSWORD"),
+)
+
 android {
     namespace = "com.noor.launcher"
 
     defaultConfig {
         applicationId = "com.noor.launcher"
-        versionCode = 10_007
-        versionName = "1.0.0-alpha07"
+        versionCode = 10_008
+        versionName = "1.0.0-alpha08"
         vectorDrawables.useSupportLibrary = false
     }
 
@@ -75,6 +82,7 @@ roborazzi {
 // PermissionsGuardTest reads the manifest that ships: the release one, with every library's
 // additions merged in, so a permission cannot slip in unnoticed. It also reads the document that
 // explains each permission, so an edit there alone runs the test again.
+// And no release APK is built without the check that it carries no secret (ApkSecretsCheck).
 val permissionsDoc = rootProject.file("docs/PERMISSIONS.md")
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
@@ -84,6 +92,12 @@ androidComponents {
             inputs.file(permissionsDoc).withPropertyName("permissionsDoc").withPathSensitivity(PathSensitivity.NONE)
             jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dnoor.releaseManifest=${manifest.get().asFile.absolutePath}") })
         }
+        val secretsCheck = tasks.register<ApkSecretsCheck>("checkReleaseApkSecrets") {
+            apkFolder.set(variant.artifacts.get(SingleArtifact.APK))
+            forbidden.set(signingSecrets)
+            report.set(layout.buildDirectory.file("reports/apk-secrets/release.txt"))
+        }
+        tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn(secretsCheck) }
     }
 }
 
@@ -101,6 +115,7 @@ dependencies {
     implementation(project(":feature:islamic"))
     implementation(project(":feature:widgets"))
     implementation(project(":feature:ai"))
+    implementation(project(":feature:alarms"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

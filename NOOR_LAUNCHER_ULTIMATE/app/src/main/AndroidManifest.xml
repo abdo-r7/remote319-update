@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Every permission is listed with its reason in docs/PERMISSIONS.md. NOOR requests no
-         internet access, no storage and no background location in this version. -->
+         storage and no background location. Internet is for NOOR AI's online assistant only. -->
 
     <!-- Prayer times: one coarse fix, only after the user taps "Use my location". -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -12,15 +12,27 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Lets "Uninstall" in NOOR's app menu open the system uninstall confirmation. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Prayer alerts (off by default): asked only when the user turns them on. -->
+    <!-- Prayer alerts and alarms (all off by default): asked only when the user turns one on.
+         A ringing alarm's screen is a notification, so an alarm needs it too. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Prayer alerts at the exact minute. Android 14+ grants it only from its own "Alarms &
-         reminders" switch, which NOOR's alert settings open on request. Without it alerts still
-         come, never early, but Android may deliver them late. Not USE_EXACT_ALARM: that one is
-         for alarm-clock and calendar apps. -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- Alarms do not survive a restart: the next prayer alert is set again after one. -->
+    <!-- NOOR's alarm clocks (Fajr, Jumu'ah, work) ring at their exact minute. Android 13+ grants
+         USE_EXACT_ALARM to alarm-clock apps at install; Android 12 had only SCHEDULE_EXACT_ALARM,
+         granted by default there. Prayer alerts use the same exactness. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Android drops alarms on a restart: they are set again after one, before the first unlock too. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- A ringing alarm: its sound and vibration play from a foreground service, only while it
+         rings (ten minutes at most), with its notification showing. systemExempted is the type
+         Android gives alarm clocks that hold the exact-alarm permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- The ringing alarm's screen over the lock screen (Android 14+ lets the user take it away). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- The alarm's vibration, if the user leaves it on. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Keeps the CPU awake while an alarm rings, so its sound does not stop with the screen off. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
@@ -163,6 +175,68 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/noor_gesture_service" />
         </service>
+
+        <!-- NOOR's alarms: the list and each alarm's settings. Not exported: only NOOR opens it. -->
+        <activity
+            android:name=".alarm.AlarmsActivity"
+            android:exported="false"
+            android:label="@string/alarms_label"
+            android:taskAffinity="${applicationId}.alarms"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- A ringing alarm's screen: over the lock screen, waking the screen, alone in its task and
+             out of Recents. Runs before the first unlock after a restart (directBootAware). -->
+        <activity
+            android:name=".alarm.AlarmRingActivity"
+            android:exported="false"
+            android:directBootAware="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="${applicationId}.alarm.ring"
+            android:excludeFromRecents="true"
+            android:label="@string/alarms_label"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+
+        <!-- Plays a ringing alarm until it is stopped, snoozed, or ten minutes pass. -->
+        <service
+            android:name=".alarm.AlarmRingService"
+            android:exported="false"
+            android:directBootAware="true"
+            android:foregroundServiceType="systemExempted" />
+
+        <!-- NOOR's alarms going off, their reminders and their notification buttons. Every intent
+             names NOOR's package and a noor-alarm: address; nothing outside NOOR reaches it. -->
+        <receiver
+            android:name=".alarm.AlarmReceiver"
+            android:exported="false"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="com.noor.launcher.action.ALARM_FIRE" />
+                <action android:name="com.noor.launcher.action.ALARM_REMIND" />
+                <action android:name="com.noor.launcher.action.ALARM_SNOOZE" />
+                <action android:name="com.noor.launcher.action.ALARM_DISMISS" />
+                <action android:name="com.noor.launcher.action.ALARM_CANCEL_SNOOZE" />
+                <action android:name="com.noor.launcher.action.ALARM_AWAKE" />
+                <data android:scheme="noor-alarm" />
+            </intent-filter>
+        </receiver>
+        <!-- Sets the alarms again when Android drops or moves them, before the first unlock too.
+             Every action here is a protected broadcast that only the system can send. -->
+        <receiver
+            android:name=".alarm.AlarmRescheduleReceiver"
+            android:exported="true"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- The alarm of the next prayer alert. Only NOOR's own alarm reaches it. -->
         <receiver

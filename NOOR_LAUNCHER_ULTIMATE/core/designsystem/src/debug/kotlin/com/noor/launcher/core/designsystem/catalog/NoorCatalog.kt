@@ -50,12 +50,21 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.designsystem.component.ButtonRow
+import com.noor.launcher.core.designsystem.component.ChipsRow
+import com.noor.launcher.core.designsystem.component.HoldToConfirmButton
+import com.noor.launcher.core.designsystem.component.NoorSwitch
+import com.noor.launcher.core.designsystem.component.NoorTimeWheel
+import com.noor.launcher.core.designsystem.component.StepperRow
+import com.noor.launcher.core.designsystem.component.WeekdayPicker
 import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
 import com.noor.launcher.core.designsystem.component.NoorIconButton
+import com.noor.launcher.core.designsystem.component.NoorOrb
+import com.noor.launcher.core.designsystem.component.NoorVoiceWave
+import com.noor.launcher.core.designsystem.component.OrbState
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.NoorTopBar
@@ -65,6 +74,7 @@ import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.LocalNoorColors
+import com.noor.launcher.core.designsystem.theme.LocalNoorMotion
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorColors
 import com.noor.launcher.core.designsystem.theme.NoorMotion
@@ -288,6 +298,7 @@ internal fun iconTokens(): List<Pair<String, ImageVector>> = with(NoorIcons) {
         "Share" to Share, "BookmarkFilled" to BookmarkFilled, "TextSize" to TextSize, "BellOff" to BellOff,
         "Widgets" to Widgets, "Battery" to Battery,
         "Send" to Send, "Stop" to Stop, "Attach" to Attach, "Key" to Key, "Compose" to Compose,
+        "Alarm" to Alarm, "Sunrise" to Sunrise, "Briefcase" to Briefcase,
     )
 }
 
@@ -401,6 +412,60 @@ private fun ControlsSection(lastTap: String, onTap: (String) -> Unit) {
     Demo { ButtonsDemo(lastTap, onTap) }
     SectionHeader("Rows on a GlassGroup")
     Demo { RowsDemo(onTap) }
+    SectionHeader("Pickers")
+    Demo { PickersDemo(onTap) }
+}
+
+@Composable
+private fun PickersDemo(onTap: (String) -> Unit) {
+    var chip by remember { mutableIntStateOf(1) }
+    var step by remember { mutableIntStateOf(2) }
+    var days by remember { mutableStateOf(List(7) { it < 5 }) }
+    var time by remember { mutableIntStateOf(7 * 60 + 30) }
+    val steps = listOf("10 min earlier", "5 min earlier", "At the time", "5 min later", "10 min later")
+    Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
+        GlassGroup {
+            ChipsRow("ChipsRow", listOf("3", "5", "10", "15"), chip, { chip = it }, subtitle = "Minutes: one of a few short options")
+            GroupDivider()
+            StepperRow(
+                "StepperRow",
+                steps[step],
+                onDecrease = if (step > 0) ({ step-- }) else null,
+                onIncrease = if (step < steps.lastIndex) ({ step++ }) else null,
+                decreaseLabel = "Earlier",
+                increaseLabel = "Later",
+            )
+            GroupDivider()
+            WeekdayPicker(
+                labels = listOf("S", "M", "T", "W", "T", "F", "S"),
+                descriptions = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"),
+                selected = days,
+                onToggle = { i -> days = days.toMutableList().also { it[i] = !it[i] } },
+            )
+            GroupDivider()
+            NoorTimeWheel(
+                minuteOfDay = time,
+                use24Hour = false,
+                onChange = { time = it },
+                number = { it.toString() },
+                amLabel = "AM",
+                pmLabel = "PM",
+                hourLabel = "Hour",
+                minuteLabel = "Minute",
+            )
+        }
+        var switched by remember { mutableStateOf(true) }
+        Row(Modifier.padding(horizontal = NoorSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
+            Text("NoorSwitch, on a card", style = Noor.type.body, color = Noor.colors.textPrimary, modifier = Modifier.weight(1f))
+            NoorSwitch(checked = switched, onCheckedChange = { switched = it })
+        }
+        HoldToConfirmButton(
+            "HoldToConfirmButton",
+            "Hold to confirm",
+            onConfirm = { onTap("HoldToConfirmButton") },
+            modifier = Modifier.padding(horizontal = NoorSpacing.lg),
+        )
+    }
 }
 
 @Composable
@@ -458,6 +523,8 @@ private fun SurfacesSection(islamicAccent: IslamicAccent, onTap: (String) -> Uni
     Demo { GlassSamples(Modifier.padding(horizontal = NoorSpacing.lg)) }
     SectionHeader("On the home sky (the home is always dark)")
     Demo { SkyDemo(islamicAccent) }
+    SectionHeader("NoorOrb and NoorVoiceWave (NOOR AI), held still")
+    Demo { AssistantDemo() }
     SectionHeader("Shapes · continuous corners")
     ShapesRow()
     SectionHeader("PageIndicator")
@@ -482,6 +549,47 @@ private fun SkyDemo(islamicAccent: IslamicAccent) {
         }
     }
 }
+
+/**
+ * NOOR AI's orb in each of its states, and its voice wave at three levels. Held still, as the rest
+ * of the page is (Reduce Motion): standing still, the orb shows thinking and writing by a full ring,
+ * and listening by growing with the voice. It breathes and turns only on NOOR AI's own screens.
+ */
+@Composable
+private fun AssistantDemo() {
+    CompositionLocalProvider(LocalNoorMotion provides NoorMotion(reduced = true)) {
+        Column(Modifier.padding(horizontal = NoorSpacing.lg), verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                OrbState.entries.forEach { state ->
+                    DemoCell(state.name, Modifier.weight(1f)) {
+                        NoorOrb(state, Modifier.size(OrbDemoSize), level = ORB_DEMO_LEVEL, animated = false)
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                WAVE_DEMO_LEVELS.forEach { level ->
+                    DemoCell("level $level", Modifier.weight(1f)) {
+                        NoorVoiceWave(level, Modifier.width(WaveDemoWidth).height(WaveDemoHeight))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DemoCell(label: String, modifier: Modifier, content: @Composable () -> Unit) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+        content()
+        Text(label, style = Noor.type.caption, color = Noor.colors.textSecondary)
+    }
+}
+
+private val OrbDemoSize = 64.dp
+private val WaveDemoWidth = 72.dp
+private val WaveDemoHeight = 32.dp
+private const val ORB_DEMO_LEVEL = 0.6f
+private val WAVE_DEMO_LEVELS = listOf(0f, 0.5f, 1f)
 
 /**
  * Tall enough (above 3.2 × the largest radius) that continuous corners keep their full smoothing,

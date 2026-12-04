@@ -32,6 +32,8 @@
     <string name="tool_calendar_sub">الشهور والمناسبات</string>
     <string name="tool_night">شاشة الليل</string>
     <string name="tool_night_sub">ساعة هادئة للظلام، بلا ضوء مزعج</string>
+    <string name="tool_alarms">منبه الفجر والجمعة</string>
+    <string name="tool_alarms_sub">يوقظك للفجر، ويذكّرك بالجمعة قبل أذانها</string>
 
     <!-- Prayer times -->
     <string name="prayers_today">اليوم</string>

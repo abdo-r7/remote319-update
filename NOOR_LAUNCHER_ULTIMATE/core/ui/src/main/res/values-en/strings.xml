@@ -9,6 +9,10 @@
         <item quantity="one">%1$s hr</item>
         <item quantity="other">%1$s hr</item>
     </plurals>
+    <plurals name="noor_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
     <plurals name="noor_minutes">
         <item quantity="one">%1$s min</item>
         <item quantity="other">%1$s min</item>

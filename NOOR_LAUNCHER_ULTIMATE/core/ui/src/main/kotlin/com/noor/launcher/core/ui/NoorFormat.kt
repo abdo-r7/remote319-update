@@ -59,6 +59,14 @@ fun use24HourClock(): Boolean = LocalAppearance.current.use24HourClock ?: DateFo
 fun remainingText(totalMinutes: Long): String {
     val numerals = LocalAppearance.current.numerals
     if (totalMinutes <= 0) return stringResource(R.string.noor_now)
+    // A day or more away (an alarm two days ahead): days and hours, as minutes no longer matter.
+    if (totalMinutes >= MINUTES_PER_DAY) {
+        val days = (totalMinutes / MINUTES_PER_DAY).toInt()
+        val dayHours = ((totalMinutes % MINUTES_PER_DAY) / 60).toInt()
+        val d = pluralStringResource(R.plurals.noor_days, days, NoorFormat.number(days.toLong(), numerals))
+        if (dayHours == 0) return stringResource(R.string.noor_in_one, d)
+        return stringResource(R.string.noor_in_two, d, pluralStringResource(R.plurals.noor_hours, dayHours, NoorFormat.number(dayHours.toLong(), numerals)))
+    }
     val hours = (totalMinutes / 60).toInt()
     val minutes = (totalMinutes % 60).toInt()
     val h = pluralStringResource(R.plurals.noor_hours, hours, NoorFormat.number(hours.toLong(), numerals))
@@ -69,3 +77,5 @@ fun remainingText(totalMinutes: Long): String {
         else -> stringResource(R.string.noor_in_two, h, m)
     }
 }
+
+private const val MINUTES_PER_DAY = 24 * 60L

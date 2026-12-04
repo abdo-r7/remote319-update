@@ -3,9 +3,10 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha07 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
-و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) مبنية ومختبرة آليًا (487 اختبارًا ناجحًا). الفحص
-على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.0.0-alpha08 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) مبنية ومختبرة آليًا، ومعها منبهات
+الفجر والجمعة والعمل (660 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في
+[docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
 |---|---|---|---|---|---|
@@ -18,6 +19,10 @@
 | الأدوات الذكية | ترتيب الأدوات | قائمة الأداة | معرض الأدوات | أداة الصلاة في المعرض | Smart Tools |
 |---|---|---|---|---|---|
 | ![الأدوات الذكية](app/src/test/screenshots/smart_tools_ar.png) | ![ترتيب الأدوات](app/src/test/screenshots/smart_tools_editing_ar.png) | ![قائمة الأداة](app/src/test/screenshots/smart_tools_menu_ar.png) | ![معرض الأدوات](app/src/test/screenshots/smart_tools_gallery_ar.png) | ![أداة الصلاة](app/src/test/screenshots/smart_tools_gallery_prayer_ar.png) | ![Smart Tools](app/src/test/screenshots/smart_tools_en.png) |
+
+| NOOR AI | آية ومواقيت | قبل المساعد السحابي | المنبهات | رنين الفجر | رنين الجمعة |
+|---|---|---|---|---|---|
+| ![NOOR AI](app/src/test/screenshots/ai_welcome_ar.png) | ![آية ومواقيت](app/src/test/screenshots/ai_chat_ar.png) | ![الموافقة](app/src/test/screenshots/ai_consent_ar.png) | ![المنبهات](app/src/test/screenshots/alarms_list_ar.png) | ![رنين الفجر](app/src/test/screenshots/alarm_ring_fajr_ar.png) | ![رنين الجمعة](app/src/test/screenshots/alarm_ring_jumuah_ar.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -36,17 +41,28 @@
   والتقويم الهجري، والبطارية، والمسبحة تعدّ من الأداة نفسها)، وأدوات أي تطبيق على هاتفك من معرض
   بمعاينات حية. أربعة أحجام موحّدة، وترتيب بالسحب أو بقائمة الأداة أو بـ TalkBack.
 - **الإيماءات:** ثماني إيماءات على الرئيسية، ولكل منها إجراء تختاره: المكتبة، أو البحث، أو التخصيص،
-  أو الأدوات الذكية، أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
+  أو الأدوات الذكية، أو NOOR AI، أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
   اختيارية تشرح نفسها قبل أن تشغّلها. مصممة لتترك لأندرويد وXOS إيماءاتهما.
 - **المركز الإسلامي:** القرآن الكريم بنص مشروع تنزيل كما هو وخط Amiri Quran، مع البحث والعلامات
   وموضع القراءة. وأذكار "حصن المسلم" برقم كل ذكر وعدّاد، والسبحة، والتقويم الهجري، وبوصلة القبلة،
   وشاشة ليل هادئة. وتنبيهات الصلاة بموافقتك: منبّه واحد للتنبيه القادم، بلا خدمة في الخلفية. كل نص
   ديني من مصدر مسمّى، ومحروس باختبار يفشل إن تغيّر بايت واحد ([المصادر](docs/ISLAMIC_SOURCES.md)).
+- **NOOR AI:** مساعد نور في لوحة تفتحها بالسحب لليسار عند طرف الصفحات، أو من أداته، أو من البحث.
+  يجيب على الهاتف بلا إنترنت عن الأوامر الأساسية: فتح التطبيقات، والآيات من المصحف المرفق، وأذكار حصن
+  المسلم، ومواقيت الصلاة، والمهام، والحساب. ومساعد سحابي (Claude من Anthropic) للأسئلة المفتوحة والمستندات
+  والصور، **مطفأ حتى تفعّله وتوافق على ما يُرسل وتضيف مفتاحك أنت**، والآيات والأذكار فيه تُعرض من نصوص
+  نور كما هي. والميكروفون لا يستمع إلا حين تضغطه.
+- **المنبهات:** منبّه للفجر يتبع وقت الأذان في مكانك كل يوم، وتأجيله ينتهي قبل الشروق بربع ساعة على الأقل. ومنبّه
+  للجمعة قبل أذانها، مع تذكير بسورة الكهف. ومنبّه للعمل بأيام العمل في بلدك أو بالأيام التي تختارها.
+  شاشة رنين فوق القفل تعمل حتى قبل أول فتح للقفل بعد إعادة التشغيل، والإيقاف بلمسة أو بضغط مطوّل أو
+  بمسائل حساب، و"هل استيقظت؟" بعد الفجر. كلها متوقفة حتى تشغّلها.
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
-- **الإعدادات:** المظهر، والرئيسية، والإيماءات، والصلاة والموقع، والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
-- **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. الموقع التقريبي وجهات الاتصال والإشعارات لا
-  تُطلب إلا عند استخدام ميزتها، والمنبهات الدقيقة تمنحها أنت من إعدادات أندرويد إن شئت، وخدمة الإيماءات
-  مطفأة حتى تشغّلها ([الأسباب](docs/PERMISSIONS.md)).
+- **الإعدادات:** المظهر، والرئيسية، والإيماءات، والبحث، وNOOR AI، والمنبهات، والصلاة والموقع،
+  والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
+- **الخصوصية:** لا إعلانات ولا تحليلات. الإنترنت لمساعد NOOR AI السحابي وحده، ولا يعمل إلا بعد تفعيله
+  وموافقتك ومفتاحك. لا مفتاح في التطبيق، وفحص آلي يمنع بناء نسخة إصدار فيها مفتاح. الموقع التقريبي وجهات
+  الاتصال والإشعارات والميكروفون لا تُطلب إلا عند استخدام ميزتها، وخدمة الإيماءات مطفأة حتى تشغّلها
+  ([الأسباب](docs/PERMISSIONS.md)).
 - **نظام تصميم محروس:** تباين نص مقيس (WCAG 2.2، ‏4.5:1 على كل سطح)، ولقطات بخط حتى 200%
   وبالإنجليزية، وكتالوج مكونات، واختبار يمنع أي لون أو خط أو حركة خارج الرموز ([DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)).
 
@@ -81,7 +97,8 @@
 مواقيت الصلاة: مكتبة [Adhan](https://github.com/batoulapps/adhan-java) (MIT). نص القرآن الكريم:
 [مشروع تنزيل](https://tanzil.net) (CC BY 3.0، دون تعديل). الأذكار: كتاب "حصن المسلم" لسعيد بن علي بن
 وهف القحطاني. الخطوط: IBM Plex Sans Arabic وAmiri Quran (SIL OFL 1.1). المدن والمناطق الزمنية: IANA
-tzdata (ملكية عامة). التفاصيل في [third_party/README.md](third_party/README.md) و
+tzdata (ملكية عامة). المساعد السحابي: واجهة Claude API من Anthropic، بمفتاح المستخدم ووفق شروط حسابه،
+دون مكتبة إضافية في التطبيق. التفاصيل في [third_party/README.md](third_party/README.md) و
 [docs/ISLAMIC_SOURCES.md](docs/ISLAMIC_SOURCES.md).
 
 ---
@@ -92,9 +109,11 @@ tzdata (ملكية عامة). التفاصيل في [third_party/README.md](thir
 HOT 60 Pro (Android 15 / XOS 15).
 
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
-Room and DataStore, split into 16 modules. It has no internet permission, no ads and no analytics.
+Room and DataStore, split into 19 modules. It has no ads and no analytics. Only NOOR AI's online
+assistant uses the internet, and only after the user turns it on, accepts what it sends and adds
+their own key.
 
-Version 1.0.0-alpha07 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha08 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -139,5 +158,24 @@ And Phase 6, Widgets:
 - four shared sizes, and arranging by drag, by a widget's menu or with TalkBack,
 - the first database migration, which keeps every alpha06 user's data.
 
-All 487 automated tests pass. On-device QA is pending. Start with
+And Phase 7, NOOR AI:
+- an assistant panel opened with a swipe where the pages end, from its widget or from search,
+- basic commands answered on the phone with no internet: apps, ayahs from the bundled Quran, Hisn
+  al-Muslim's adhkar, prayer times, tasks and sums,
+- an optional online assistant (Claude, from Anthropic) for open questions, documents and images,
+  off until the user turns it on, accepts what it sends and adds their own API key, which is stored
+  encrypted with an Android Keystore key and never backed up; ayahs and adhkar it cites are shown
+  from NOOR's own bundled texts,
+- voice input that listens only after a tap on the microphone,
+- a build check that fails if a release APK carries any API key, private key, keystore or signing
+  password.
+
+And alarms the owner asked for:
+- a Fajr alarm that follows the adhan where the user is, every day, with snoozes that end before
+  sunrise and an optional "are you awake?" check,
+- a Jumu'ah alarm before its adhan, with a reminder to read Surat al-Kahf,
+- a work alarm on the user's country's work days, or the days they choose,
+- a ring screen over the lock screen that works before the first unlock after a restart.
+
+All 660 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -40,9 +40,9 @@ enum class OrbState { Idle, Listening, Thinking, Writing }
  * NOOR AI's light: a sphere of NOOR's blues with an eight-pointed star (two squares, a motif of
  * Islamic geometry) turning inside it. It breathes while idle, swells with the voice while it
  * listens ([level], 0 to 1), and its star turns faster and a ring runs round it while it thinks.
- * With Reduce Motion or Battery Saver it holds still and shows its state by the ring alone, as it
- * does when not [animated] (a widget). The animation only redraws the orb; nothing around it is
- * recomposed.
+ * With Reduce Motion or Battery Saver it holds still, as it does when not [animated] (a widget): a
+ * full ring shows thinking and writing, and it still grows with the voice while it listens. The
+ * animation only redraws the orb; nothing around it is recomposed.
  */
 @Composable
 fun NoorOrb(state: OrbState, modifier: Modifier = Modifier, level: Float = 0f, animated: Boolean = true) {

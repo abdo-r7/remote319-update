@@ -1,7 +1,15 @@
 package com.noor.launcher
 
+import android.Manifest
+import android.app.Application
+import android.content.ComponentName
 import android.content.Context
+import android.content.IntentFilter
+import android.speech.RecognitionService
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -10,6 +18,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.noor.launcher.Shots.cairo
+import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.Shots.cairoTime
 import com.noor.launcher.core.ai.NoorAssistant
 import com.noor.launcher.core.ai.cloud.ClaudeClient
@@ -53,8 +62,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowSpeechRecognizer
 import java.io.File
 
 /**
@@ -142,6 +153,38 @@ class NoorAiScreenshotTest {
     private fun shot(name: String) {
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name.png")
+    }
+
+    /**
+     * The brief: never listen without being asked. With the microphone allowed and a speech service
+     * on the phone, nothing listens until the microphone is tapped, and closing the panel stops it.
+     */
+    @Test
+    fun microphone_listens_only_after_a_tap_and_stops_with_the_panel() {
+        shadowOf(context as Application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        val speechService = ComponentName("com.example.speech", "com.example.speech.RecognizerService")
+        shadowOf(context.packageManager).apply {
+            addServiceIfNotPresent(speechService)
+            addIntentFilterForService(speechService, IntentFilter(RecognitionService.SERVICE_INTERFACE))
+        }
+        ShadowSpeechRecognizer.reset()
+        var open by mutableStateOf(true)
+        val viewModel = chat()
+        compose.setContent {
+            Themed(noorSettings) { NoorAiRoute(open = open, onClose = {}, onOpen = {}, viewModel = viewModel) }
+        }
+        compose.waitForIdle()
+        assertThat(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).isNull()
+
+        compose.onNodeWithContentDescription(text(R.string.ai_speak)).performClick()
+        compose.waitForIdle()
+        val recognizer = checkNotNull(ShadowSpeechRecognizer.getLatestSpeechRecognizer()) { "Tapping the microphone did not listen" }
+        assertThat(shadowOf(recognizer).lastRecognizerIntent).isNotNull()
+        assertThat(shadowOf(recognizer).isDestroyed).isFalse()
+
+        open = false
+        compose.waitForIdle()
+        assertThat(shadowOf(recognizer).isDestroyed).isTrue()
     }
 
     /** A new conversation: the light of NOOR, a greeting and things to ask. The online assistant is off. */

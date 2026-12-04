@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Electric Blue (NoorPalette.ElectricBlue): the accent Android gives NOOR's alarm notifications. -->
+    <color name="noor_alarm">#FF1677FF</color>
+</resources>

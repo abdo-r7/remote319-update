@@ -117,7 +117,46 @@ Magnets, metal and cases disturb a phone's compass. When the sensor reports low 
 for a figure-eight calibration, and it asks the user to hold the phone flat when it is tilted.
 A phone without a magnetometer gets the bearing in degrees and no live compass.
 
-## 7. Updating a source
+## 7. The alarms (Fajr, Jumu'ah and work)
+
+The alarms add no religious text of their own either. Each one comes from a source above or is the
+fixed phrase below.
+
+| Where | Text | Source |
+|---|---|---|
+| Fajr ring screen | الصلاة خير من النوم ("Prayer is better than sleep" in English) | The phrase said in the Fajr adhan (*tathwib*), taught in the hadith of Abu Mahdhura, reported in the Sunan of Abu Dawud and of an-Nasa'i. A fixed string, shown alone, with nothing attached to it |
+| Jumu'ah ring screen | Al-Jumu'ah 62:9 | Read at run time from the bundled Tanzil text (§1), with its reference |
+| After the Fajr alarm is stopped | The first dhikr of chapter 1, on waking up | Hisn al-Muslim (§2), with its number in the book and a button for the whole chapter |
+| After the Jumu'ah alarm is stopped | The first dhikr of chapter 12, on going to the mosque | Hisn al-Muslim, the same way, with a button for Surat al-Kahf |
+| After the work alarm is stopped | The first dhikr of chapter 10, on leaving the home | Hisn al-Muslim, the same way |
+| Friday reminder (optional) | "Your Friday reminder to read Surah al-Kahf" | A reminder only. It opens al-Kahf in the bundled mushaf and states no virtue or reward |
+
+The Fajr alarm follows Fajr, and the Jumu'ah alarm Friday's Dhuhr, as NOOR calculates them (§4) for
+the saved location. Without a saved location neither rings: there is no guessed time. Where a mosque
+calls Jumu'ah at another time, the alarm's lead time (15 minutes to 3 hours before) can be set to
+match it.
+
+## 8. NOOR AI
+
+On the phone, NOOR AI shows only the bundled texts: an ayah from the Tanzil file (§1) with its surah
+and number, a dhikr from Hisn al-Muslim (§2) with its number in the book. It writes none of its own.
+
+The online assistant (off until the user turns it on with their own key) is a language model, and a
+model can be wrong. NOOR limits what it can present as religious text:
+
+- **Ayahs and adhkar** reach the answer through NOOR's tools and are shown as cards from the bundled
+  files, quoted exactly. Its instructions forbid quoting an ayah from memory and composing a dua
+  and presenting it as narrated. When Hisn al-Muslim has nothing on a request, it says so.
+- **Hadith:** only when it is confident, with the collection and, when known, the grading.
+  Otherwise it gives the meaning and says it is the meaning.
+- **Rulings:** the evidence and, where scholars differ, the main views. No personal fatwas: for a
+  personal case it gives general information and advises asking a qualified scholar.
+
+These are instructions to the model, not guarantees: its own words are its own. Every answer says
+where it came from ("أُجيب على هاتفك" or "المساعد السحابي (Claude)"), and nothing on this page is a
+religious ruling.
+
+## 9. Updating a source
 
 1. Download into a fresh directory (never into the repository), then read and diff it against the
    bundled file.

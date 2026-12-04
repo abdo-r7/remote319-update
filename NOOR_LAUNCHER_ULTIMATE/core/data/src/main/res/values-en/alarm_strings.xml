@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_name_fajr">Fajr alarm</string>
+    <string name="alarm_name_jumuah">Jumu\'ah alarm</string>
+    <string name="alarm_name_work">Work alarm</string>
+
+    <string name="alarm_channel_ringing">Alarm ringing</string>
+    <string name="alarm_channel_ringing_desc">Fills the screen when one of NOOR\'s alarms rings. The sound comes from the alarm itself, so this channel is silent.</string>
+    <string name="alarm_channel_snoozed">Snoozed alarm</string>
+    <string name="alarm_channel_snoozed_desc">A snoozed alarm and when it rings again, with a button to stop it.</string>
+    <string name="alarm_channel_missed">Missed alarm</string>
+    <string name="alarm_channel_missed_desc">When an alarm could not ring on time because the phone was off, or went silent after ten minutes without being stopped.</string>
+    <string name="alarm_channel_wake_check">Are you up?</string>
+    <string name="alarm_channel_wake_check_desc">A question a few minutes after the Fajr alarm is stopped. Without an answer within a minute, the alarm rings again.</string>
+    <string name="alarm_channel_reminders">Alarm reminders</string>
+    <string name="alarm_channel_reminders_desc">The bedtime reminder before the morning alarm, and the Surah al-Kahf reminder on Friday.</string>
+
+    <string name="alarm_ringing_fajr_text">Fajr %1$s · Sunrise %2$s</string>
+    <string name="alarm_ringing_fajr_text_no_sunrise">Fajr %1$s</string>
+    <string name="alarm_ringing_jumuah_text">Jumu\'ah prayer %1$s</string>
+    <string name="alarm_ringing_work_text">Time for work · %1$s</string>
+    <string name="alarm_preview_title">%1$s · Test</string>
+
+    <plurals name="alarm_action_snooze">
+        <item quantity="one">Snooze %1$s min</item>
+        <item quantity="other">Snooze %1$s min</item>
+    </plurals>
+    <string name="alarm_action_stop">Stop</string>
+    <string name="alarm_action_awake">Yes, I\'m up</string>
+    <string name="alarm_action_open_kahf">Open the surah</string>
+
+    <string name="alarm_snoozed_title">%1$s snoozed</string>
+    <string name="alarm_snoozed_text">Rings again at %1$s</string>
+    <string name="alarm_snoozed_auto_text">It rang for ten minutes, so it snoozed itself. Rings again at %1$s</string>
+    <string name="alarm_missed_title">%1$s didn\'t ring</string>
+    <string name="alarm_missed_text">It was due at %1$s while the phone was off.</string>
+    <string name="alarm_silenced_title">%1$s went silent</string>
+    <string name="alarm_silenced_text">It rang for ten minutes without being stopped.</string>
+
+    <string name="alarm_wake_title">Are you up for Fajr?</string>
+    <string name="alarm_wake_text">If you don\'t answer within a minute, the Fajr alarm rings again.</string>
+
+    <string name="alarm_bedtime_title">Time for bed</string>
+    <plurals name="alarm_bedtime_text">
+        <item quantity="one">Sleep now for %1$s hour before your %2$s at %3$s</item>
+        <item quantity="other">Sleep now for %1$s hours before your %2$s at %3$s</item>
+    </plurals>
+    <string name="alarm_kahf_title">Surah al-Kahf</string>
+    <string name="alarm_kahf_text">Your Friday reminder to read Surah al-Kahf.</string>
+</resources>

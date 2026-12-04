@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -123,6 +124,15 @@ private fun DrawScope.drawStars(stars: List<Star>, alpha: Float, time: Float) {
             center = Offset(s.x * size.width, y),
         )
     }
+}
+
+/** The sky's layout, for screens that place content over [NoorDynamicWallpaper]. */
+object NoorSky {
+    /**
+     * How far down a sky of [width] × [height] its moon reaches (its glow aside). Content that
+     * starts below this never covers the moon, wherever the sky is shown.
+     */
+    fun moonBottom(width: Dp, height: Dp): Dp = height * SkyGeometry.MOON_Y + minOf(width, height) * SkyGeometry.MOON_RADIUS
 }
 
 internal data class Star(val x: Float, val y: Float, val radius: Float, val brightness: Float, val speed: Float, val phase: Float)

@@ -32,6 +32,8 @@
     <string name="tool_calendar_sub">Months and occasions</string>
     <string name="tool_night">Night screen</string>
     <string name="tool_night_sub">A calm clock for the dark, without glare</string>
+    <string name="tool_alarms">Fajr and Jumu\'ah alarms</string>
+    <string name="tool_alarms_sub">Wakes you for Fajr, and calls you to Jumu\'ah before its adhan</string>
 
     <!-- Prayer times -->
     <string name="prayers_today">Today</string>

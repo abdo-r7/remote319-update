@@ -131,6 +131,16 @@ class NoorAssistantTest {
     }
 
     @Test
+    fun `switched on and with a key, nothing is sent until the user accepts what is sent`() = runBlocking {
+        // CONSENT_VERSION - 1: never accepted, or accepted before what is sent changed.
+        settings.update { it.copy(ai = AiSettings(cloudEnabled = true, consentVersion = AiSettings.CONSENT_VERSION - 1)) }
+        withKey()
+        val id = ask("ما الحكمة من الصيام؟")
+        assertThat(messages(id).last().actions.map { it.target }).contains(Target.AiSettings)
+        assertThat(api.requests).isEmpty()
+    }
+
+    @Test
     fun `without a key nothing is sent even when the online assistant is on`() {
         val id = ask("ما الحكمة من الصيام؟")
         assertThat(messages(id).last().actions.map { it.target }).contains(Target.AiSettings)

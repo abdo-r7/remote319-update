@@ -363,6 +363,13 @@ private fun MainPage(state: SettingsUiState, push: (SettingsPage) -> Unit, onDef
             )
             GroupDivider()
             NavigationRow(
+                stringResource(R.string.settings_alarms),
+                subtitle = stringResource(R.string.settings_alarms_sub),
+                icon = NoorIcons.Alarm,
+                onClick = { context.startSafely(NoorScreens.alarms(context)) },
+            )
+            GroupDivider()
+            NavigationRow(
                 stringResource(R.string.settings_prayer), icon = NoorIcons.Mosque, iconTint = Noor.colors.islamic,
                 value = state.settings.prayer.location?.displayName()?.ifEmpty { null },
                 onClick = { push(SettingsPage.Prayer) },

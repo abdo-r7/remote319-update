@@ -4,6 +4,7 @@
     <string name="settings_label">NOOR Settings</string>
     <string name="islamic_center_label">Islamic Center</string>
     <string name="noor_ai_label">NOOR AI</string>
+    <string name="alarms_label">Alarms</string>
     <string name="shortcut_quran">Quran</string>
     <string name="shortcut_quran_long">The Quran</string>
     <string name="shortcut_qibla">Qibla</string>

@@ -14,6 +14,12 @@ object NoorScreens {
     /** The Islamic Center's prayer timetable (IslamicDestinations.PRAYERS). */
     const val ISLAMIC_PRAYERS = "prayers"
 
+    /** The Quran reader at [surah]:[ayah] (IslamicDestinations.reader). */
+    fun islamicQuran(surah: Int, ayah: Int): String = "quran/$surah:$ayah"
+
+    /** A chapter of adhkar (IslamicDestinations.adhkarChapter). */
+    fun islamicAdhkar(chapter: Int): String = "adhkar/$chapter"
+
     /** Opens the Islamic Center at [destination] (its hub when null), as a fresh task of its own. */
     fun islamic(context: Context, destination: String?): Intent =
         Intent(Intent.ACTION_VIEW)
@@ -33,4 +39,24 @@ object NoorScreens {
             .setClassName(context, NOOR_AI_ACTIVITY)
             .putExtra(EXTRA_AI_PAGE, AI_SETTINGS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    const val ALARMS_ACTIVITY = "com.noor.launcher.alarm.AlarmsActivity"
+    const val ALARM_RING_ACTIVITY = "com.noor.launcher.alarm.AlarmRingActivity"
+    const val ALARM_RING_SERVICE = "com.noor.launcher.alarm.AlarmRingService"
+
+    /** Which alarm AlarmsActivity opens: an `AlarmKind` name, or its list when absent. */
+    const val EXTRA_ALARM = "com.noor.launcher.extra.ALARM"
+
+    /** NOOR's alarms: the list, or one alarm's page when [alarm] names it (an `AlarmKind` name). */
+    fun alarms(context: Context, alarm: String? = null): Intent =
+        Intent(Intent.ACTION_VIEW)
+            .setClassName(context, ALARMS_ACTIVITY)
+            .putExtra(EXTRA_ALARM, alarm)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+    /** The screen of the alarm ringing now, over the lock screen. */
+    fun alarmRing(context: Context): Intent =
+        Intent()
+            .setClassName(context, ALARM_RING_ACTIVITY)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
 }

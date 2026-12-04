@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarms</string>
+    <string name="alarms_back">Back</string>
+    <string name="alarms_fajr">Fajr alarm</string>
+    <string name="alarms_jumuah">Jumu\'ah alarm</string>
+    <string name="alarms_work">Work alarm</string>
+    <string name="alarms_fajr_tagline">Wakes you for Fajr every day, following its time through the seasons</string>
+    <string name="alarms_jumuah_tagline">Reminds you of the Friday prayer as long before its adhan as you choose</string>
+    <string name="alarms_work_tagline">On your country\'s work days, or the days you choose</string>
+
+    <string name="alarms_next_label">Next alarm</string>
+    <string name="alarms_next_none">No alarm is on</string>
+    <string name="alarms_next_none_hint">Turn on an alarm below and its time sets itself.</string>
+    <string name="alarms_today">Today</string>
+    <string name="alarms_tomorrow">Tomorrow</string>
+    <string name="alarms_off">Off</string>
+    <string name="alarms_would_ring">Would ring %1$s</string>
+
+    <string name="alarms_fajr_times">Fajr %1$s · Sunrise %2$s</string>
+    <string name="alarms_fajr_time_only">Fajr %1$s</string>
+    <string name="alarms_jumuah_time">Jumu\'ah adhan %1$s</string>
+    <string name="alarms_at_adhan">At the adhan</string>
+    <string name="alarms_before_adhan">%1$s before the adhan</string>
+    <string name="alarms_after_adhan">%1$s after the adhan</string>
+    <string name="alarms_before_jumuah">%1$s before the Jumu\'ah adhan</string>
+    <string name="alarms_every_day">Every day</string>
+    <string name="alarms_never">Never</string>
+    <string name="alarms_region_week">Your country\'s work days</string>
+    <!-- Quoted: Android drops a resource's outer spaces. -->
+    <string name="alarms_list_separator">", "</string>
+    <string name="alarms_days_range">%1$s to %2$s</string>
+    <string name="alarms_skipped">Skipping %1$s</string>
+    <string name="alarms_undo">Undo</string>
+    <string name="alarms_needs_location">Set your location to find the prayer time</string>
+    <string name="alarms_set_location">Set location</string>
+
+    <plurals name="alarms_minutes">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <plurals name="alarms_hours">
+        <item quantity="one">%1$s hour</item>
+        <item quantity="other">%1$s hours</item>
+    </plurals>
+    <string name="alarms_hours_and_minutes">%1$s %2$s</string>
+    <string name="alarms_minutes_short">%1$s min</string>
+    <string name="alarms_seconds_short">%1$s s</string>
+    <string name="alarms_hours_short">%1$s h</string>
+
+    <string name="alarms_warn_notifications">Notifications are off</string>
+    <string name="alarms_warn_notifications_body">Without them the alarm screen cannot show, so the alarm cannot be stopped from it.</string>
+    <string name="alarms_warn_notifications_action">Allow</string>
+    <string name="alarms_warn_full_screen">Alarms can\'t show over the lock screen</string>
+    <string name="alarms_warn_full_screen_body">Allow NOOR full-screen notifications so an alarm wakes the screen and shows over the lock screen.</string>
+    <string name="alarms_warn_exact">Exact alarms are not allowed</string>
+    <string name="alarms_warn_exact_body">Without them an alarm may come minutes late while the phone sleeps.</string>
+    <string name="alarms_warn_volume">Alarm volume is muted</string>
+    <string name="alarms_warn_volume_body">Turn up the alarm volume so you hear it ring.</string>
+    <string name="alarms_warn_volume_action">Adjust volume</string>
+    <string name="alarms_open_settings">Open settings</string>
+    <string name="alarms_background_hint">If your phone stops apps in the background to save battery, allow NOOR to run in the background in its app settings.</string>
+    <string name="alarms_app_settings">App settings</string>
+
+    <string name="alarms_ringing_now">%1$s is ringing</string>
+
+    <string name="alarms_bedtime">Bedtime reminder</string>
+    <string name="alarms_bedtime_body">As long before your morning alarm as you choose, so you get enough sleep.</string>
+    <string name="alarms_bedtime_off">Off</string>
+    <string name="alarms_prayer_note">Fajr and Jumu\'ah times come from your location and the calculation method in prayer settings.</string>
+    <string name="alarms_prayer_settings">Prayer settings</string>
+
+    <string name="alarms_enabled">Alarm on</string>
+    <string name="alarms_section_time">Time</string>
+    <string name="alarms_section_days">Days</string>
+    <string name="alarms_section_sound">Sound</string>
+    <string name="alarms_section_snooze">Snooze</string>
+    <string name="alarms_section_stop">Stopping</string>
+    <string name="alarms_section_wake">After waking</string>
+    <string name="alarms_section_kahf">Surah al-Kahf</string>
+    <string name="alarms_section_more">More</string>
+    <string name="alarms_offset">From the Fajr adhan</string>
+    <string name="alarms_offset_hint">Moves with the Fajr time every day.</string>
+    <string name="alarms_earlier">Earlier</string>
+    <string name="alarms_later">Later</string>
+    <string name="alarms_jumuah_before">Before the Jumu\'ah adhan</string>
+    <string name="alarms_jumuah_hint">Rings on Friday and follows the Dhuhr time where you are.</string>
+    <string name="alarms_work_time">Ring time</string>
+    <string name="alarms_hour">Hour</string>
+    <string name="alarms_minute">Minute</string>
+    <string name="alarms_region_days_hint">Now: %1$s</string>
+    <string name="alarms_sound">Alarm sound</string>
+    <string name="alarms_sound_default">Phone\'s alarm sound</string>
+    <string name="alarms_sound_picker_title">Alarm sound</string>
+    <string name="alarms_vibrate">Vibrate</string>
+    <string name="alarms_rise">Gentle rise</string>
+    <string name="alarms_rise_hint">Starts quiet and rises to the full alarm volume.</string>
+    <string name="alarms_rise_none">At once</string>
+    <string name="alarms_snooze_length">Snooze length</string>
+    <string name="alarms_snooze_count">Snoozes</string>
+    <string name="alarms_snooze_none">None</string>
+    <plurals name="alarms_times">
+        <item quantity="one">Once</item>
+        <item quantity="other">%1$s times</item>
+    </plurals>
+    <string name="alarms_snooze_fajr_note">Snoozing stops at least a quarter of an hour before sunrise, so the prayer is not missed.</string>
+    <string name="alarms_snooze_jumuah_note">Snoozing stops at least ten minutes before the Jumu\'ah adhan.</string>
+    <string name="alarms_challenge">To stop the alarm</string>
+    <string name="alarms_challenge_none">Tap</string>
+    <string name="alarms_challenge_hold">Hold</string>
+    <string name="alarms_challenge_math">Math</string>
+    <string name="alarms_challenge_none_hint">One tap stops it.</string>
+    <string name="alarms_challenge_hold_hint">Hold for three seconds, so it is not stopped half asleep.</string>
+    <string name="alarms_challenge_math_hint">Solve three sums, so your mind is awake before it stops.</string>
+    <string name="alarms_wake_check">\"Are you up?\"</string>
+    <string name="alarms_wake_check_hint">Minutes after you stop the alarm NOOR asks; without an answer within a minute it rings again.</string>
+    <string name="alarms_kahf_reminder">Remind me to read it on Friday</string>
+    <string name="alarms_kahf_hint">A notification at the time you choose, opening the surah in the Quran.</string>
+    <string name="alarms_skip_next">Skip the next alarm (%1$s)</string>
+    <string name="alarms_unskip">Undo skipping %1$s</string>
+    <string name="alarms_preview">Try the alarm now</string>
+    <string name="alarms_preview_hint">Rings as it will, and changes nothing you set.</string>
+    <string name="alarms_am">AM</string>
+    <string name="alarms_pm">PM</string>
+
+    <string name="ring_fajr_call">Prayer is better than sleep</string>
+    <string name="ring_sunrise_in">Sunrise %1$s</string>
+    <string name="ring_jumuah_in">Jumu\'ah adhan %1$s</string>
+    <string name="ring_work_greeting_morning">Good morning</string>
+    <string name="ring_work_greeting_evening">Good evening</string>
+    <string name="ring_work_line">Time for work</string>
+    <string name="ring_preview_badge">Test</string>
+    <string name="ring_snooze">Snooze %1$s</string>
+    <string name="ring_stop">Stop</string>
+    <string name="ring_hold_hint">Hold to stop</string>
+    <string name="ring_math_start">Solve the sums to stop</string>
+    <string name="ring_math_progress">Sum %1$s of %2$s</string>
+    <string name="ring_math_wrong">Not that one; here is another</string>
+    <string name="ring_math_question">%1$s + %2$s = ?</string>
+    <string name="ring_no_snooze_left">No snoozes left</string>
+    <string name="ring_no_snooze_sunrise">No snooze: sunrise is near</string>
+    <string name="ring_no_snooze_adhan">No snooze: the Jumu\'ah adhan is near</string>
+    <string name="ring_snoozed_until">Snoozed until %1$s</string>
+    <string name="ring_done">Done</string>
+    <string name="ring_after_fajr_title">On waking</string>
+    <string name="ring_after_jumuah_title">On going to the mosque</string>
+    <string name="ring_after_work_title">On leaving home</string>
+    <string name="ring_all_adhkar">All of them</string>
+    <string name="ring_open_kahf">Read Surah al-Kahf</string>
+    <string name="ring_wake_check_note">I\'ll ask in %1$s whether you\'re up.</string>
+    <string name="ring_source_hisn">Hisn al-Muslim</string>
+    <string name="ring_verse_ref">Surah al-Jumu\'ah · %1$s</string>
+
+    <string name="search_alarms_subtitle">NOOR alarms</string>
+</resources>

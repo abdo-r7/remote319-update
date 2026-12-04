@@ -511,6 +511,41 @@ object NoorIcons {
             stroke { moveTo(17.8f, 3.8f); lineTo(20.2f, 6.2f); lineTo(12f, 14.4f); lineTo(8.8f, 15.2f); lineTo(9.6f, 12f); close() }
         }
     }
+    val Alarm by lazy {
+        icon("Alarm") {
+            stroke {
+                circle(12f, 13f, 7f)
+                moveTo(12f, 9.3f); verticalLineTo(13f); lineTo(14.6f, 14.6f)
+                line(3.6f, 6.4f, 6.6f, 3.6f)
+                line(20.4f, 6.4f, 17.4f, 3.6f)
+                line(7.4f, 18.4f, 5.9f, 20.3f)
+                line(16.6f, 18.4f, 18.1f, 20.3f)
+            }
+        }
+    }
+    val Sunrise by lazy {
+        icon("Sunrise") {
+            stroke {
+                moveTo(7f, 16.5f); arcTo(5f, 5f, 0f, false, true, 17f, 16.5f)
+                line(3f, 16.5f, 21f, 16.5f)
+                line(7f, 20f, 17f, 20f)
+                line(12f, 5.5f, 12f, 8.2f)
+                line(5.3f, 9.4f, 7f, 11.1f)
+                line(18.7f, 9.4f, 17f, 11.1f)
+            }
+        }
+    }
+    val Briefcase by lazy {
+        icon("Briefcase") {
+            stroke {
+                roundRect(3.5f, 7.5f, 20.5f, 19.5f, 2.2f)
+                moveTo(9f, 7.5f); verticalLineTo(5.8f); arcTo(1.3f, 1.3f, 0f, false, true, 10.3f, 4.5f); horizontalLineTo(13.7f)
+                arcTo(1.3f, 1.3f, 0f, false, true, 15f, 5.8f); verticalLineTo(7.5f)
+                line(3.5f, 12.5f, 20.5f, 12.5f)
+                line(12f, 11.3f, 12f, 13.7f)
+            }
+        }
+    }
 }
 
 private class IconScope(private val builder: ImageVector.Builder) {

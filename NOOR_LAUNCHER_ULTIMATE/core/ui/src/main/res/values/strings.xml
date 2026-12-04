@@ -13,6 +13,14 @@
         <item quantity="many">%1$s ساعة</item>
         <item quantity="other">%1$s ساعة</item>
     </plurals>
+    <plurals name="noor_days">
+        <item quantity="zero">%1$s يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومين</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
+    </plurals>
     <plurals name="noor_minutes">
         <item quantity="zero">%1$s دقيقة</item>
         <item quantity="one">دقيقة واحدة</item>

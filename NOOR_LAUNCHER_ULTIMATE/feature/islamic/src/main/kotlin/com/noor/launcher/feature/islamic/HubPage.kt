@@ -1,5 +1,6 @@
 package com.noor.launcher.feature.islamic
 
+import android.content.ActivityNotFoundException
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.data.prayer.PrayerState
+import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
@@ -105,7 +108,27 @@ fun HubPage(
                     end = row.getOrNull(1)?.let { tool -> { m -> ToolTile(tool.icon, stringResource(tool.title), stringResource(tool.subtitle), { navigate(tool.screen) }, m) } },
                 )
             }
-            item { NightTile(onClick = { navigate(IslamicScreen.Night) }) }
+            item {
+                WideTile(NoorIcons.Crescent, stringResource(R.string.tool_night), stringResource(R.string.tool_night_sub)) {
+                    navigate(IslamicScreen.Night)
+                }
+            }
+            item {
+                // NOOR's Fajr and Jumu'ah alarms live in their own screen, shared with the work alarm.
+                val context = LocalContext.current
+                WideTile(
+                    NoorIcons.Alarm,
+                    stringResource(R.string.tool_alarms),
+                    stringResource(R.string.tool_alarms_sub),
+                    Modifier.padding(top = NoorSpacing.md),
+                ) {
+                    try {
+                        context.startActivity(NoorScreens.alarms(context))
+                    } catch (e: ActivityNotFoundException) {
+                        // Only in a build without the alarms screen.
+                    }
+                }
+            }
             item { SourceNote(stringResource(R.string.hub_sources)) }
         }
     }
@@ -253,11 +276,11 @@ private fun ContinueReadingCard(reading: ReadingPosition?, onClick: () -> Unit, 
 }
 
 @Composable
-private fun NightTile(onClick: () -> Unit) {
+private fun WideTile(icon: ImageVector, title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = Noor.colors
     val interaction = remember { MutableInteractionSource() }
     Row(
-        Modifier
+        modifier
             .padding(horizontal = NoorSpacing.lg)
             .fillMaxWidth()
             .pressScale(interaction)
@@ -268,11 +291,11 @@ private fun NightTile(onClick: () -> Unit) {
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlyphCircle(NoorIcons.Crescent)
+        GlyphCircle(icon)
         Spacer(Modifier.width(NoorSpacing.md))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.tool_night), style = Noor.type.titleSmall, color = colors.textPrimary)
-            Text(stringResource(R.string.tool_night_sub), style = Noor.type.bodySmall, color = colors.textSecondary)
+            Text(title, style = Noor.type.titleSmall, color = colors.textPrimary)
+            Text(subtitle, style = Noor.type.bodySmall, color = colors.textSecondary)
         }
         Icon(NoorIcons.Forward, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }

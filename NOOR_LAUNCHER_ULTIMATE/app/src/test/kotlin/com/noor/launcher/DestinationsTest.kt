@@ -3,8 +3,12 @@ package com.noor.launcher
 import com.google.common.truth.Truth.assertWithMessage
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.ai.NoorAiActivity
+import com.noor.launcher.alarm.AlarmRingActivity
+import com.noor.launcher.alarm.AlarmRingService
+import com.noor.launcher.alarm.AlarmsActivity
 import com.noor.launcher.core.ai.AssistantDestinations
 import com.noor.launcher.core.data.system.NoorScreens
+import com.noor.launcher.feature.alarms.AlarmsDestinations
 import com.noor.launcher.feature.appdrawer.LibraryDestinations
 import com.noor.launcher.feature.home.HomeDestinations
 import com.noor.launcher.feature.islamic.IslamicDestinations
@@ -31,6 +35,8 @@ class DestinationsTest {
             IslamicSettingsLinks.ALERTS to SettingsPage.PrayerAlerts,
             WidgetDestinations.SETTINGS_LOCATION to SettingsPage.Location,
             AssistantDestinations.SETTINGS_PRAYER_LOCATION to SettingsPage.Location,
+            AlarmsDestinations.SETTINGS_LOCATION to SettingsPage.Location,
+            AlarmsDestinations.SETTINGS_PRAYER to SettingsPage.Prayer,
         ).forEach { (id, page) -> assertWithMessage(id).that(SettingsDestinations.fromId(id)).isEqualTo(page) }
     }
 
@@ -76,5 +82,20 @@ class DestinationsTest {
         assertThat(NoorScreens.ISLAMIC_ACTIVITY).isEqualTo(IslamicActivity::class.java.name)
         assertThat(NoorScreens.NOOR_AI_ACTIVITY).isEqualTo(NoorAiActivity::class.java.name)
         assertThat(IslamicDestinations.parse(NoorScreens.ISLAMIC_PRAYERS)).isEqualTo(IslamicScreen.Prayers)
+        assertThat(NoorScreens.ALARMS_ACTIVITY).isEqualTo(AlarmsActivity::class.java.name)
+        assertThat(NoorScreens.ALARM_RING_ACTIVITY).isEqualTo(AlarmRingActivity::class.java.name)
+        assertThat(NoorScreens.ALARM_RING_SERVICE).isEqualTo(AlarmRingService::class.java.name)
+    }
+
+    @Test
+    fun `every Islamic Center page an alarm opens exists`() {
+        mapOf(
+            // Surat al-Kahf, from the Jumu'ah alarm and its reminder.
+            NoorScreens.islamicQuran(18, 1) to IslamicScreen.Reader(18, 1),
+            // The adhkar after each alarm: waking up, going to the mosque, leaving home.
+            NoorScreens.islamicAdhkar(1) to IslamicScreen.AdhkarChapter(1),
+            NoorScreens.islamicAdhkar(12) to IslamicScreen.AdhkarChapter(12),
+            NoorScreens.islamicAdhkar(10) to IslamicScreen.AdhkarChapter(10),
+        ).forEach { (id, screen) -> assertWithMessage(id).that(IslamicDestinations.parse(id)).isEqualTo(screen) }
     }
 }

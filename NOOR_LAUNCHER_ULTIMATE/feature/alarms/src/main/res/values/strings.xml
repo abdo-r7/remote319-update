@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">المنبهات</string>
+    <string name="alarms_back">رجوع</string>
+    <string name="alarms_fajr">منبه الفجر</string>
+    <string name="alarms_jumuah">منبه الجمعة</string>
+    <string name="alarms_work">منبه العمل</string>
+    <string name="alarms_fajr_tagline">يوقظك للفجر كل يوم، ويتبع وقته مع الفصول</string>
+    <string name="alarms_jumuah_tagline">يذكّرك بصلاة الجمعة قبل أذانها بما تختار</string>
+    <string name="alarms_work_tagline">على أيام العمل في بلدك، أو الأيام التي تختارها</string>
+
+    <!-- The next alarm, at the top of the list. -->
+    <string name="alarms_next_label">المنبه القادم</string>
+    <string name="alarms_next_none">لا منبه مفعّل</string>
+    <string name="alarms_next_none_hint">فعّل منبهًا أدناه، وسيُضبط وقته وحده.</string>
+    <string name="alarms_today">اليوم</string>
+    <string name="alarms_tomorrow">غدًا</string>
+    <string name="alarms_off">متوقف</string>
+    <string name="alarms_would_ring">سيرن %1$s</string>
+
+    <!-- Card and page details. -->
+    <string name="alarms_fajr_times">الفجر %1$s · الشروق %2$s</string>
+    <string name="alarms_fajr_time_only">الفجر %1$s</string>
+    <string name="alarms_jumuah_time">أذان الجمعة %1$s</string>
+    <string name="alarms_at_adhan">عند الأذان</string>
+    <string name="alarms_before_adhan">قبل الأذان بـ%1$s</string>
+    <string name="alarms_after_adhan">بعد الأذان بـ%1$s</string>
+    <string name="alarms_before_jumuah">قبل أذان الجمعة بـ%1$s</string>
+    <string name="alarms_every_day">كل يوم</string>
+    <string name="alarms_never">لن يرن</string>
+    <string name="alarms_region_week">أيام العمل في بلدك</string>
+    <!-- Quoted: Android drops a resource's outer spaces. -->
+    <string name="alarms_list_separator">"، "</string>
+    <string name="alarms_days_range">من %1$s إلى %2$s</string>
+    <string name="alarms_skipped">تخطيت منبه %1$s</string>
+    <string name="alarms_undo">تراجع</string>
+    <string name="alarms_needs_location">حدّد موقعك ليُحسب وقت الصلاة</string>
+    <string name="alarms_set_location">تحديد الموقع</string>
+
+    <plurals name="alarms_minutes">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">دقيقة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
+    <plurals name="alarms_hours">
+        <item quantity="zero">%1$s ساعة</item>
+        <item quantity="one">ساعة</item>
+        <item quantity="two">ساعتين</item>
+        <item quantity="few">%1$s ساعات</item>
+        <item quantity="many">%1$s ساعة</item>
+        <item quantity="other">%1$s ساعة</item>
+    </plurals>
+    <string name="alarms_hours_and_minutes">%1$s و%2$s</string>
+    <string name="alarms_minutes_short">%1$s د</string>
+    <string name="alarms_seconds_short">%1$s ث</string>
+    <string name="alarms_hours_short">%1$s س</string>
+
+    <!-- Warnings that keep an alarm from ringing as it should. -->
+    <string name="alarms_warn_notifications">الإشعارات متوقفة</string>
+    <string name="alarms_warn_notifications_body">بدونها لا تظهر شاشة المنبه فلا يمكن إيقافه منها.</string>
+    <string name="alarms_warn_notifications_action">السماح</string>
+    <string name="alarms_warn_full_screen">ظهور المنبه فوق القفل غير مسموح</string>
+    <string name="alarms_warn_full_screen_body">اسمح لنور بإشعارات ملء الشاشة ليوقظ المنبه الشاشة ويظهر فوق القفل.</string>
+    <string name="alarms_warn_exact">المنبهات الدقيقة غير مسموحة</string>
+    <string name="alarms_warn_exact_body">بدونها قد يتأخر المنبه دقائق حين يكون الهاتف نائمًا.</string>
+    <string name="alarms_warn_volume">صوت المنبهات صامت</string>
+    <string name="alarms_warn_volume_body">ارفع صوت المنبه ليُسمع حين يرن.</string>
+    <string name="alarms_warn_volume_action">ضبط الصوت</string>
+    <string name="alarms_open_settings">فتح الإعدادات</string>
+    <string name="alarms_background_hint">إن كان هاتفك يوقف التطبيقات في الخلفية لتوفير البطارية، اسمح لنور بالعمل في الخلفية من إعدادات التطبيق.</string>
+    <string name="alarms_app_settings">إعدادات التطبيق</string>
+
+    <!-- The alarm ringing now, shown on the list too. -->
+    <string name="alarms_ringing_now">%1$s يرن الآن</string>
+
+    <!-- Bedtime. -->
+    <string name="alarms_bedtime">تذكير النوم</string>
+    <string name="alarms_bedtime_body">قبل منبه الصباح بالمدة التي تختارها، لتأخذ كفايتك من النوم.</string>
+    <string name="alarms_bedtime_off">إيقاف</string>
+    <string name="alarms_prayer_note">تُحسب أوقات الفجر والجمعة من موقعك وطريقة الحساب في إعدادات الصلاة.</string>
+    <string name="alarms_prayer_settings">إعدادات الصلاة</string>
+
+    <!-- An alarm's page. -->
+    <string name="alarms_enabled">تشغيل المنبه</string>
+    <string name="alarms_section_time">الموعد</string>
+    <string name="alarms_section_days">الأيام</string>
+    <string name="alarms_section_sound">الصوت</string>
+    <string name="alarms_section_snooze">التأجيل</string>
+    <string name="alarms_section_stop">الإيقاف</string>
+    <string name="alarms_section_wake">بعد الاستيقاظ</string>
+    <string name="alarms_section_kahf">سورة الكهف</string>
+    <string name="alarms_section_more">المزيد</string>
+    <string name="alarms_offset">بالنسبة لأذان الفجر</string>
+    <string name="alarms_offset_hint">يتحرك مع وقت الفجر كل يوم.</string>
+    <string name="alarms_earlier">أبكر</string>
+    <string name="alarms_later">أبعد</string>
+    <string name="alarms_jumuah_before">قبل أذان الجمعة</string>
+    <string name="alarms_jumuah_hint">يرن يوم الجمعة، ويتبع وقت الظهر في موقعك.</string>
+    <string name="alarms_work_time">وقت الرنين</string>
+    <string name="alarms_hour">الساعة</string>
+    <string name="alarms_minute">الدقيقة</string>
+    <string name="alarms_region_days_hint">الآن: %1$s</string>
+    <string name="alarms_sound">صوت المنبه</string>
+    <string name="alarms_sound_default">صوت المنبه في الهاتف</string>
+    <string name="alarms_sound_picker_title">صوت المنبه</string>
+    <string name="alarms_vibrate">الاهتزاز</string>
+    <string name="alarms_rise">تصاعد الصوت</string>
+    <string name="alarms_rise_hint">يبدأ هادئًا ويعلو حتى صوت المنبه الكامل.</string>
+    <string name="alarms_rise_none">فوري</string>
+    <string name="alarms_snooze_length">مدة التأجيل</string>
+    <string name="alarms_snooze_count">عدد مرات التأجيل</string>
+    <string name="alarms_snooze_none">بلا تأجيل</string>
+    <plurals name="alarms_times">
+        <item quantity="zero">%1$s مرة</item>
+        <item quantity="one">مرة</item>
+        <item quantity="two">مرتان</item>
+        <item quantity="few">%1$s مرات</item>
+        <item quantity="many">%1$s مرة</item>
+        <item quantity="other">%1$s مرة</item>
+    </plurals>
+    <string name="alarms_snooze_fajr_note">يتوقف التأجيل قبل الشروق بربع ساعة على الأقل، حتى لا تفوتك الصلاة.</string>
+    <string name="alarms_snooze_jumuah_note">يتوقف التأجيل قبل أذان الجمعة بعشر دقائق على الأقل.</string>
+    <string name="alarms_challenge">لإيقاف المنبه</string>
+    <string name="alarms_challenge_none">ضغطة</string>
+    <string name="alarms_challenge_hold">ضغط مطوّل</string>
+    <string name="alarms_challenge_math">مسائل حسابية</string>
+    <string name="alarms_challenge_none_hint">ضغطة واحدة توقفه.</string>
+    <string name="alarms_challenge_hold_hint">تضغط مطوّلًا ثلاث ثوانٍ، فلا يُوقَف وأنت نصف نائم.</string>
+    <string name="alarms_challenge_math_hint">تحل ثلاث مسائل جمع، فيصحو ذهنك قبل أن يسكت.</string>
+    <string name="alarms_wake_check">«هل استيقظت؟»</string>
+    <string name="alarms_wake_check_hint">بعد إيقاف المنبه بدقائق يسألك نور؛ إن لم تُجب خلال دقيقة رنّ ثانية.</string>
+    <string name="alarms_kahf_reminder">تذكير بقراءتها يوم الجمعة</string>
+    <string name="alarms_kahf_hint">إشعار في الوقت الذي تختاره، يفتح السورة في المصحف.</string>
+    <string name="alarms_skip_next">تخطَّ المنبه القادم (%1$s)</string>
+    <string name="alarms_unskip">تراجع عن تخطي منبه %1$s</string>
+    <string name="alarms_preview">جرّب المنبه الآن</string>
+    <string name="alarms_preview_hint">يرن كما سيرن، ولا يغيّر شيئًا مما ضبطته.</string>
+    <string name="alarms_am">ص</string>
+    <string name="alarms_pm">م</string>
+
+    <!-- The ring screen. -->
+    <string name="ring_fajr_call">الصلاة خير من النوم</string>
+    <string name="ring_sunrise_in">الشروق %1$s</string>
+    <string name="ring_jumuah_in">أذان الجمعة %1$s</string>
+    <string name="ring_work_greeting_morning">صباح الخير</string>
+    <string name="ring_work_greeting_evening">مساء الخير</string>
+    <string name="ring_work_line">حان موعد عملك</string>
+    <string name="ring_preview_badge">تجربة</string>
+    <string name="ring_snooze">أجِّل %1$s</string>
+    <string name="ring_stop">إيقاف</string>
+    <string name="ring_hold_hint">اضغط مطوّلًا للإيقاف</string>
+    <string name="ring_math_start">حلّ المسائل للإيقاف</string>
+    <string name="ring_math_progress">مسألة %1$s من %2$s</string>
+    <string name="ring_math_wrong">ليست هذه؛ جرّب مسألة أخرى</string>
+    <string name="ring_math_question">%1$s + %2$s = ؟</string>
+    <string name="ring_no_snooze_left">لا تأجيل متبقٍّ</string>
+    <string name="ring_no_snooze_sunrise">لا تأجيل: الشروق قريب</string>
+    <string name="ring_no_snooze_adhan">لا تأجيل: أذان الجمعة قريب</string>
+    <string name="ring_snoozed_until">مؤجَّل حتى %1$s</string>
+    <string name="ring_done">تم</string>
+    <string name="ring_after_fajr_title">أذكار الاستيقاظ</string>
+    <string name="ring_after_jumuah_title">دعاء الذهاب إلى المسجد</string>
+    <string name="ring_after_work_title">ذكر الخروج من المنزل</string>
+    <string name="ring_all_adhkar">كل الأذكار</string>
+    <string name="ring_open_kahf">اقرأ سورة الكهف</string>
+    <string name="ring_wake_check_note">سأسألك بعد %1$s إن كنت مستيقظًا.</string>
+    <string name="ring_source_hisn">حصن المسلم</string>
+    <string name="ring_verse_ref">سورة الجمعة · %1$s</string>
+
+    <!-- Search. -->
+    <string name="search_alarms_subtitle">منبهات نور</string>
+</resources>

@@ -123,7 +123,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_device">Designed for the Infinix HOT 60 Pro · Android 15 / XOS 15</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy">NOOR works on your phone. This version does not request internet access and contains no ads or analytics. Usage and search history are local and can be turned off or cleared. Location is used only for prayer times, and only when you tap “Use my location”.</string>
+    <string name="about_privacy">NOOR works on your phone and contains no ads or analytics. Only NOOR AI’s online assistant uses the internet, and it stays off until you turn it on, accept what it sends and add your own key; it then sends your conversation with it, and what you attach, to Anthropic only. Usage and search history are local and can be turned off or cleared, and NOOR AI’s conversations stay on your phone until you delete them. Location is used only for prayer times, only when you tap “Use my location”, and is never sent anywhere. The microphone listens only when you tap it.</string>
     <string name="about_sources">Sources &amp; licences</string>
     <string name="about_sources_text">Quran: the Tanzil Project\'s text (tanzil.net) in Uthmani script, exactly as published (CC BY 3.0).\nAdhkar: the book Hisn al-Muslim by Sa\'id ibn Ali ibn Wahf al-Qahtani, each with its number in the book.\nPrayer times: on-device astronomical calculation with the Adhan library (MIT licence).\nHijri date: Umm al-Qura calendar from Android’s built-in ICU.\nCities and time zones: IANA tzdata (public domain).\nTypefaces: IBM Plex Sans Arabic for the interface, Amiri Quran for the Quran and adhkar (SIL OFL 1.1).\nTimes are calculated; follow your mosque’s timetable where they differ.</string>
     <plurals name="offset_minutes_spoken">
@@ -137,6 +137,8 @@
     <string name="settings_search">Search</string>
     <string name="settings_noor_ai">NOOR AI</string>
     <string name="settings_noor_ai_sub">The assistant: on your phone, or online with your key</string>
+    <string name="settings_alarms">Alarms</string>
+    <string name="settings_alarms_sub">Fajr, Jumu\'ah and work</string>
     <string name="search_apps_always">Apps always appear in search. Choose what else to search.</string>
     <string name="search_sources">Search sources</string>
     <string name="search_source_settings">Settings</string>
@@ -165,7 +167,7 @@
     <string name="search_history_title">History</string>
     <string name="search_history_on">On</string>
     <string name="search_history_off">Off</string>
-    <string name="search_privacy_note">All searching happens on your phone, and NOOR has no internet access. Web search hands your words to your browser, only when you tap it.</string>
+    <string name="search_privacy_note">All searching happens on your phone, and nothing is sent from it. “Ask NOOR AI” sends your question to the online assistant only if you turned it on, and only when you tap it. Web search hands your words to your browser, only when you tap it.</string>
     <string name="settings_gestures">Gestures</string>
     <string name="gestures_section_home">Home screen gestures</string>
     <string name="gesture_swipe_up">Swipe up</string>

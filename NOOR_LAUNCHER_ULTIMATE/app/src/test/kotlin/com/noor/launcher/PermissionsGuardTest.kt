@@ -25,10 +25,18 @@ class PermissionsGuardTest {
             "android.permission.ACCESS_COARSE_LOCATION",
             "android.permission.READ_CONTACTS",
             "android.permission.REQUEST_DELETE_PACKAGES",
-            // Prayer alerts, which are off until the user turns them on.
+            // Prayer alerts and alarms, which are off until the user turns them on.
             "android.permission.POST_NOTIFICATIONS",
+            // Exact alarms: SCHEDULE_EXACT_ALARM up to Android 12L, USE_EXACT_ALARM from 13 on.
             "android.permission.SCHEDULE_EXACT_ALARM",
+            "android.permission.USE_EXACT_ALARM",
             "android.permission.RECEIVE_BOOT_COMPLETED",
+            // A ringing alarm only: its sound, screen and vibration, for ten minutes at most.
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
+            "android.permission.USE_FULL_SCREEN_INTENT",
+            "android.permission.VIBRATE",
+            "android.permission.WAKE_LOCK",
             // Added by AndroidX Core; signature-protected, so only NOOR itself holds it.
             "com.noor.launcher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             // NOOR AI: the online assistant, only once the user turns it on with their own key...
@@ -36,17 +44,19 @@ class PermissionsGuardTest {
             // ...and voice input, asked for on the first tap of the microphone.
             "android.permission.RECORD_AUDIO",
         )
-        // What NOOR says on its own screens: no storage, no background location, nothing running in the background.
+        // What NOOR says on its own screens: no storage, no background location, no service but a
+        // ringing alarm's, and Do Not Disturb left as the user set it.
         assertThat(requested).containsNoneOf(
             "android.permission.READ_EXTERNAL_STORAGE",
             "android.permission.READ_MEDIA_IMAGES",
             "android.permission.ACCESS_BACKGROUND_LOCATION",
             "android.permission.QUERY_ALL_PACKAGES",
-            // Exact alarms are for alarm-clock and calendar apps; NOOR asks the user instead.
-            "android.permission.USE_EXACT_ALARM",
-            "android.permission.WAKE_LOCK",
-            "android.permission.FOREGROUND_SERVICE",
             "android.permission.ACCESS_NOTIFICATION_POLICY",
+            "android.permission.SYSTEM_ALERT_WINDOW",
+            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+            "android.permission.DISABLE_KEYGUARD",
         )
     }
 

@@ -242,21 +242,36 @@ fun ToggleRow(
         RowTexts(title, subtitle, Modifier.weight(1f), enabled)
         // A long subtitle must not run into the switch.
         Spacer(Modifier.width(NoorSpacing.md))
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Noor.colors.onAccent,
-                checkedTrackColor = Noor.colors.accent,
-                uncheckedThumbColor = Noor.colors.textSecondary,
-                uncheckedTrackColor = Noor.colors.glassStrong,
-                // The outline shows where the switch is when it is off (white-on-white in the
-                // light theme otherwise). textTertiary meets 4.5:1 on glass, above the 3:1 needed.
-                uncheckedBorderColor = Noor.colors.textTertiary,
-            ),
-        )
+        NoorSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
+}
+
+/**
+ * NOOR's switch, for a toggle that is not a whole row (on a card). Pass a null
+ * [onCheckedChange] when the row around it does the toggling, as [ToggleRow] does.
+ */
+@Composable
+fun NoorSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        modifier = modifier,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = Noor.colors.onAccent,
+            checkedTrackColor = Noor.colors.accent,
+            uncheckedThumbColor = Noor.colors.textSecondary,
+            uncheckedTrackColor = Noor.colors.glassStrong,
+            // The outline shows where the switch is when it is off (white-on-white in the
+            // light theme otherwise). textTertiary meets 4.5:1 on glass, above the 3:1 needed.
+            uncheckedBorderColor = Noor.colors.textTertiary,
+        ),
+    )
 }
 
 /** One option of a single-choice list. */

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_name_fajr">منبه الفجر</string>
+    <string name="alarm_name_jumuah">منبه الجمعة</string>
+    <string name="alarm_name_work">منبه العمل</string>
+
+    <string name="alarm_channel_ringing">المنبه يرن</string>
+    <string name="alarm_channel_ringing_desc">يملأ الشاشة حين يرن منبه من منبهات نور. صوته من المنبه نفسه، فهذه القناة صامتة.</string>
+    <string name="alarm_channel_snoozed">منبه مؤجَّل</string>
+    <string name="alarm_channel_snoozed_desc">المنبه المؤجَّل ومتى يرن ثانية، مع زر لإيقافه.</string>
+    <string name="alarm_channel_missed">منبه فائت</string>
+    <string name="alarm_channel_missed_desc">حين لا يرن منبه في وقته لأن الهاتف كان مطفأً، أو يسكت بعد عشر دقائق دون أن يُوقَف.</string>
+    <string name="alarm_channel_wake_check">هل استيقظت؟</string>
+    <string name="alarm_channel_wake_check_desc">سؤال بعد دقائق من إيقاف منبه الفجر. إن لم تُجب خلال دقيقة رنّ المنبه ثانية.</string>
+    <string name="alarm_channel_reminders">تذكيرات المنبهات</string>
+    <string name="alarm_channel_reminders_desc">تذكير وقت النوم قبل منبه الصباح، وتذكير سورة الكهف يوم الجمعة.</string>
+
+    <string name="alarm_ringing_fajr_text">الفجر %1$s · الشروق %2$s</string>
+    <string name="alarm_ringing_fajr_text_no_sunrise">الفجر %1$s</string>
+    <string name="alarm_ringing_jumuah_text">صلاة الجمعة %1$s</string>
+    <string name="alarm_ringing_work_text">حان موعد عملك · %1$s</string>
+    <string name="alarm_preview_title">%1$s · تجربة</string>
+
+    <plurals name="alarm_action_snooze">
+        <item quantity="zero">أجِّل %1$s دقيقة</item>
+        <item quantity="one">أجِّل دقيقة</item>
+        <item quantity="two">أجِّل دقيقتين</item>
+        <item quantity="few">أجِّل %1$s دقائق</item>
+        <item quantity="many">أجِّل %1$s دقيقة</item>
+        <item quantity="other">أجِّل %1$s دقيقة</item>
+    </plurals>
+    <string name="alarm_action_stop">إيقاف</string>
+    <string name="alarm_action_awake">نعم، استيقظت</string>
+    <string name="alarm_action_open_kahf">افتح السورة</string>
+
+    <string name="alarm_snoozed_title">%1$s مؤجَّل</string>
+    <string name="alarm_snoozed_text">يرن ثانية %1$s</string>
+    <string name="alarm_snoozed_auto_text">رنّ عشر دقائق فأُجِّل وحده. يرن ثانية %1$s</string>
+    <string name="alarm_missed_title">لم يرن %1$s</string>
+    <string name="alarm_missed_text">كان موعده %1$s والهاتف مطفأ.</string>
+    <string name="alarm_silenced_title">سكت %1$s</string>
+    <string name="alarm_silenced_text">رنّ عشر دقائق دون أن يُوقَف.</string>
+
+    <string name="alarm_wake_title">هل استيقظت للفجر؟</string>
+    <string name="alarm_wake_text">إن لم تُجب خلال دقيقة رنّ منبه الفجر ثانية.</string>
+
+    <string name="alarm_bedtime_title">حان وقت النوم</string>
+    <plurals name="alarm_bedtime_text">
+        <item quantity="zero">نَم الآن لتأخذ %1$s ساعة قبل %2$s، %3$s</item>
+        <item quantity="one">نَم الآن لتأخذ ساعة قبل %2$s، %3$s</item>
+        <item quantity="two">نَم الآن لتأخذ ساعتين قبل %2$s، %3$s</item>
+        <item quantity="few">نَم الآن لتأخذ %1$s ساعات قبل %2$s، %3$s</item>
+        <item quantity="many">نَم الآن لتأخذ %1$s ساعة قبل %2$s، %3$s</item>
+        <item quantity="other">نَم الآن لتأخذ %1$s ساعة قبل %2$s، %3$s</item>
+    </plurals>
+    <string name="alarm_kahf_title">سورة الكهف</string>
+    <string name="alarm_kahf_text">تذكيرك يوم الجمعة بقراءة سورة الكهف.</string>
+</resources>

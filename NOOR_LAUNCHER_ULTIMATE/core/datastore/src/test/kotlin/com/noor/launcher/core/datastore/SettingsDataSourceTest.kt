@@ -28,6 +28,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import com.noor.launcher.core.model.AlarmChallenge
+import com.noor.launcher.core.model.AlarmKind
+import com.noor.launcher.core.model.AlarmSettings
+import com.noor.launcher.core.model.AlarmSound
+import com.noor.launcher.core.model.FajrAlarm
+import com.noor.launcher.core.model.JumuahAlarm
+import com.noor.launcher.core.model.WorkAlarm
+import java.time.DayOfWeek
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 
 class SettingsDataSourceTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -169,6 +179,60 @@ class SettingsDataSourceTest {
         assertThat(saved.ai).isEqualTo(chosen)
         assertThat(saved.ai.cloudAllowed).isTrue()
         assertThat(saved.search.assistant).isFalse()
+    }
+
+    @Test
+    fun `the alarms start off and every field round-trips`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        val fresh = ds.settings.first().alarms
+        assertThat(fresh.fajr.enabled).isFalse()
+        assertThat(fresh.jumuah.enabled).isFalse()
+        assertThat(fresh.work.enabled).isFalse()
+        assertThat(fresh.work.days).isNull()
+        assertThat(fresh.jumuah.kahfReminderAt).isNull()
+        assertThat(fresh.skippedDays).isEmpty()
+
+        val chosen = AlarmSettings(
+            fajr = FajrAlarm(
+                enabled = true, offsetMinutes = -20, days = setOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY),
+                sound = AlarmSound(uri = "content://media/internal/audio/media/7", title = "Dawn", vibrate = false, riseSeconds = 120),
+                snoozeMinutes = 3, maxSnoozes = 1, challenge = AlarmChallenge.MATH, wakeCheckMinutes = 10,
+            ),
+            jumuah = JumuahAlarm(enabled = true, minutesBefore = 90, snoozeMinutes = 15, maxSnoozes = 0, challenge = AlarmChallenge.HOLD, kahfReminderAt = 9 * 60 + 30),
+            work = WorkAlarm(enabled = true, timeOfDay = 6 * 60 + 45, days = setOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY), snoozeMinutes = 5, maxSnoozes = 5),
+            skippedDays = mapOf(AlarmKind.FAJR to 20_500L, AlarmKind.WORK to 20_501L),
+            bedtimeHours = 7,
+        )
+        ds.update { it.copy(alarms = chosen) }
+        assertThat(ds.settings.first().alarms).isEqualTo(chosen)
+
+        // Back to Android's sound and the region's work week: the stored values go.
+        val cleared = chosen.copy(
+            fajr = chosen.fajr.copy(sound = AlarmSound()),
+            work = chosen.work.copy(days = null),
+            jumuah = chosen.jumuah.copy(kahfReminderAt = null),
+            skippedDays = emptyMap(),
+        )
+        ds.update { it.copy(alarms = cleared) }
+        assertThat(ds.settings.first().alarms).isEqualTo(cleared)
+    }
+
+    @Test
+    fun `an alarm value no version offers reads as the default`() = runTest(UnconfinedTestDispatcher()) {
+        val file = tmp.newFile("odd.preferences_pb").also { it.delete() }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        store.edit {
+            it[intPreferencesKey("alarm.fajr.offset_minutes")] = -7
+            it[intPreferencesKey("alarm.work.time")] = 99_999
+            it[stringSetPreferencesKey("alarm.fajr.days")] = setOf("NOT_A_DAY")
+            it[stringPreferencesKey("alarm.work.challenge")] = "DANCE"
+        }
+        val alarms = SettingsDataSource(store).settings.first().alarms
+        val defaults = AlarmSettings()
+        assertThat(alarms.fajr.offsetMinutes).isEqualTo(defaults.fajr.offsetMinutes)
+        assertThat(alarms.work.timeOfDay).isEqualTo(defaults.work.timeOfDay)
+        assertThat(alarms.fajr.days).isEqualTo(defaults.fajr.days)
+        assertThat(alarms.work.challenge).isEqualTo(AlarmChallenge.NONE)
     }
 
     @Test

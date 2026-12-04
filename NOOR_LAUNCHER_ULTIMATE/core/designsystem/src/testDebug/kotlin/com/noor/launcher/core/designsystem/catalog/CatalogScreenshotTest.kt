@@ -36,15 +36,20 @@ class CatalogScreenshotTest {
 
     @Test fun type_dark() = shot(CatalogSection.Type, dark = true)
 
-    @Test fun controls_dark() = shot(CatalogSection.Controls, dark = true)
+    // The controls are the longest section: a taller screen, so nothing is squeezed.
+    @Test @Config(qualifiers = CONTROLS_SCREEN) fun controls_dark() = shot(CatalogSection.Controls, dark = true)
 
-    @Test fun controls_light() = shot(CatalogSection.Controls, dark = false)
+    @Test @Config(qualifiers = CONTROLS_SCREEN) fun controls_light() = shot(CatalogSection.Controls, dark = false)
 
-    @Test fun surfaces_dark() = shot(CatalogSection.Surfaces, dark = true)
+    // The surfaces end with NOOR AI's orb and voice wave: a taller screen too.
+    @Test @Config(qualifiers = SURFACES_SCREEN) fun surfaces_dark() = shot(CatalogSection.Surfaces, dark = true)
 
-    @Test fun surfaces_light() = shot(CatalogSection.Surfaces, dark = false)
+    @Test @Config(qualifiers = SURFACES_SCREEN) fun surfaces_light() = shot(CatalogSection.Surfaces, dark = false)
 
     @Test fun layout_dark() = shot(CatalogSection.Layout, dark = true)
 
     @Test fun icons_dark() = shot(CatalogSection.Icons, dark = true)
 }
+
+private const val CONTROLS_SCREEN = "ar-rEG-w408dp-h1720dp-xhdpi"
+private const val SURFACES_SCREEN = "ar-rEG-w408dp-h1480dp-xhdpi"

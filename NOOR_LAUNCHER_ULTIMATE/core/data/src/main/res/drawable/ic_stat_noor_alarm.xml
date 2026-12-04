@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon of NOOR's alarms: a clock with two bells. Android draws it in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- The face: a ring. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M4.4,13.4 A7.6,7.6 0 1,0 19.6,13.4 A7.6,7.6 0 1,0 4.4,13.4 Z M6.2,13.4 A5.8,5.8 0 1,1 17.8,13.4 A5.8,5.8 0 1,1 6.2,13.4 Z" />
+    <!-- The hands, at ten past ten. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.15,9.2 L12.85,9.2 L12.85,13.05 L15.3,14.5 L14.45,15.95 L11.15,14.0 Z" />
+    <!-- The bells. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2.3,7.3 A4.1,4.1 0 0,1 7.6,2.3 L2.3,7.3 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21.7,7.3 A4.1,4.1 0 0,0 16.4,2.3 L21.7,7.3 Z" />
+    <!-- The feet. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6.3,19.3 L7.6,20.4 L5.9,22.2 L4.6,21.1 Z M17.7,19.3 L16.4,20.4 L18.1,22.2 L19.4,21.1 Z" />
+</vector>

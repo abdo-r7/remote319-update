@@ -7,11 +7,19 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.noor.launcher.core.model.AiDepth
 import com.noor.launcher.core.model.AiModel
 import com.noor.launcher.core.model.AiSettings
+import com.noor.launcher.core.model.AlarmChallenge
+import com.noor.launcher.core.model.AlarmKind
+import com.noor.launcher.core.model.AlarmSettings
+import com.noor.launcher.core.model.AlarmSound
+import com.noor.launcher.core.model.FajrAlarm
+import com.noor.launcher.core.model.JumuahAlarm
+import com.noor.launcher.core.model.WorkAlarm
 import com.noor.launcher.core.model.AppLanguage
 import com.noor.launcher.core.model.AppearanceSettings
 import com.noor.launcher.core.model.AsrMadhab
@@ -41,6 +49,7 @@ import com.noor.launcher.core.model.WallpaperMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.time.DayOfWeek
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -148,8 +157,122 @@ class SettingsDataSource @Inject constructor(
                 depth = p.enum(K.aiDepth, d.ai.depth),
                 voiceAutoSend = p[K.aiVoiceAutoSend] ?: d.ai.voiceAutoSend,
             ),
+            alarms = readAlarms(p, d.alarms),
             onboardingCompleted = p[K.onboarding] ?: false,
         )
+    }
+
+    private fun readAlarms(p: Preferences, d: AlarmSettings): AlarmSettings {
+        val c = AlarmSettings
+        return AlarmSettings(
+            fajr = FajrAlarm(
+                enabled = p[K.fajrOn] ?: d.fajr.enabled,
+                offsetMinutes = p.choice(K.fajrOffset, c.fajrOffsetChoices, d.fajr.offsetMinutes),
+                days = p.days(K.fajrDays) ?: d.fajr.days,
+                sound = p.sound(K.fajrSound, d.fajr.sound),
+                snoozeMinutes = p.choice(K.fajrSnooze, c.snoozeChoices, d.fajr.snoozeMinutes),
+                maxSnoozes = p.choice(K.fajrMaxSnoozes, c.maxSnoozeChoices, d.fajr.maxSnoozes),
+                challenge = p.enum(K.fajrChallenge, d.fajr.challenge),
+                wakeCheckMinutes = p.choice(K.fajrWakeCheck, c.wakeCheckChoices, d.fajr.wakeCheckMinutes),
+            ),
+            jumuah = JumuahAlarm(
+                enabled = p[K.jumuahOn] ?: d.jumuah.enabled,
+                minutesBefore = p.choice(K.jumuahBefore, c.jumuahBeforeChoices, d.jumuah.minutesBefore),
+                sound = p.sound(K.jumuahSound, d.jumuah.sound),
+                snoozeMinutes = p.choice(K.jumuahSnooze, c.snoozeChoices, d.jumuah.snoozeMinutes),
+                maxSnoozes = p.choice(K.jumuahMaxSnoozes, c.maxSnoozeChoices, d.jumuah.maxSnoozes),
+                challenge = p.enum(K.jumuahChallenge, d.jumuah.challenge),
+                kahfReminderAt = p[K.jumuahKahf]?.takeIf { it in 0 until AlarmSettings.MINUTES_PER_DAY },
+            ),
+            work = WorkAlarm(
+                enabled = p[K.workOn] ?: d.work.enabled,
+                timeOfDay = (p[K.workTime] ?: d.work.timeOfDay).takeIf { it in 0 until AlarmSettings.MINUTES_PER_DAY } ?: d.work.timeOfDay,
+                days = p.days(K.workDays),
+                sound = p.sound(K.workSound, d.work.sound),
+                snoozeMinutes = p.choice(K.workSnooze, c.snoozeChoices, d.work.snoozeMinutes),
+                maxSnoozes = p.choice(K.workMaxSnoozes, c.maxSnoozeChoices, d.work.maxSnoozes),
+                challenge = p.enum(K.workChallenge, d.work.challenge),
+            ),
+            skippedDays = buildMap {
+                p[K.skipFajr]?.let { put(AlarmKind.FAJR, it) }
+                p[K.skipJumuah]?.let { put(AlarmKind.JUMUAH, it) }
+                p[K.skipWork]?.let { put(AlarmKind.WORK, it) }
+            },
+            bedtimeHours = p.choice(K.bedtime, c.bedtimeChoices, d.bedtimeHours),
+        )
+    }
+
+    /** A stored number that is not one of the [choices] offered (an old or damaged value) reads as [default]. */
+    private fun Preferences.choice(key: Preferences.Key<Int>, choices: List<Int>, default: Int): Int =
+        this[key]?.takeIf { it in choices } ?: default
+
+    /** Null when nothing is stored; an empty set never comes back, as an alarm needs a day to ring. */
+    private fun Preferences.days(key: Preferences.Key<Set<String>>): Set<DayOfWeek>? =
+        this[key]?.mapNotNull { n -> DayOfWeek.entries.firstOrNull { it.name == n } }?.toSet()?.takeIf { it.isNotEmpty() }
+
+    private fun Preferences.sound(keys: SoundKeys, default: AlarmSound): AlarmSound = AlarmSound(
+        uri = this[keys.uri]?.takeIf { it.isNotBlank() },
+        title = this[keys.title]?.takeIf { it.isNotBlank() && this[keys.uri] != null },
+        vibrate = this[keys.vibrate] ?: default.vibrate,
+        riseSeconds = choice(keys.rise, AlarmSettings.riseChoices, default.riseSeconds),
+    )
+
+    private fun MutablePreferences.writeSound(keys: SoundKeys, sound: AlarmSound) {
+        val uri = sound.uri
+        if (uri == null) {
+            remove(keys.uri)
+            remove(keys.title)
+        } else {
+            this[keys.uri] = uri
+            val title = sound.title
+            if (title == null) remove(keys.title) else this[keys.title] = title
+        }
+        this[keys.vibrate] = sound.vibrate
+        this[keys.rise] = sound.riseSeconds
+    }
+
+    private fun MutablePreferences.writeDays(key: Preferences.Key<Set<String>>, days: Set<DayOfWeek>?) {
+        if (days.isNullOrEmpty()) remove(key) else this[key] = days.map { it.name }.toSet()
+    }
+
+    private fun MutablePreferences.writeLong(key: Preferences.Key<Long>, value: Long?) {
+        if (value == null) remove(key) else this[key] = value
+    }
+
+    private fun writeAlarms(p: MutablePreferences, a: AlarmSettings) {
+        with(a.fajr) {
+            p[K.fajrOn] = enabled
+            p[K.fajrOffset] = offsetMinutes
+            p.writeDays(K.fajrDays, days)
+            p.writeSound(K.fajrSound, sound)
+            p[K.fajrSnooze] = snoozeMinutes
+            p[K.fajrMaxSnoozes] = maxSnoozes
+            p[K.fajrChallenge] = challenge.name
+            p[K.fajrWakeCheck] = wakeCheckMinutes
+        }
+        with(a.jumuah) {
+            p[K.jumuahOn] = enabled
+            p[K.jumuahBefore] = minutesBefore
+            p.writeSound(K.jumuahSound, sound)
+            p[K.jumuahSnooze] = snoozeMinutes
+            p[K.jumuahMaxSnoozes] = maxSnoozes
+            p[K.jumuahChallenge] = challenge.name
+            val kahf = kahfReminderAt
+            if (kahf == null) p.remove(K.jumuahKahf) else p[K.jumuahKahf] = kahf
+        }
+        with(a.work) {
+            p[K.workOn] = enabled
+            p[K.workTime] = timeOfDay
+            p.writeDays(K.workDays, days)
+            p.writeSound(K.workSound, sound)
+            p[K.workSnooze] = snoozeMinutes
+            p[K.workMaxSnoozes] = maxSnoozes
+            p[K.workChallenge] = challenge.name
+        }
+        p.writeLong(K.skipFajr, a.skippedDays[AlarmKind.FAJR])
+        p.writeLong(K.skipJumuah, a.skippedDays[AlarmKind.JUMUAH])
+        p.writeLong(K.skipWork, a.skippedDays[AlarmKind.WORK])
+        p[K.bedtime] = a.bedtimeHours
     }
 
     private fun readLocation(p: Preferences): PrayerLocation? {
@@ -268,6 +391,7 @@ class SettingsDataSource @Inject constructor(
             p[K.aiDepth] = depth.name
             p[K.aiVoiceAutoSend] = voiceAutoSend
         }
+        writeAlarms(p, s.alarms)
         p[K.onboarding] = s.onboardingCompleted
     }
 
@@ -375,7 +499,42 @@ class SettingsDataSource @Inject constructor(
         val aiDepth = stringPreferencesKey("ai.depth")
         val aiVoiceAutoSend = booleanPreferencesKey("ai.voice_auto_send")
 
+        val fajrOn = booleanPreferencesKey("alarm.fajr.enabled")
+        val fajrOffset = intPreferencesKey("alarm.fajr.offset_minutes")
+        val fajrDays = stringSetPreferencesKey("alarm.fajr.days")
+        val fajrSound = SoundKeys("alarm.fajr")
+        val fajrSnooze = intPreferencesKey("alarm.fajr.snooze_minutes")
+        val fajrMaxSnoozes = intPreferencesKey("alarm.fajr.max_snoozes")
+        val fajrChallenge = stringPreferencesKey("alarm.fajr.challenge")
+        val fajrWakeCheck = intPreferencesKey("alarm.fajr.wake_check_minutes")
+        val jumuahOn = booleanPreferencesKey("alarm.jumuah.enabled")
+        val jumuahBefore = intPreferencesKey("alarm.jumuah.minutes_before")
+        val jumuahSound = SoundKeys("alarm.jumuah")
+        val jumuahSnooze = intPreferencesKey("alarm.jumuah.snooze_minutes")
+        val jumuahMaxSnoozes = intPreferencesKey("alarm.jumuah.max_snoozes")
+        val jumuahChallenge = stringPreferencesKey("alarm.jumuah.challenge")
+        val jumuahKahf = intPreferencesKey("alarm.jumuah.kahf_at")
+        val workOn = booleanPreferencesKey("alarm.work.enabled")
+        val workTime = intPreferencesKey("alarm.work.time")
+        val workDays = stringSetPreferencesKey("alarm.work.days")
+        val workSound = SoundKeys("alarm.work")
+        val workSnooze = intPreferencesKey("alarm.work.snooze_minutes")
+        val workMaxSnoozes = intPreferencesKey("alarm.work.max_snoozes")
+        val workChallenge = stringPreferencesKey("alarm.work.challenge")
+        val skipFajr = longPreferencesKey("alarm.fajr.skipped_day")
+        val skipJumuah = longPreferencesKey("alarm.jumuah.skipped_day")
+        val skipWork = longPreferencesKey("alarm.work.skipped_day")
+        val bedtime = intPreferencesKey("alarm.bedtime_hours")
+
         val onboarding = booleanPreferencesKey("onboarding.completed")
+    }
+
+    /** The keys of one alarm's sound, under [prefix]. */
+    private class SoundKeys(prefix: String) {
+        val uri = stringPreferencesKey("$prefix.sound_uri")
+        val title = stringPreferencesKey("$prefix.sound_title")
+        val vibrate = booleanPreferencesKey("$prefix.vibrate")
+        val rise = intPreferencesKey("$prefix.rise_seconds")
     }
 
     private companion object {
