@@ -1,6 +1,6 @@
 package com.noor.launcher.core.model
 
-/** Physical gestures recognised on the home surface. */
+/** Physical gestures recognised on the home surface, in the order the settings list them. */
 enum class HomeGesture {
     SWIPE_UP,
     SWIPE_DOWN,
@@ -8,27 +8,57 @@ enum class HomeGesture {
     DOUBLE_TAP,
     LONG_PRESS,
     PINCH_IN,
+
+    /**
+     * A sideways swipe on the first page toward a page before it, where there is none: to the
+     * right in a left-to-right layout, to the left in Arabic. Page turns are never taken from it.
+     */
+    SWIPE_PAST_FIRST_PAGE,
+
+    /** The same past the last page: to the left in a left-to-right layout, to the right in Arabic. */
+    SWIPE_PAST_LAST_PAGE,
 }
 
 /** What a gesture does. Persisted by [id]; [LaunchApp] carries its target. */
 sealed interface GestureAction {
     val id: String
 
+    /**
+     * Whether the action needs NOOR's optional gesture service: Android lets a launcher open the
+     * notification shade or Quick Settings, or lock the screen, only through an accessibility
+     * service that the user turns on in Android's settings.
+     */
+    val needsGestureService: Boolean get() = false
+
     data object None : GestureAction { override val id = "none" }
     data object OpenAppLibrary : GestureAction { override val id = "app_library" }
     data object OpenSearch : GestureAction { override val id = "search" }
 
-    /** Pull down the notification shade (needs the optional NOOR accessibility service). */
-    data object OpenNotifications : GestureAction { override val id = "notifications" }
+    /** Pull down the notification shade (needs the optional NOOR gesture service). */
+    data object OpenNotifications : GestureAction {
+        override val id = "notifications"
+        override val needsGestureService = true
+    }
 
-    /** Open system Quick Settings (needs the optional NOOR accessibility service). */
-    data object OpenQuickSettings : GestureAction { override val id = "quick_settings" }
+    /** Open system Quick Settings (needs the optional NOOR gesture service). */
+    data object OpenQuickSettings : GestureAction {
+        override val id = "quick_settings"
+        override val needsGestureService = true
+    }
+
+    /** NOOR's own Control Center (Phase 8). */
     data object OpenControlCenter : GestureAction { override val id = "control_center" }
 
-    /** Lock the screen (needs the optional NOOR accessibility service, Android 9+). */
-    data object LockScreen : GestureAction { override val id = "lock_screen" }
+    /** Lock the screen (needs the optional NOOR gesture service). */
+    data object LockScreen : GestureAction {
+        override val id = "lock_screen"
+        override val needsGestureService = true
+    }
     data object HomeCustomization : GestureAction { override val id = "customize" }
+
+    /** Every home page at a glance: reorder, remove or add pages. */
     data object PageOverview : GestureAction { override val id = "page_overview" }
+    data object OpenNoorSettings : GestureAction { override val id = "noor_settings" }
     data object OpenIslamicCenter : GestureAction { override val id = "islamic_center" }
     data object OpenQibla : GestureAction { override val id = "qibla" }
     data object ToggleFlashlight : GestureAction { override val id = "flashlight" }
@@ -40,11 +70,30 @@ sealed interface GestureAction {
     companion object {
         const val PREFIX = "launch:"
 
-        val simpleActions: List<GestureAction> = listOf(
-            None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings,
-            OpenControlCenter, LockScreen, HomeCustomization, PageOverview,
-            OpenIslamicCenter, OpenQibla, ToggleFlashlight, OpenNightScreen,
-        )
+        // Lazy: the interface has a default member, so the JVM initialises it (and this companion)
+        // while the first action object is still being created; an eager list would hold null.
+        val simpleActions: List<GestureAction> by lazy {
+            listOf(
+                None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings,
+                OpenControlCenter, LockScreen, HomeCustomization, PageOverview, OpenNoorSettings,
+                OpenIslamicCenter, OpenQibla, ToggleFlashlight, OpenNightScreen,
+            )
+        }
+
+        /**
+         * The actions this version can carry out, in the order the gesture settings offer them
+         * (plus [LaunchApp] for any app). The others belong to features of later phases — Control
+         * Center, Islamic Center, Qibla, flashlight, night screen — and are offered once they exist,
+         * so no gesture ever leads to something that isn't there.
+         */
+        val offered: List<GestureAction> by lazy {
+            listOf(
+                None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings, LockScreen,
+                HomeCustomization, PageOverview, OpenNoorSettings,
+            )
+        }
+
+        fun isOffered(action: GestureAction): Boolean = action is LaunchApp || action in offered
 
         fun fromId(id: String?): GestureAction? {
             if (id == null) return null
@@ -54,14 +103,19 @@ sealed interface GestureAction {
     }
 }
 
-/** Gesture → action mapping. Defaults follow the NOOR brief §5. */
+/** Gesture → action mapping. Defaults follow the NOOR brief §5 as far as this version allows. */
 data class GestureSettings(
     val swipeUp: GestureAction = GestureAction.OpenAppLibrary,
     val swipeDown: GestureAction = GestureAction.OpenSearch,
-    val twoFingerSwipeDown: GestureAction = GestureAction.OpenControlCenter,
+    /** The brief's NOOR Control Center arrives in Phase 8; until then, the system's Quick Settings. */
+    val twoFingerSwipeDown: GestureAction = GestureAction.OpenQuickSettings,
     val doubleTap: GestureAction = GestureAction.None,
     val longPress: GestureAction = GestureAction.HomeCustomization,
     val pinchIn: GestureAction = GestureAction.PageOverview,
+    /** Smart Tools (brief: swipe right) is planned here for Phase 6. Nothing until then. */
+    val swipePastFirstPage: GestureAction = GestureAction.None,
+    /** NOOR AI (brief: swipe left) is planned here for Phase 7. Nothing until then. */
+    val swipePastLastPage: GestureAction = GestureAction.None,
     val haptics: Boolean = true,
 ) {
     fun actionFor(gesture: HomeGesture): GestureAction = when (gesture) {
@@ -71,6 +125,8 @@ data class GestureSettings(
         HomeGesture.DOUBLE_TAP -> doubleTap
         HomeGesture.LONG_PRESS -> longPress
         HomeGesture.PINCH_IN -> pinchIn
+        HomeGesture.SWIPE_PAST_FIRST_PAGE -> swipePastFirstPage
+        HomeGesture.SWIPE_PAST_LAST_PAGE -> swipePastLastPage
     }
 
     fun with(gesture: HomeGesture, action: GestureAction): GestureSettings = when (gesture) {
@@ -80,5 +136,10 @@ data class GestureSettings(
         HomeGesture.DOUBLE_TAP -> copy(doubleTap = action)
         HomeGesture.LONG_PRESS -> copy(longPress = action)
         HomeGesture.PINCH_IN -> copy(pinchIn = action)
+        HomeGesture.SWIPE_PAST_FIRST_PAGE -> copy(swipePastFirstPage = action)
+        HomeGesture.SWIPE_PAST_LAST_PAGE -> copy(swipePastLastPage = action)
     }
+
+    /** Whether any gesture needs the optional gesture service. */
+    val needsGestureService: Boolean get() = HomeGesture.entries.any { actionFor(it).needsGestureService }
 }

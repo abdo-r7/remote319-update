@@ -1,10 +1,13 @@
 package com.noor.launcher.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AsrMadhab
 import com.noor.launcher.core.model.GestureAction
+import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.IconShape
 import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NoorSettings
@@ -88,5 +91,33 @@ class SettingsDataSourceTest {
         ds.update { it.copy(prayer = it.prayer.copy(location = PrayerLocation("x", 1.0, 2.0, "UTC", LocationSource.MANUAL))) }
         ds.update { it.copy(prayer = it.prayer.copy(location = null)) }
         assertThat(ds.settings.first().prayer.location).isNull()
+    }
+
+    @Test
+    fun `every gesture round-trips, the two page-edge swipes included`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        val app = AppKey("com.example", "com.example.Main", 0)
+        var chosen = NoorSettings().gestures
+        HomeGesture.entries.forEachIndexed { i, gesture ->
+            chosen = chosen.with(gesture, if (i % 2 == 0) GestureAction.LaunchApp(app) else GestureAction.LockScreen)
+        }
+        ds.update { it.copy(gestures = chosen.copy(haptics = false)) }
+        assertThat(ds.settings.first().gestures).isEqualTo(chosen.copy(haptics = false))
+    }
+
+    @Test
+    fun `an action this version does not offer falls back to the gesture's default`() = runTest(UnconfinedTestDispatcher()) {
+        val file = tmp.newFile("old.preferences_pb").also { it.delete() }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        // What alpha04 wrote for every user who changed any setting: its unbuilt Control Center default.
+        store.edit {
+            it[stringPreferencesKey("gesture.two_finger_down")] = "control_center"
+            it[stringPreferencesKey("gesture.double_tap")] = "qibla"
+            it[stringPreferencesKey("gesture.swipe_up")] = "no_such_action"
+        }
+        val gestures = SettingsDataSource(store).settings.first().gestures
+        assertThat(gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenQuickSettings)
+        assertThat(gestures.doubleTap).isEqualTo(GestureAction.None)
+        assertThat(gestures.swipeUp).isEqualTo(GestureAction.OpenAppLibrary)
     }
 }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NOOR's optional accessibility service: its name and texts in Android's settings. -->
+    <string name="gesture_service_label">إيماءات نور</string>
+    <string name="gesture_service_summary">فتح الإشعارات والإعدادات السريعة وقفل الشاشة بإيماءات الشاشة الرئيسية في نور</string>
+    <string name="gesture_service_description">تستعمل نور هذه الخدمة لثلاثة أشياء فقط، حين تطلبها بإيماءة على الشاشة الرئيسية: فتح الإشعارات، وفتح الإعدادات السريعة، وقفل الشاشة. لا تقرأ الخدمة ما يظهر على الشاشة، ولا تتابع ما تكتبه أو تفتحه، ولا ترسل أي شيء. يمكنك إيقافها في أي وقت.</string>
+
+    <!-- NOOR's own explanation, shown before Android's generic warning. -->
+    <string name="gesture_service_title">خدمة إيماءات نور</string>
+    <string name="gesture_service_needed">«%1$s» يحتاج إلى خدمة إيماءات نور، وهي متوقفة الآن.</string>
+    <string name="gesture_service_point_does">تستعملها نور لثلاثة أشياء فقط حين تطلبها بإيماءة: فتح الإشعارات، وفتح الإعدادات السريعة، وقفل الشاشة. لا يتيح Android ذلك لتطبيق الشاشة الرئيسية بطريقة أخرى.</string>
+    <string name="gesture_service_point_never">لا تقرأ ما يظهر على الشاشة، ولا تتابع ما تكتبه أو تفتحه، ولا ترسل أي شيء إلى أي مكان.</string>
+    <string name="gesture_service_point_warning">سيعرض Android عند تشغيلها تحذيرًا عامًا يظهر مع كل خدمات تسهيل الاستخدام، لأنه لا يعرف ما تفعله كل خدمة. خدمة نور لا تطلب إلا هذه الإجراءات الثلاثة.</string>
+    <string name="gesture_service_point_off">يمكنك إيقافها متى شئت، من إعدادات نور ← الإيماءات أو من إعدادات Android.</string>
+    <string name="gesture_service_steps">في الصفحة التالية اختر «إيماءات نور» من قسم التطبيقات التي تم تنزيلها، ثم شغّلها.</string>
+    <string name="gesture_service_restricted">إن ظهرت معطّلة مع عبارة «إعداد محظور»، فذلك لأن نور مثبّت من ملف APK: افتح «معلومات التطبيق»، ثم قائمة ⋮ في الأعلى، واختر «السماح بالإعدادات المحظورة»، ثم عُد وشغّلها.</string>
+    <string name="gesture_service_open_settings">فتح إعدادات تسهيل الاستخدام</string>
+    <string name="gesture_service_on">مشغّلة</string>
+    <string name="gesture_service_off">متوقفة</string>
+    <string name="gesture_service_turn_off">إيقاف الخدمة</string>
+    <string name="gesture_service_turned_off">أُوقفت خدمة إيماءات نور</string>
+
+    <!-- What a home gesture can do. -->
+    <string name="gesture_action_none">لا شيء</string>
+    <string name="gesture_action_app_library">فتح مكتبة التطبيقات</string>
+    <string name="gesture_action_search">فتح البحث</string>
+    <string name="gesture_action_notifications">فتح الإشعارات</string>
+    <string name="gesture_action_quick_settings">فتح الإعدادات السريعة</string>
+    <string name="gesture_action_lock_screen">قفل الشاشة</string>
+    <string name="gesture_action_customize">تخصيص الشاشة الرئيسية</string>
+    <string name="gesture_action_page_overview">إدارة الصفحات</string>
+    <string name="gesture_action_noor_settings">فتح إعدادات نور</string>
+    <string name="gesture_action_launch_app">فتح تطبيق…</string>
+    <string name="gesture_action_launch_named">فتح %1$s</string>
+    <string name="gesture_action_app_missing">تطبيق لم يعد مثبّتًا</string>
+</resources>

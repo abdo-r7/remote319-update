@@ -186,8 +186,9 @@ class ScreenshotTest {
         page: SettingsPage,
         settings: NoorSettings = NoorSettings(prayer = PrayerSettings(location = cairo)),
         readableFolders: List<String> = emptyList(),
+        gestureServiceOn: Boolean = false,
     ) {
-        val vm = settingsViewModel(settings, readableFolders)
+        val vm = settingsViewModel(settings, readableFolders, gestureServiceOn)
         captureRoboImage("src/test/screenshots/$name.png") {
             Themed(settings) { SettingsRoute(startPage = page, appVersion = Shots.VERSION, onFinish = {}, viewModel = vm) }
         }
@@ -198,6 +199,26 @@ class ScreenshotTest {
     @Test fun settings_location() = settingsShot("settings_location_ar", SettingsPage.Location)
     @Test fun settings_privacy() = settingsShot("settings_privacy_ar", SettingsPage.Privacy)
     @Test fun settings_search() = settingsShot("settings_search_ar", SettingsPage.Search, Searches.settings, listOf(Searches.documents))
+
+    /** Every home gesture and what it does. The optional gesture service is off, as on a new phone. */
+    @Test fun settings_gestures() = settingsShot("settings_gestures_ar", SettingsPage.Gestures)
+
+    /** With the gesture service on, NOOR offers to turn it off again. */
+    @Test fun settings_gestures_service_on() = settingsShot("settings_gestures_service_on_ar", SettingsPage.Gestures, gestureServiceOn = true)
+
+    /** What swipe up does: NOOR's actions (those that need the gesture service say so) or an app. */
+    @Test fun settings_gesture_action() = settingsShot("settings_gesture_action_ar", SettingsPage.GestureAction)
+
+    /** A pinch on Home: every page as a card, to open, move, delete, or add a page. */
+    @Test
+    fun home_page_overview() {
+        val single = appsPageState()
+        val entries = single.pages.single()
+        val state = single.copy(pages = listOf(entries.take(9), entries.drop(9)))
+        captureRoboImage("src/test/screenshots/home_page_overview_ar.png") {
+            Themed(state.settings) { HomeScreen(state, callbacks, 0, initialPage = 1, overview = true) }
+        }
+    }
 
     @Test
     fun settings_appearance_light() {

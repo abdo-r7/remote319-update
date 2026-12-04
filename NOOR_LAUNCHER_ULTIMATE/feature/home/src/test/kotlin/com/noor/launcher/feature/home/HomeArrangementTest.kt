@@ -64,6 +64,17 @@ class HomeArrangementTest {
     }
 
     @Test
+    fun `a page moves with everything on it, and the dock stays`() {
+        val three = base.copy(pages = base.pages + listOf(listOf(7L)))
+        assertThat(HomeArrangement.movePage(three, 0, 2)!!.pages).containsExactly(listOf(5L, 6L), listOf(7L), listOf(1L, 2L, 3L, 4L)).inOrder()
+        assertThat(HomeArrangement.movePage(three, 2, 1)!!.pages).containsExactly(listOf(1L, 2L, 3L, 4L), listOf(7L), listOf(5L, 6L)).inOrder()
+        assertThat(HomeArrangement.movePage(three, 1, 0)!!.dock).isEqualTo(base.dock)
+        assertThat(HomeArrangement.movePage(three, 0, 0)).isNull()
+        assertThat(HomeArrangement.movePage(three, 0, 3)).isNull()
+        assertThat(HomeArrangement.movePage(three, -1, 0)).isNull()
+    }
+
+    @Test
     fun `nudge moves one step inside its own page or the dock`() {
         assertThat(HomeArrangement.nudge(base, 2, +1)!!.pages[0]).containsExactly(1L, 3L, 2L, 4L).inOrder()
         assertThat(HomeArrangement.nudge(base, 11, -1)!!.dock).containsExactly(11L, 10L).inOrder()

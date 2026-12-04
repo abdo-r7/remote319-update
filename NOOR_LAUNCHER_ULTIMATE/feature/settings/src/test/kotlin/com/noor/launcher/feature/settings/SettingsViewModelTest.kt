@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.core.data.location.LocationRepository
+import com.noor.launcher.core.model.GestureAction
+import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.PrayerMethod
@@ -16,6 +18,7 @@ import com.noor.launcher.core.search.files.SearchFolder
 import com.noor.launcher.core.search.files.SearchFolders
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
+import com.noor.launcher.core.testing.FakeGestureService
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeSearchHistoryRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
@@ -45,6 +48,7 @@ class SettingsViewModelTest {
     private val usage = FakeUsageRepository()
     private val history = FakeSearchHistoryRepository()
     private val contacts = FakeContacts()
+    private val gestureService = FakeGestureService()
     private val context: Application = ApplicationProvider.getApplicationContext()
 
     private class FakeContacts(var allowed: Boolean = false) : ContactsDirectory {
@@ -63,7 +67,42 @@ class SettingsViewModelTest {
         defaultHome = FakeDefaultHomeManager(isDefault = true),
         contactsDirectory = contacts,
         searchFolders = SearchFolders(context, Dispatchers.Unconfined),
+        gestureService = gestureService,
     )
+
+    @Test
+    fun `each gesture keeps the action chosen for it, an app included`() = runTest {
+        val vm = viewModel()
+        vm.setGestureAction(HomeGesture.DOUBLE_TAP, GestureAction.LockScreen)
+        vm.setGestureAction(HomeGesture.SWIPE_PAST_LAST_PAGE, GestureAction.LaunchApp(quran.key))
+        vm.uiState.test {
+            val gestures = awaitUntil { it.settings.gestures.swipePastLastPage is GestureAction.LaunchApp }.settings.gestures
+            assertThat(gestures.doubleTap).isEqualTo(GestureAction.LockScreen)
+            assertThat(gestures.swipePastLastPage).isEqualTo(GestureAction.LaunchApp(quran.key))
+            assertThat(gestures.swipeUp).isEqualTo(GestureAction.OpenAppLibrary)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertThat(settings.settings.first().gestures.doubleTap).isEqualTo(GestureAction.LockScreen)
+    }
+
+    @Test
+    fun `the gesture service shows as on or off, and NOOR can turn it off`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            assertThat(awaitUntil { it.apps.isNotEmpty() }.gestureServiceOn).isFalse()
+            gestureService.on = true
+            awaitUntil { it.gestureServiceOn }
+            vm.settingsEvents.test {
+                vm.turnOffGestureService()
+                assertThat(awaitItem()).isEqualTo(SettingsEvent.GestureServiceOff)
+                // Already off: nothing to turn off, nothing to say.
+                vm.turnOffGestureService()
+                expectNoEvents()
+            }
+            awaitUntil { !it.gestureServiceOn }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 
     @Test
     fun `contacts search turns on only with the permission, which the user can also give later`() = runTest {

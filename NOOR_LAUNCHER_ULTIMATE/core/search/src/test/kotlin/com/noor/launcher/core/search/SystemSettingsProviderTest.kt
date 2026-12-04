@@ -55,7 +55,7 @@ class SystemSettingsProviderTest {
         // A word in a title before a word in another name for the page; the shorter title first;
         // otherwise the catalog's order.
         assertThat(results.map { it.title })
-            .containsExactly("الشاشة", "بث الشاشة", "تطبيق الشاشة الرئيسية", "التدوير التلقائي", "الأمان", "إمكانية الوصول")
+            .containsExactly("الشاشة", "بث الشاشة", "تطبيق الشاشة الرئيسية", "التدوير التلقائي", "الأمان", "تسهيل الاستخدام")
             .inOrder()
         assertThat(results.first().rank).isEqualTo(MatchRank.EXACT)
         assertThat(results.drop(1).map { it.rank }.distinct()).containsExactly(MatchRank.WORD_PREFIX)

@@ -229,6 +229,8 @@ internal fun CustomizeSheet(
     settings: NoorSettings,
     onUpdate: ((NoorSettings) -> NoorSettings) -> Unit,
     onArrange: () -> Unit,
+    onManagePages: () -> Unit,
+    onGestures: () -> Unit,
     onAllSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -246,6 +248,21 @@ internal fun CustomizeSheet(
                 subtitle = stringResource(R.string.home_customize_arrange_sub),
                 icon = NoorIcons.Pages,
                 onClick = onArrange,
+            )
+            GroupDivider()
+            // The same as pinching the home screen, for anyone who can't or would rather not.
+            NavigationRow(
+                stringResource(R.string.home_customize_pages),
+                subtitle = stringResource(R.string.home_customize_pages_sub),
+                icon = NoorIcons.Apps,
+                onClick = onManagePages,
+            )
+            GroupDivider()
+            NavigationRow(
+                stringResource(R.string.home_customize_gestures),
+                subtitle = stringResource(R.string.home_customize_gestures_sub),
+                icon = NoorIcons.Gesture,
+                onClick = onGestures,
             )
         }
         SectionHeader(stringResource(R.string.home_customize_wallpaper))

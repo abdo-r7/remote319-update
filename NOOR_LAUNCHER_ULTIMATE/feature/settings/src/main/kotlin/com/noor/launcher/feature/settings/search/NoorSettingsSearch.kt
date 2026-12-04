@@ -38,6 +38,7 @@ internal data class NoorSetting(
 internal object NoorSettingsIndex {
     private val appearance = R.string.settings_appearance
     private val home = R.string.settings_home
+    private val gestures = R.string.settings_gestures
     private val search = R.string.settings_search
     private val prayer = R.string.settings_prayer
     private val privacy = R.string.settings_privacy
@@ -95,6 +96,19 @@ internal object NoorSettingsIndex {
         NoorSetting(
             "home.suggestions", D.HOME, R.string.home_suggestions, home, SearchGlyph.HOME,
             listOf("suggestions", "smart suggestions", "اقتراحات"),
+        ),
+
+        NoorSetting(
+            "gestures", D.GESTURES, gestures, null, SearchGlyph.GESTURE,
+            listOf("gestures", "swipe", "سحب", "ايماءات", "حركات", "اشارات", "double tap", "نقر مزدوج", "pinch", "قرص"),
+        ),
+        NoorSetting(
+            "gestures.service", D.GESTURES, R.string.gestures_section_service, gestures, SearchGlyph.GESTURE,
+            listOf("accessibility", "accessibility service", "امكانية الوصول", "lock screen", "قفل الشاشة", "notifications", "الاشعارات", "quick settings", "الاعدادات السريعة"),
+        ),
+        NoorSetting(
+            "gestures.haptics", D.GESTURES, R.string.gestures_haptics, gestures, SearchGlyph.GESTURE,
+            listOf("haptics", "vibration", "اهتزاز", "vibrate"),
         ),
 
         NoorSetting("search", D.SEARCH, search, null, SearchGlyph.SEARCH, listOf("search", "search sources", "find", "بحث", "مصادر البحث")),

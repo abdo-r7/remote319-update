@@ -12,7 +12,7 @@ import javax.inject.Singleton
 /**
  * Apps the user chose not to see in NOOR's surfaces. This is a *display preference*, not a
  * security boundary: the app stays installed, visible in system Settings and launchable by other
- * apps (see docs/PERMISSIONS.md §Privacy limits).
+ * apps (see docs/FEATURES.md, section 9).
  */
 interface HiddenAppsRepository {
     val hidden: Flow<Set<AppKey>>

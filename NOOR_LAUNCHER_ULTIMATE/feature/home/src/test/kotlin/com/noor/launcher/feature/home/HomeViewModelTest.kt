@@ -3,10 +3,13 @@ package com.noor.launcher.feature.home
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.core.data.home.HomeGrid
+import com.noor.launcher.core.data.system.SystemAction
 import com.noor.launcher.core.data.prayer.PrayerRepository
 import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.islamic.JavaTimeHijriConverter
 import com.noor.launcher.core.islamic.PrayerTimesCalculator
+import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HomeSettings
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.LocationSource
@@ -21,6 +24,7 @@ import com.noor.launcher.core.testing.FakeShortcutsRepository
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultAppsResolver
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
+import com.noor.launcher.core.testing.FakeGestureService
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeHomeLayoutRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
@@ -55,6 +59,7 @@ class HomeViewModelTest {
     private val usage = FakeUsageRepository()
     private val actions = FakeAppActions()
     private val shortcuts = FakeShortcutsRepository()
+    private val gestureService = FakeGestureService()
 
     private fun viewModel(
         settings: FakeSettingsRepository = FakeSettingsRepository(),
@@ -73,7 +78,54 @@ class HomeViewModelTest {
         appActions = actions,
         grid = HomeGrid(),
         shortcuts = shortcuts,
+        gestureService = gestureService,
     )
+
+    @Test
+    fun `actions that need the gesture service ask for it while it is off`() = runTest {
+        val vm = viewModel()
+        assertThat(vm.performSystemAction(GestureAction.OpenNotifications)).isEqualTo(SystemActionResult.SERVICE_OFF)
+        assertThat(gestureService.performed).isEmpty()
+
+        gestureService.on = true
+        assertThat(vm.performSystemAction(GestureAction.OpenNotifications)).isEqualTo(SystemActionResult.DONE)
+        assertThat(vm.performSystemAction(GestureAction.OpenQuickSettings)).isEqualTo(SystemActionResult.DONE)
+        assertThat(vm.performSystemAction(GestureAction.LockScreen)).isEqualTo(SystemActionResult.DONE)
+        assertThat(gestureService.performed)
+            .containsExactly(SystemAction.NOTIFICATIONS, SystemAction.QUICK_SETTINGS, SystemAction.LOCK_SCREEN).inOrder()
+        // Anything else is not the service's to do.
+        assertThat(vm.performSystemAction(GestureAction.OpenSearch)).isEqualTo(SystemActionResult.FAILED)
+        assertThat(gestureService.performed).hasSize(3)
+    }
+
+    @Test
+    fun `a gesture opens its app, and says so when the app is gone`() = runTest {
+        val vm = viewModel()
+        vm.homeEvents.test {
+            vm.launchFromGesture(quran.key)
+            assertThat(actions.launched).containsExactly(quran.key)
+            vm.launchFromGesture(AppKey("com.removed.app", "com.removed.app.Main", 0))
+            assertThat(awaitItem()).isEqualTo(HomeEvent.GestureAppMissing)
+            assertThat(actions.launched).containsExactly(quran.key)
+        }
+    }
+
+    @Test
+    fun `deleting a page takes its apps off the home screen only`() = runTest {
+        val vm = viewModel()
+        vm.setPageCapacity(2)
+        listOf(quran, whatsapp, workMail).forEach { vm.addToHome(it) }
+        vm.uiState.test {
+            val state = awaitUntil { it.pages.flatten().size == 3 }
+            vm.removeItems(state.pages.first().map { it.itemId })
+            val after = awaitUntil { it.pages.flatten().size == 1 }
+            assertThat(after.pages.map { page -> page.map { (it as HomeEntry.App).app } }).containsExactly(listOf(workMail))
+            assertThat(after.dock).hasSize(4)
+            cancelAndIgnoreRemainingEvents()
+        }
+        // Still installed, so still in the App Library.
+        assertThat(apps.catalog.value.apps).containsAtLeast(quran, whatsapp)
+    }
 
     @Test
     fun `an app's menu offers its shortcuts, and a failed start is reported`() = runTest {

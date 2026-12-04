@@ -202,6 +202,7 @@ class FakeHomeLayoutRepository : HomeLayoutRepository {
     }
 
     override suspend fun remove(itemId: Long) { state.value = state.value.filterNot { it.id == itemId } }
+    override suspend fun removeItems(itemIds: Collection<Long>) { state.value = state.value.filterNot { it.id in itemIds } }
     override suspend fun removeApp(app: AppKey) { state.value = state.value.filterNot { it is HomeItem.App && it.appKey == app } }
     override suspend fun removePackage(packageName: String) {
         state.value = state.value.filterNot { it is HomeItem.App && it.appKey.packageName == packageName }
@@ -317,4 +318,29 @@ class FakeAppActions(var launchSucceeds: Boolean = true) : com.noor.launcher.cor
     override fun openAppInfo(key: AppKey, sourceBounds: android.graphics.Rect?): Boolean { infoOpened += key; return true }
     override fun canUninstall(app: LauncherApp): Boolean = !app.isSystemApp
     override fun uninstallIntent(key: AppKey): android.content.Intent? = null
+}
+
+class FakeGestureService(on: Boolean = false) : com.noor.launcher.core.data.system.GestureService {
+    private val state = kotlinx.coroutines.flow.MutableStateFlow(on)
+    override val isOn: kotlinx.coroutines.flow.StateFlow<Boolean> = state
+    val performed = mutableListOf<com.noor.launcher.core.data.system.SystemAction>()
+    var on: Boolean
+        get() = state.value
+        set(value) { state.value = value }
+
+    override fun perform(action: com.noor.launcher.core.data.system.SystemAction): Boolean {
+        if (!state.value) return false
+        performed += action
+        return true
+    }
+
+    override fun turnOff(): Boolean {
+        val was = state.value
+        state.value = false
+        return was
+    }
+
+    override fun settingsIntent(): android.content.Intent = android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+
+    override fun appInfoIntent(): android.content.Intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
 }

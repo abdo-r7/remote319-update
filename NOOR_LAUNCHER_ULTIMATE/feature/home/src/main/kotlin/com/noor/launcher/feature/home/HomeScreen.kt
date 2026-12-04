@@ -1,9 +1,14 @@
 package com.noor.launcher.feature.home
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +18,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement as LayoutArrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,6 +32,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -48,6 +53,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,9 +65,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
@@ -74,6 +82,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -102,6 +111,8 @@ import com.noor.launcher.core.designsystem.wallpaper.forPhotoWallpaper
 import com.noor.launcher.core.designsystem.wallpaper.onWallpaper
 import com.noor.launcher.core.designsystem.wallpaper.secondaryOnWallpaper
 import com.noor.launcher.core.model.AppCategory
+import com.noor.launcher.core.model.GestureAction
+import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.WallpaperMode
 import com.noor.launcher.core.ui.AppIcon
@@ -109,8 +120,8 @@ import com.noor.launcher.core.ui.AppTile
 import com.noor.launcher.core.ui.LocalHapticsEnabled
 import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.isArabicUi
-import kotlin.math.abs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Where an icon was long-pressed: decides which actions its menu offers. */
 enum class HomeSurface { Page, Dock, Folder, Suggestion }
@@ -123,7 +134,8 @@ data class HomeCallbacks(
     val onOpenLibrary: () -> Unit,
     val onOpenSearch: () -> Unit,
     val onVoiceSearch: (() -> Unit)?,
-    val onCustomize: () -> Unit,
+    /** A home gesture whose action is not "nothing"; the caller carries the action out. */
+    val onGesture: (HomeGesture) -> Unit,
     val onPrayerCardClick: () -> Unit,
     val onSetLocation: () -> Unit,
     val onClockClick: () -> Unit,
@@ -133,13 +145,17 @@ data class HomeCallbacks(
     val onPageCapacity: (Int) -> Unit,
 )
 
-/** Arranging the home surface: drag and drop, folders and removing items. */
+/** Arranging the home surface: drag and drop, folders, removing items and managing pages. */
 @Immutable
 data class HomeEditCallbacks(
     val onEditingChange: (Boolean) -> Unit,
     val onArrange: (Arrangement) -> Unit,
     val onMerge: (draggedId: Long, targetId: Long, title: String) -> Unit,
     val onRemove: (HomeEntry) -> Unit,
+    /** Opens or closes the page overview ([HomeScreen]'s `overview`). */
+    val onOverviewChange: (Boolean) -> Unit = {},
+    /** Removes these items from the home screen at once: a whole page, from the page overview. */
+    val onRemoveItems: (List<Long>) -> Unit = {},
 ) {
     companion object {
         val None = HomeEditCallbacks(onEditingChange = {}, onArrange = {}, onMerge = { _, _, _ -> }, onRemove = {})
@@ -149,11 +165,14 @@ data class HomeEditCallbacks(
 /**
  * The home surface: wallpaper, search pill, pages (Today + app pages) and the dock.
  *
- * Touch rules: horizontal swipes belong to the pager, vertical swipes and long-press on empty
- * space go to [callbacks]. Long-pressing an icon lifts it: let go to open its menu, or move to
- * drag it — onto a slot, into the dock, or onto another app to make a folder. Dragging switches
- * to edit mode ([editing]), which keeps the arrangement tools visible until the user taps Done,
- * taps empty space, presses Back or Home.
+ * Touch rules: sideways swipes belong to the pages. The home gestures (swipes up and down, two
+ * fingers, pinch, double tap and long press on empty space, and swiping past the first or last
+ * page) go to [HomeCallbacks.onGesture] when the user gave them an action; see [HomeGestureTracker]
+ * for how they stay clear of page turns, icons and Android's own gestures. Long-pressing an icon
+ * lifts it: let go to open its menu, or move to drag it — onto a slot, into the dock, or onto
+ * another app to make a folder. Dragging switches to edit mode ([editing]), which keeps the
+ * arrangement tools visible until the user taps Done, taps empty space, presses Back or Home.
+ * [overview] shows every page at once, to open, reorder, delete or add pages ([PageOverview]).
  */
 @Composable
 fun HomeScreen(
@@ -164,6 +183,7 @@ fun HomeScreen(
     editing: Boolean = false,
     edit: HomeEditCallbacks = HomeEditCallbacks.None,
     initialPage: Int = 0,
+    overview: Boolean = false,
 ) {
     // On the user's own photo: solid cards and shadowed text (see WallpaperLegibility.kt).
     // NOOR's sky has measured contrast and needs neither.
@@ -173,9 +193,13 @@ fun HomeScreen(
         LocalOnPhotoWallpaper provides onPhoto,
         LocalNoorColors provides if (onPhoto) colors.forPhotoWallpaper() else colors,
     ) {
-        HomeScreenContent(state, callbacks, homePressSignal, modifier, editing, edit, initialPage)
+        HomeScreenContent(state, callbacks, homePressSignal, modifier, editing, edit, initialPage, overview)
     }
 }
+
+/** The page grid as last laid out, for the page overview drawn above everything else. */
+@Immutable
+private data class PageGrid(val capacity: Int, val rows: Int, val aspect: Float)
 
 @Composable
 private fun HomeScreenContent(
@@ -186,6 +210,7 @@ private fun HomeScreenContent(
     editing: Boolean,
     edit: HomeEditCallbacks,
     initialPage: Int,
+    overview: Boolean,
 ) {
     val appearance = state.settings.appearance
     val iconSize = NoorSizes.appIcon * (appearance.iconScalePercent / 100f)
@@ -197,6 +222,35 @@ private fun HomeScreenContent(
     val edgePx = with(density) { 28.dp.toPx() }
     val haptics = LocalHapticFeedback.current
     val hapticsOn = LocalHapticsEnabled.current
+    val gestures = state.settings.gestures
+    val currentGestures by rememberUpdatedState(gestures)
+    val currentHaptics by rememberUpdatedState(haptics)
+    val currentHapticsOn by rememberUpdatedState(hapticsOn)
+    val gestureInput = remember { HomeGestureInput() }
+    val systemGestureInsets = WindowInsets.systemGestures
+    val safeDrawingInsets = WindowInsets.safeDrawing
+    val rtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fire = remember {
+        { gesture: HomeGesture ->
+            if (currentGestures.actionFor(gesture) != GestureAction.None) {
+                if (currentHapticsOn) {
+                    currentHaptics.performHapticFeedback(
+                        if (gesture == HomeGesture.LONG_PRESS) HapticFeedbackType.LongPress else HapticFeedbackType.GestureThresholdActivate,
+                    )
+                }
+                current.onGesture(gesture)
+            }
+        }
+    }
+    // A double tap makes every tap on empty space wait to see whether a second one follows, so it
+    // is only listened for when it does something. Nothing but tap-to-finish works while arranging.
+    val doubleTapOn = !editing && gestures.doubleTap != GestureAction.None
+    val longPressOn = !editing && gestures.longPress != GestureAction.None
+    val pageCount = remember { mutableIntStateOf(1) }
+    val pagerState = rememberPagerState(initialPage = initialPage) { pageCount.intValue }
+    val pageGrid = remember { mutableStateOf<PageGrid?>(null) }
+    var newPageRequested by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Box(
         modifier
@@ -245,25 +299,25 @@ private fun HomeScreenContent(
         Column(
             Modifier
                 .fillMaxSize()
+                // Under the page overview the pages are only a backdrop, also for TalkBack.
+                .then(if (overview) Modifier.clearAndSetSemantics { } else Modifier)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .pointerInput(Unit) {
-                    var total = 0f
-                    detectVerticalDragGestures(
-                        onDragStart = { total = 0f },
-                        onVerticalDrag = { _, dy -> total += dy },
-                        onDragEnd = {
-                            if (isEditing) return@detectVerticalDragGestures
-                            when (classifyVerticalSwipe(total, 56.dp.toPx())) {
-                                -1 -> current.onOpenLibrary()
-                                1 -> current.onOpenSearch()
-                            }
-                        },
-                    )
+                .nestedScroll(gestureInput.leftovers)
+                .pointerInput(gestureInput, rtlLayout) {
+                    with(gestureInput) {
+                        detect(
+                            enabled = { !isEditing && !drag.isActive },
+                            rtl = rtlLayout,
+                            edges = { gestureEdges(it, systemGestureInsets, safeDrawingInsets) },
+                            onGesture = fire,
+                        )
+                    }
                 }
-                .pointerInput(Unit) {
+                .pointerInput(doubleTapOn, longPressOn) {
                     detectTapGestures(
                         onTap = { if (isEditing) currentEdit.onEditingChange(false) },
-                        onLongPress = { current.onCustomize() },
+                        onDoubleTap = if (doubleTapOn) { _ -> fire(HomeGesture.DOUBLE_TAP) } else null,
+                        onLongPress = if (longPressOn) { _ -> fire(HomeGesture.LONG_PRESS) } else null,
                     )
                 },
         ) {
@@ -293,9 +347,16 @@ private fun HomeScreenContent(
                 val shown = drag.arrangementToShow(base, capacity, entries)
 
                 val lastHasItems = shown.pages.lastOrNull()?.isNotEmpty() ?: true
-                val pageCount = remember { mutableIntStateOf(1) }
                 pageCount.intValue = 1 + shown.pages.size + if (editing && lastHasItems) 1 else 0
-                val pagerState = rememberPagerState(initialPage = initialPage) { pageCount.intValue }
+                val aspect = maxWidth / (cellHeight * rows)
+                SideEffect { pageGrid.value = PageGrid(capacity, rows, aspect) }
+                // "New page" in the page overview: arranging, on the empty page at the end.
+                LaunchedEffect(newPageRequested, editing, pageCount.intValue) {
+                    if (newPageRequested && editing) {
+                        newPageRequested = false
+                        pagerState.scrollToPage(pageCount.intValue - 1)
+                    }
+                }
                 val arabic = isArabicUi()
                 val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
@@ -404,6 +465,54 @@ private fun HomeScreenContent(
                 if (drag.isActive) DragOverlay(drag, entries, iconSize)
             }
         }
+        val grid = pageGrid.value
+        AnimatedVisibility(
+            visible = overview && grid != null,
+            enter = fadeIn(Noor.motion.standard()) + scaleIn(Noor.motion.standard(), initialScale = 1.04f),
+            exit = fadeOut(Noor.motion.quick()) + scaleOut(Noor.motion.quick(), targetScale = 1.04f),
+        ) {
+            val layout = grid ?: return@AnimatedVisibility
+            val rendered = remember(state.pages, layout.capacity) { state.pages.flatMap { it.chunked(layout.capacity) } }
+            val base = remember(rendered, state.dock) {
+                Arrangement(rendered.map { page -> page.map { it.itemId } }, state.dock.map { it.itemId })
+            }
+            val entries = remember(rendered) { rendered.flatten().associateBy { it.itemId } }
+            val shownPages = (drag.pending ?: base).pages.map { ids -> ids.mapNotNull(entries::get) }
+            val colors = Noor.colors
+            PageOverview(
+                pages = shownPages,
+                columns = state.settings.home.gridColumns,
+                rows = layout.rows,
+                aspect = layout.aspect,
+                currentPage = pagerState.currentPage,
+                numerals = appearance.numerals,
+                onOpen = { page ->
+                    scope.launch { pagerState.scrollToPage(page) }
+                    edit.onOverviewChange(false)
+                },
+                onMove = { from, to ->
+                    HomeArrangement.movePage(drag.pending ?: base, from, to)?.let {
+                        // Shown at once; the database catches up a moment later.
+                        drag.pending = it
+                        edit.onArrange(it)
+                    }
+                },
+                onDelete = edit.onRemoveItems,
+                onAdd = {
+                    edit.onOverviewChange(false)
+                    edit.onEditingChange(true)
+                    newPageRequested = true
+                },
+                onDone = { edit.onOverviewChange(false) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    // Opaque: the page underneath showing through the glass cards read as their content.
+                    .background(Brush.verticalGradient(listOf(colors.backgroundTop, colors.backgroundBottom)))
+                    // Takes every touch, so nothing underneath reacts while it is open.
+                    .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+            )
+        }
     }
 }
 
@@ -440,18 +549,7 @@ private fun EditBar(onDone: () -> Unit) {
             color = Noor.colors.secondaryOnWallpaper(),
             modifier = Modifier.weight(1f).padding(end = NoorSpacing.md),
         )
-        val done = stringResource(R.string.home_edit_done)
-        Box(
-            Modifier
-                .heightIn(min = 40.dp)
-                .clip(NoorShapes.pill)
-                .background(Noor.colors.accent)
-                .clickable(role = Role.Button, onClickLabel = done, onClick = onDone)
-                .padding(horizontal = NoorSpacing.xl),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(done, style = Noor.type.titleSmall, color = Noor.colors.onAccent)
-        }
+        DoneButton(onDone)
     }
 }
 
@@ -710,7 +808,7 @@ private fun FolderTile(folder: HomeEntry.Folder, iconSize: Dp, showLabels: Boole
 }
 
 @Composable
-private fun FolderIcon(folder: HomeEntry.Folder, iconSize: Dp) {
+internal fun FolderIcon(folder: HomeEntry.Folder, iconSize: Dp) {
     Box(Modifier.size(iconSize).glass(Noor.colors, NoorShapes.medium, strong = true).padding(iconSize * 0.12f)) {
         val minis = folder.apps.take(4)
         Column(verticalArrangement = LayoutArrangement.spacedBy(iconSize * 0.06f)) {
@@ -1042,13 +1140,6 @@ internal fun folderTitle(a: LauncherApp, b: LauncherApp, arabic: Boolean): Strin
     } else {
         ""
     }
-
-/** Small helper used by gesture detection tests. */
-internal fun classifyVerticalSwipe(totalDy: Float, thresholdPx: Float): Int = when {
-    abs(totalDy) < thresholdPx -> 0
-    totalDy < 0 -> -1
-    else -> 1
-}
 
 private const val SLOT_DWELL_MS = 110L
 private const val MERGE_DWELL_MS = 320L

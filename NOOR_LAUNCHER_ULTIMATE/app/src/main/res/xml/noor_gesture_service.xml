@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NOOR's optional gesture service (docs/PERMISSIONS.md, section 3). It performs global actions
+     only: the notification shade, Quick Settings and the lock screen, when a home gesture asks.
+     No accessibilityEventTypes, so Android sends it no events; it cannot read window content,
+     filter keys, perform gestures, take screenshots or explore by touch. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/gesture_service_description"
+    android:summary="@string/gesture_service_summary"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:isAccessibilityTool="false"
+    tools:targetApi="31" />

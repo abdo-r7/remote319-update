@@ -113,7 +113,7 @@ internal object SystemSettingsCatalog {
         ),
         SystemSetting(
             "accessibility", Settings.ACTION_ACCESSIBILITY_SETTINGS, R.string.system_setting_accessibility,
-            listOf("talkback", "screen reader", "قارئ الشاشة", "magnification", "تكبير", "captions"),
+            listOf("talkback", "screen reader", "قارئ الشاشة", "magnification", "تكبير", "captions", "accessibility", "إمكانية الوصول"),
         ),
         SystemSetting(
             "language", Settings.ACTION_LOCALE_SETTINGS, R.string.system_setting_language,

@@ -6,7 +6,7 @@
 > الافتراضي) مخفي خلف واجهة (interface) لها نسخة وهمية في الاختبارات. البيانات محلية بالكامل:
 > Room لتخطيط الشاشة والسجلات، وDataStore للإعدادات. لا يوجد إذن إنترنت في هذا الإصدار.
 
-Version 1.0.0-alpha04 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
+Version 1.0.0-alpha05 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
 
 ## 1. Principles
 
@@ -56,16 +56,16 @@ graph TD
 | `core:model` | Plain Kotlin models shared by every layer. No Android dependency except where unavoidable. | `LauncherApp`, `AppKey`, `HomeItem`, `NoorSettings`, `Prayer`, `GestureAction` |
 | `core:common` | Utilities without UI: Arabic/Latin search normalisation and match ranking, bidi isolation for numbers, numerals, time source, device conditions (Battery Saver, animator scale), coroutine dispatchers. | `ArabicText`, `TextMatch`, `BidiText`, `Numerals`, `TimeSource`, `DeviceConditions` |
 | `core:designsystem` | Design tokens and base components. The **only** place that declares colours. | `NoorPalette`, `NoorColors`, `NoorTypography`, `NoorShapes`, `NoorMotion`, `Glass`, `NoorIcons`, `NoorDynamicWallpaper` |
-| `core:ui` | Composables shared by features that need data types: app icon and tile, app actions sheet (with the app's shortcuts), category sheet, shortcut icon, formatting, localised place names. | `AppIcon`, `AppTile`, `AppActionsSheet`, `CategorySheet`, `ShortcutIcon`, `NoorFormat`, `displayName()` |
+| `core:ui` | Composables shared by features that need data types: app icon and tile, app actions sheet (with the app's shortcuts), category sheet, shortcut icon, formatting, localised place names, gesture action names and the gesture service explanation, a confirm dialog. | `AppIcon`, `AppTile`, `AppActionsSheet`, `CategorySheet`, `ShortcutIcon`, `NoorFormat`, `displayName()`, `gestureActionLabel`, `GestureServiceSheet`, `NoorConfirmDialog` |
 | `core:database` | Room database `noor.db` (schema v1) and DAOs. | `NoorDatabase`, `LauncherItemDao`, … |
 | `core:datastore` | DataStore Preferences → `NoorSettings`. | `SettingsDataSource` |
 | `core:islamic` | Pure-JVM Islamic calculations: prayer times, next-prayer logic, Hijri conversion, Qibla bearing, moon phase, Islamic events, method recommendation, IANA zone table. | `PrayerTimesCalculator`, `NextPrayerResolver`, `HijriConverter`, `Qibla`, `MoonPhase` |
-| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor` |
+| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor`, `GestureService` |
 | `core:search` | Smart Search beyond the apps: one engine over a Hilt set of sources (calculator, app shortcuts, the phone's settings, contacts, files), each of which the user can turn off. | `SearchEngine`, `SearchProvider`, `SearchResult`, `BilingualIndex`, `ContactsDirectory`, `FileIndex`, `SearchFolders` |
 | `core:testing` | Fakes for every repository, a main-dispatcher rule and flow helpers. | `FakeAppsRepository`, `FakeHomeLayoutRepository`, … |
-| `feature:home` | The home surface: Today page, app pages, dock, folders, drag-and-drop editing, sheets (prayer, folder, customise). | `HomeRoute`, `HomeScreen`, `HomeViewModel`, `HomeArrangement`, `HomeDropResolver` |
+| `feature:home` | The home surface: Today page, app pages, dock, folders, drag-and-drop editing, home gestures, page overview, sheets (prayer, folder, customise). | `HomeRoute`, `HomeScreen`, `HomeViewModel`, `HomeArrangement`, `HomeDropResolver`, `HomeGestureTracker`, `HomeGestureInput`, `PageOverview` |
 | `feature:appdrawer` | App Library: categories, A–Z list, search (app matches plus every other source's sections), search history. | `AppLibraryRoute`, `AppLibraryViewModel`, `AppSearch`, `SearchLayout`, `SearchResultsGrid` |
-| `feature:settings` | All settings pages (appearance, home, search, prayer and location, privacy, performance, about), and the search source for NOOR's own settings. | `SettingsRoute`, `SettingsViewModel`, `NoorSettingsSearchProvider` |
+| `feature:settings` | All settings pages (appearance, home, gestures, search, prayer and location, privacy, performance, about), and the search source for NOOR's own settings. | `SettingsRoute`, `SettingsViewModel`, `GesturesPage`, `NoorSettingsSearchProvider` |
 
 Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
 library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`.
@@ -78,7 +78,7 @@ before (an empty module is a fake feature).
 | Phase | Module |
 |---|---|
 | 3 ✅ | `core:search`, not `feature:search`: search lives inside the App Library, and `feature:settings` adds NOOR's settings as a source. Features never depend on each other, so the engine is a core module both use |
-| 4 | gesture engine inside `feature:home`, with gesture settings in `feature:settings` |
+| 4 ✅ | no new module. The gesture engine lives in `feature:home`, beside the surface it reads; gesture settings in `feature:settings`; the optional accessibility service in `app`, because it needs a manifest entry, behind `GestureService` in `core:data` |
 | 5 | `feature:islamic` (Islamic Center: Qibla, adhkar, tasbih, Quran, Hijri calendar, prayer alerts) |
 | 6 | `feature:widgets` (AppWidgetHost) |
 | 7 | `feature:ai` (provider abstraction, user-supplied keys, explicit consent) |
@@ -171,6 +171,50 @@ bitmap loads, so the grid never jumps.
   most) and apps moved out next to the folder.
 * **Accessibility.** In edit mode every icon has TalkBack actions: move earlier, move later and
   remove. Every drag operation therefore has a non-drag alternative.
+
+### Gestures (Phase 4)
+
+```
+touch on the home surface (HomeGestureInput, outside everything else on Home)
+  Initial pass ─► HomeGestureTracker sees the event first; a second finger is claimed (consumed)
+                  at once, so the pages never turn under a pinch
+  children     ─► pager, icons, Today page scroll, tap detector: what they consume stays theirs
+  Main pass    ─► the tracker learns whether a child took the touch; if none did, a vertical swipe
+                  past the touch slop is claimed, so the tap detector underneath lets it go
+  nested scroll ─► movement the pager could not use (at its first or last page) ─► the two edges
+  last finger up ─► HomeGesture ─► GestureSettings.actionFor ─► HomeRoute carries it out
+```
+
+* **The tracker is pure Kotlin** (`HomeGestureTracker` in `HomeGestures.kt`), fed `TouchPoint`s with
+  timestamps, so every rule has a unit test on synthetic traces (`HomeGestureTrackerTest`).
+  `HomeGestureInput` only adapts real pointer events and nested-scroll leftovers to it.
+* **Thresholds** (`GestureThresholds`, in dp at the screen's density): a swipe of 56 dp at any speed,
+  or 24 dp lifting at 1000 dp/s; a pinch ends at 70 % of the starting span or less and at least 48 dp
+  closer. Speed is measured over the last 50 ms.
+* **System areas** come from `WindowInsets.systemGestures`. A sequence that starts in the top or
+  bottom area is Android's entirely; one that starts in a side area may still be a vertical swipe,
+  but never a sideways one (that is Back). Three or more fingers are never a NOOR gesture (XOS uses
+  them for screenshots). A sequence Android cancels does nothing. In edit mode a sequence is still
+  claimed, so a swipe is not taken for the tap that ends edit mode, but it never fires.
+* **Taps, double taps and long presses** come from `detectTapGestures` inside it. An icon consumes its
+  own down, so a long press on an icon opens its menu and never the empty-space action. Double tap
+  is only listened for when it has an action, so single taps are not delayed otherwise.
+* **Actions.** `HomeRoute` carries out NOOR's own (library, search, customise sheet, page overview,
+  settings, an app: `HomeEvent.GestureAppMissing` if it is gone). The three system actions go
+  through `HomeViewModel.performSystemAction` to `GestureService`: `SERVICE_OFF` opens the
+  explanation sheet, `FAILED` shows a toast.
+* **The gesture service.** `NoorGestureService` (app module) is an `AccessibilityService` with no event
+  types and no window content. On connect it attaches to the `AccessibilityGestureService` singleton
+  in `core:data`, whose `isOn` flow drives the settings page; `perform` maps the three actions to
+  `performGlobalAction`; `turnOff` calls `disableSelf()`.
+* **Settings.** `GestureSettings` lives in `NoorSettings` and is stored by action id
+  (`launch:` + the flattened `AppKey` for an app). An id this version does not offer, such as the
+  Control Center default alpha04 saved, reads back as the gesture's default.
+* **Page overview.** Drawn at the outer level, above the pager and dock, opaque, and taking every touch;
+  the home underneath is hidden from TalkBack while it is open. Moves use
+  `HomeArrangement.movePage` and the same `arrange` transaction as drag and drop; deleting a page
+  calls `HomeLayoutRepository.removeItems` (the apps stay installed). "Manage pages" in the customise
+  sheet opens it without a pinch.
 
 ### Prayer times
 

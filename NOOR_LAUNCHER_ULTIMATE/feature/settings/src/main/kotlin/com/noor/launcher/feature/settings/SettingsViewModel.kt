@@ -15,6 +15,9 @@ import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.data.system.DefaultHomeManager
 import com.noor.launcher.core.data.usage.UsageRepository
 import com.noor.launcher.core.common.text.ArabicText
+import com.noor.launcher.core.data.system.GestureService
+import com.noor.launcher.core.model.GestureAction
+import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.islamic.MethodRecommender
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.LocationSource
@@ -52,6 +55,10 @@ data class SettingsUiState(
     /** Whether the user has allowed reading contacts: search uses them only with this and the switch on. */
     val contactsAllowed: Boolean = false,
     val searchFolders: List<SearchFolder> = emptyList(),
+    /** Whether NOOR's optional gesture service is on (Android's accessibility settings switch it). */
+    val gestureServiceOn: Boolean = false,
+    /** Every launchable app: the gestures' app picker, and the names of apps gestures open. */
+    val apps: List<LauncherApp> = emptyList(),
 )
 
 sealed interface SettingsEvent {
@@ -63,6 +70,7 @@ sealed interface SettingsEvent {
     data object InvalidInput : SettingsEvent
     data object ContactsPermissionDenied : SettingsEvent
     data object FolderNotKept : SettingsEvent
+    data object GestureServiceOff : SettingsEvent
 }
 
 @HiltViewModel
@@ -76,6 +84,7 @@ class SettingsViewModel @Inject constructor(
     private val defaultHome: DefaultHomeManager,
     private val contactsDirectory: ContactsDirectory,
     private val searchFolders: SearchFolders,
+    private val gestureService: GestureService,
 ) : ViewModel() {
 
     private val isDefault = MutableStateFlow(defaultHome.isDefaultHome())
@@ -114,8 +123,10 @@ class SettingsViewModel @Inject constructor(
         )
     }
 
-    val uiState: StateFlow<SettingsUiState> = combine(base, contactsAllowed, folders) { state, allowed, chosen ->
-        state.copy(contactsAllowed = allowed, searchFolders = chosen)
+    val uiState: StateFlow<SettingsUiState> = combine(
+        base, contactsAllowed, folders, gestureService.isOn, apps.catalog,
+    ) { state, allowed, chosen, serviceOn, catalog ->
+        state.copy(contactsAllowed = allowed, searchFolders = chosen, gestureServiceOn = serviceOn, apps = catalog.apps)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     /** Re-reads what can change outside NOOR: the default home app and the contacts permission. */
@@ -219,6 +230,20 @@ class SettingsViewModel @Inject constructor(
     fun removeSearchFolder(folder: SearchFolder) {
         searchFolders.release(folder.uri)
         update { s -> s.copy(search = s.search.copy(fileFolders = s.search.fileFolders - folder.uri)) }
+    }
+
+    /** What [gesture] does from now on. */
+    fun setGestureAction(gesture: HomeGesture, action: GestureAction) {
+        update { it.copy(gestures = it.gestures.with(gesture, action)) }
+    }
+
+    fun gestureServiceSettingsIntent(): Intent = gestureService.settingsIntent()
+
+    fun gestureServiceAppInfoIntent(): Intent = gestureService.appInfoIntent()
+
+    /** Turns NOOR's gesture service off from inside NOOR; Android shows it off at once. */
+    fun turnOffGestureService() {
+        if (gestureService.turnOff()) events.trySend(SettingsEvent.GestureServiceOff)
     }
 
     fun clearSearchHistory() {

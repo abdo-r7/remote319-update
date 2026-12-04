@@ -93,6 +93,15 @@ internal object HomeArrangement {
         }
         return null
     }
+
+    /**
+     * App page [from] moved to [to] (both 0-based, the Today page excluded), everything on it
+     * going along; null when either is not a page or nothing would change.
+     */
+    fun movePage(current: Arrangement, from: Int, to: Int): Arrangement? {
+        if (from !in current.pages.indices || to !in current.pages.indices || from == to) return null
+        return current.copy(pages = current.pages.toMutableList().apply { add(to, removeAt(from)) })
+    }
 }
 
 /**

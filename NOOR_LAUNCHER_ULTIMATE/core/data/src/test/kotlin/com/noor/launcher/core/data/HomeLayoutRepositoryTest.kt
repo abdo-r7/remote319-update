@@ -107,6 +107,26 @@ class HomeLayoutRepositoryTest {
         assertThat(pages()).containsExactly(0, listOf("c", "b"))
     }
 
+    @Test
+    fun `removing a whole page takes its apps and folders off the home screen only`() = runTest {
+        repo.seedDockIfEmpty(listOf(key("d")))
+        listOf("a", "b", "c", "e", "f").forEach { repo.addToHome(key(it), pageCapacity = 3) }
+        repo.createFolder("Work", listOf(key("e"), key("f")), pageCapacity = 3)
+        assertThat(pages()).containsExactly(0, listOf("a", "b", "c"), 1, listOf("folder:Work"))
+        val firstPage = repo.items.first().filter { it.container == ItemContainer.Page(0) }.map { it.id }
+
+        repo.removeItems(firstPage)
+
+        // The folder's page moves up to be the first; the dock and the folder's apps are untouched.
+        assertThat(pages()).containsExactly(0, listOf("folder:Work"))
+        assertThat(folder().apps.map { it.packageName }).containsExactly("e", "f").inOrder()
+        assertThat(dock()).containsExactly("d")
+
+        repo.removeItems(listOf(folder().id))
+        assertThat(pages()).isEmpty()
+        assertThat(repo.items.first().map { it.container }).containsExactly(ItemContainer.Dock)
+    }
+
     private suspend fun idOf(pkg: String, container: ItemContainer? = null): Long = repo.items.first()
         .filterIsInstance<HomeItem.App>()
         .first { it.appKey.packageName == pkg && (container == null || it.container == container) }

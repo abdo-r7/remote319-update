@@ -30,10 +30,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.model.AppShortcut
+import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.ui.AppActionsSheet
+import com.noor.launcher.core.ui.GestureServiceSheet
 import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.SheetAction
+import com.noor.launcher.core.ui.labelRes
 import com.noor.launcher.core.ui.launchOptions
 import com.noor.launcher.core.ui.toAndroidRect
 import java.util.Locale
@@ -43,6 +46,7 @@ object HomeDestinations {
     const val SETTINGS_PRAYER = "prayer"
     const val SETTINGS_LOCATION = "prayer_location"
     const val SETTINGS_APPEARANCE = "appearance"
+    const val SETTINGS_GESTURES = "gestures"
 }
 
 /**
@@ -67,6 +71,10 @@ fun HomeRoute(
     var showPrayerSheet by rememberSaveable { mutableStateOf(false) }
     var showCustomize by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var overview by rememberSaveable { mutableStateOf(false) }
+    // A gesture asked for something only NOOR's gesture service can do, and it is off.
+    var serviceNeeded by remember { mutableStateOf<GestureAction?>(null) }
+    val latestState by rememberUpdatedState(state)
     val openLibrary by rememberUpdatedState(onOpenLibrary)
     val openSearch by rememberUpdatedState(onOpenSearch)
     val openSettings by rememberUpdatedState(onOpenSettings)
@@ -79,9 +87,12 @@ fun HomeRoute(
             showPrayerSheet = false
             showCustomize = false
             editing = false
+            overview = false
+            serviceNeeded = null
         }
     }
     BackHandler(enabled = editing) { editing = false }
+    BackHandler(enabled = overview) { overview = false }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshDefaultHome() }
 
@@ -105,6 +116,7 @@ fun HomeRoute(
                 is HomeEvent.AddedToHome -> context.getString(UiR.string.event_added_home, event.label)
                 is HomeEvent.AddedToDock -> context.getString(UiR.string.event_added_dock, event.label)
                 is HomeEvent.Hidden -> context.getString(UiR.string.event_hidden, event.label)
+                HomeEvent.GestureAppMissing -> context.getString(R.string.home_gesture_app_missing)
             }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
@@ -127,7 +139,29 @@ fun HomeRoute(
             } else {
                 null
             },
-            onCustomize = { showCustomize = true },
+            onGesture = { gesture ->
+                when (val action = latestState.settings.gestures.actionFor(gesture)) {
+                    GestureAction.None -> Unit
+                    GestureAction.OpenAppLibrary -> openLibrary()
+                    GestureAction.OpenSearch -> openSearch(null)
+                    GestureAction.OpenNotifications, GestureAction.OpenQuickSettings, GestureAction.LockScreen ->
+                        when (viewModel.performSystemAction(action)) {
+                            SystemActionResult.DONE -> Unit
+                            SystemActionResult.SERVICE_OFF -> serviceNeeded = action
+                            SystemActionResult.FAILED -> Toast.makeText(
+                                context,
+                                context.getString(R.string.home_gesture_failed, context.getString(action.labelRes())),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    GestureAction.HomeCustomization -> showCustomize = true
+                    GestureAction.PageOverview -> overview = true
+                    GestureAction.OpenNoorSettings -> openSettings(null)
+                    is GestureAction.LaunchApp -> viewModel.launchFromGesture(action.app)
+                    // Not offered in this version (see GestureAction.offered).
+                    else -> Unit
+                }
+            },
             onPrayerCardClick = { showPrayerSheet = true },
             onSetLocation = { openSettings(HomeDestinations.SETTINGS_LOCATION) },
             onClockClick = { context.startSafely(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
@@ -152,10 +186,12 @@ fun HomeRoute(
             onArrange = viewModel::arrange,
             onMerge = viewModel::merge,
             onRemove = { viewModel.removeItem(it.itemId) },
+            onOverviewChange = { overview = it },
+            onRemoveItems = viewModel::removeItems,
         )
     }
 
-    HomeScreen(state, callbacks, homePressSignal, modifier, editing = editing, edit = edit)
+    HomeScreen(state, callbacks, homePressSignal, modifier, editing = editing, edit = edit, overview = overview)
 
     val menuApp = menu?.first
     val menuShortcuts by produceState(emptyList<AppShortcut>(), menuApp) {
@@ -187,11 +223,24 @@ fun HomeRoute(
     if (showPrayerSheet) {
         PrayerSheet(state, onEdit = { showPrayerSheet = false; onOpenSettings(HomeDestinations.SETTINGS_PRAYER) }, onDismiss = { showPrayerSheet = false })
     }
+    serviceNeeded?.let { action ->
+        GestureServiceSheet(
+            reason = stringResource(action.labelRes()),
+            onOpenAccessibilitySettings = {
+                serviceNeeded = null
+                context.startSafely(viewModel.gestureServiceSettingsIntent())
+            },
+            onOpenAppInfo = { context.startSafely(viewModel.gestureServiceAppInfoIntent()) },
+            onDismiss = { serviceNeeded = null },
+        )
+    }
     if (showCustomize) {
         CustomizeSheet(
             settings = state.settings,
             onUpdate = viewModel::updateSettings,
             onArrange = { showCustomize = false; editing = true },
+            onManagePages = { showCustomize = false; overview = true },
+            onGestures = { showCustomize = false; onOpenSettings(HomeDestinations.SETTINGS_GESTURES) },
             onAllSettings = { showCustomize = false; onOpenSettings(null) },
             onDismiss = { showCustomize = false },
         )

@@ -94,7 +94,11 @@ import com.noor.launcher.core.model.SearchSettings
 import com.noor.launcher.core.model.ThemeMode
 import com.noor.launcher.core.model.WallpaperMode
 import com.noor.launcher.core.search.files.SearchFolder
+import com.noor.launcher.core.model.GestureAction
+import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.ui.AppIcon
+import com.noor.launcher.core.ui.GestureServiceSheet
+import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.NoorFormat
 import com.noor.launcher.core.ui.currentLocale
 import com.noor.launcher.core.ui.displayName
@@ -104,13 +108,14 @@ import java.util.Locale
 import kotlin.math.abs
 
 /** Pages of the settings flow. Names are stable: they are saved across process death. */
-enum class SettingsPage { Main, Appearance, Home, Search, Prayer, Method, Location, CityPicker, ManualLocation, Privacy, Performance, About }
+enum class SettingsPage { Main, Appearance, Home, Gestures, GestureAction, GestureApp, Search, Prayer, Method, Location, CityPicker, ManualLocation, Privacy, Performance, About }
 
 /** Stable ids of the pages that can be opened directly: from the home screen and from search. */
 object SettingsDestinations {
     const val MAIN = "main"
     const val APPEARANCE = "appearance"
     const val HOME = "home"
+    const val GESTURES = "gestures"
     const val SEARCH = "search"
     const val PRAYER = "prayer"
     const val METHOD = "prayer_method"
@@ -123,6 +128,7 @@ object SettingsDestinations {
         MAIN to SettingsPage.Main,
         APPEARANCE to SettingsPage.Appearance,
         HOME to SettingsPage.Home,
+        GESTURES to SettingsPage.Gestures,
         SEARCH to SettingsPage.Search,
         PRAYER to SettingsPage.Prayer,
         METHOD to SettingsPage.Method,
@@ -148,6 +154,10 @@ fun SettingsRoute(
     var stack by rememberSaveable { mutableStateOf(listOf(startPage.name)) }
     val page = SettingsPage.valueOf(stack.last())
     val push: (SettingsPage) -> Unit = { stack = stack + it.name }
+    // The gesture whose action is being chosen (GestureAction and GestureApp pages).
+    var gestureName by rememberSaveable { mutableStateOf(HomeGesture.SWIPE_UP.name) }
+    val gesture = HomeGesture.valueOf(gestureName)
+    var showServiceSheet by rememberSaveable { mutableStateOf(false) }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onFinish() }
     BackHandler(onBack = pop)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshSystemState() }
@@ -173,6 +183,7 @@ fun SettingsRoute(
                 SettingsEvent.InvalidInput -> context.getString(R.string.location_invalid)
                 SettingsEvent.ContactsPermissionDenied -> context.getString(R.string.search_contacts_denied)
                 SettingsEvent.FolderNotKept -> context.getString(R.string.search_folder_not_kept)
+                SettingsEvent.GestureServiceOff -> context.getString(UiR.string.gesture_service_turned_off)
             }
             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
             val top = SettingsPage.valueOf(stack.last())
@@ -184,13 +195,37 @@ fun SettingsRoute(
 
     Box(Modifier.fillMaxSize().background(Noor.colors.background)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            val title = stringResource(page.titleRes())
+            val title = if (page == SettingsPage.GestureAction) stringResource(gesture.nameRes()) else stringResource(page.titleRes())
             NoorTopBar(title, onBack = pop, backLabel = stringResource(R.string.settings_back))
             val update = viewModel::update
             when (page) {
                 SettingsPage.Main -> MainPage(state, push, onDefaultHome = { context.startSafely(viewModel.defaultHomeIntent()) })
                 SettingsPage.Appearance -> AppearancePage(state.settings, update)
                 SettingsPage.Home -> HomePage(state.settings, update)
+                SettingsPage.Gestures -> GesturesPage(
+                    state = state,
+                    onGesture = {
+                        gestureName = it.name
+                        push(SettingsPage.GestureAction)
+                    },
+                    onTurnOnService = { showServiceSheet = true },
+                    onTurnOffService = viewModel::turnOffGestureService,
+                    update = update,
+                )
+                SettingsPage.GestureAction -> GestureActionPage(
+                    state = state,
+                    gesture = gesture,
+                    onChoose = { action ->
+                        viewModel.setGestureAction(gesture, action)
+                        pop()
+                    },
+                    onChooseApp = { push(SettingsPage.GestureApp) },
+                )
+                SettingsPage.GestureApp -> GestureAppPage(state) { app ->
+                    viewModel.setGestureAction(gesture, GestureAction.LaunchApp(app.key))
+                    // Back to the list of gestures, past the action picker.
+                    stack = stack.dropLast(2)
+                }
                 SettingsPage.Search -> SearchPage(
                     state = state,
                     update = update,
@@ -230,6 +265,17 @@ fun SettingsRoute(
             }
         }
     }
+    if (showServiceSheet) {
+        GestureServiceSheet(
+            reason = null,
+            onOpenAccessibilitySettings = {
+                showServiceSheet = false
+                context.startSafely(viewModel.gestureServiceSettingsIntent())
+            },
+            onOpenAppInfo = { context.startSafely(viewModel.gestureServiceAppInfoIntent()) },
+            onDismiss = { showServiceSheet = false },
+        )
+    }
 }
 
 private fun hasLocationPermission(context: Context): Boolean =
@@ -239,6 +285,10 @@ private fun SettingsPage.titleRes(): Int = when (this) {
     SettingsPage.Main -> R.string.settings_title
     SettingsPage.Appearance -> R.string.settings_appearance
     SettingsPage.Home -> R.string.settings_home
+    SettingsPage.Gestures -> R.string.settings_gestures
+    // Titled with the gesture's own name.
+    SettingsPage.GestureAction -> R.string.settings_gestures
+    SettingsPage.GestureApp -> R.string.gestures_choose_app
     SettingsPage.Search -> R.string.settings_search
     SettingsPage.Prayer -> R.string.settings_prayer
     SettingsPage.Method -> R.string.prayer_method
@@ -251,7 +301,7 @@ private fun SettingsPage.titleRes(): Int = when (this) {
 }
 
 @Composable
-private fun SettingsList(content: LazyListScope.() -> Unit) {
+internal fun SettingsList(content: LazyListScope.() -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = NoorSpacing.xxxl), content = content)
 }
 
@@ -274,6 +324,8 @@ private fun MainPage(state: SettingsUiState, push: (SettingsPage) -> Unit, onDef
             NavigationRow(stringResource(R.string.settings_appearance), icon = NoorIcons.Palette, onClick = { push(SettingsPage.Appearance) })
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_home), icon = NoorIcons.Pages, onClick = { push(SettingsPage.Home) })
+            GroupDivider()
+            NavigationRow(stringResource(R.string.settings_gestures), icon = NoorIcons.Gesture, onClick = { push(SettingsPage.Gestures) })
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_search), icon = NoorIcons.Search, onClick = { push(SettingsPage.Search) })
             GroupDivider()
@@ -637,7 +689,7 @@ private fun LabeledField(label: String, value: String, onChange: (String) -> Uni
 }
 
 @Composable
-private fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) {
+internal fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) {
     BasicTextField(
         value = value,
         onValueChange = onChange,

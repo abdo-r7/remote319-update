@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NOOR's optional accessibility service: its name and texts in Android's settings. -->
+    <string name="gesture_service_label">NOOR Gestures</string>
+    <string name="gesture_service_summary">Open notifications and Quick Settings and lock the screen with NOOR home-screen gestures</string>
+    <string name="gesture_service_description">NOOR uses this service for three things only, when you ask for them with a home-screen gesture: opening notifications, opening Quick Settings and locking the screen. The service does not read what is on the screen, does not follow what you type or open, and sends nothing anywhere. You can turn it off at any time.</string>
+
+    <!-- NOOR's own explanation, shown before Android's generic warning. -->
+    <string name="gesture_service_title">NOOR Gestures service</string>
+    <string name="gesture_service_needed">“%1$s” needs the NOOR Gestures service, which is off.</string>
+    <string name="gesture_service_point_does">NOOR uses it for three things only, when you ask with a gesture: opening notifications, opening Quick Settings and locking the screen. Android offers a home screen no other way to do these.</string>
+    <string name="gesture_service_point_never">It does not read what is on the screen, does not follow what you type or open, and sends nothing anywhere.</string>
+    <string name="gesture_service_point_warning">When you turn it on, Android shows a general warning that appears for every accessibility service, because it cannot know what each one does. NOOR’s service asks for nothing but these three actions.</string>
+    <string name="gesture_service_point_off">You can turn it off whenever you like, in NOOR settings → Gestures or in Android’s settings.</string>
+    <string name="gesture_service_steps">On the next screen, choose “NOOR Gestures” under downloaded apps and turn it on.</string>
+    <string name="gesture_service_restricted">If it is greyed out with “Restricted setting”, that is because NOOR was installed from an APK file: open “App info”, then the ⋮ menu at the top, choose “Allow restricted settings”, then come back and turn it on.</string>
+    <string name="gesture_service_open_settings">Open accessibility settings</string>
+    <string name="gesture_service_on">On</string>
+    <string name="gesture_service_off">Off</string>
+    <string name="gesture_service_turn_off">Turn off the service</string>
+    <string name="gesture_service_turned_off">NOOR Gestures is off</string>
+
+    <!-- What a home gesture can do. -->
+    <string name="gesture_action_none">Nothing</string>
+    <string name="gesture_action_app_library">Open App Library</string>
+    <string name="gesture_action_search">Open search</string>
+    <string name="gesture_action_notifications">Open notifications</string>
+    <string name="gesture_action_quick_settings">Open Quick Settings</string>
+    <string name="gesture_action_lock_screen">Lock the screen</string>
+    <string name="gesture_action_customize">Customize the home screen</string>
+    <string name="gesture_action_page_overview">Manage pages</string>
+    <string name="gesture_action_noor_settings">Open NOOR settings</string>
+    <string name="gesture_action_launch_app">Open an app…</string>
+    <string name="gesture_action_launch_named">Open %1$s</string>
+    <string name="gesture_action_app_missing">An app that is no longer installed</string>
+</resources>

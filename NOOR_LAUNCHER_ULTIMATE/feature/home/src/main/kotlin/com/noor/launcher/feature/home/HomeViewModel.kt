@@ -19,6 +19,8 @@ import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.data.system.AppActions
 import com.noor.launcher.core.data.system.DefaultAppsResolver
 import com.noor.launcher.core.data.system.DefaultHomeManager
+import com.noor.launcher.core.data.system.GestureService
+import com.noor.launcher.core.data.system.SystemAction
 import com.noor.launcher.core.data.usage.UsageRepository
 import com.noor.launcher.core.designsystem.wallpaper.SkyPhase
 import com.noor.launcher.core.designsystem.wallpaper.SkyPhases
@@ -26,6 +28,7 @@ import com.noor.launcher.core.islamic.HijriConverter
 import com.noor.launcher.core.islamic.MoonPhase
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AppShortcut
+import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HijriDate
 import com.noor.launcher.core.model.HomeItem
 import com.noor.launcher.core.model.ItemContainer
@@ -82,12 +85,18 @@ data class HomeUiState(
     val isDefaultHome: Boolean = true,
 )
 
+/** What came of a gesture action that needs NOOR's gesture service. */
+enum class SystemActionResult { DONE, SERVICE_OFF, FAILED }
+
 sealed interface HomeEvent {
     data object DockFull : HomeEvent
     data class LaunchFailed(val label: String) : HomeEvent
     data class AddedToHome(val label: String) : HomeEvent
     data class AddedToDock(val label: String) : HomeEvent
     data class Hidden(val label: String) : HomeEvent
+
+    /** The app chosen for a gesture is no longer installed. */
+    data object GestureAppMissing : HomeEvent
 }
 
 @HiltViewModel
@@ -105,6 +114,7 @@ class HomeViewModel @Inject constructor(
     private val appActions: AppActions,
     private val grid: HomeGrid,
     private val shortcuts: ShortcutsRepository,
+    private val gestureService: GestureService,
 ) : ViewModel() {
 
     private val events = Channel<HomeEvent>(Channel.BUFFERED)
@@ -228,6 +238,34 @@ class HomeViewModel @Inject constructor(
     fun uninstallIntent(app: LauncherApp): Intent? = appActions.uninstallIntent(app.key)
 
     fun removeItem(itemId: Long) = viewModelScope.launch { layout.remove(itemId) }
+
+    /** Removes a whole home page: its apps and folders leave the home screen, not the phone. */
+    fun removeItems(itemIds: List<Long>) = viewModelScope.launch { layout.removeItems(itemIds) }
+
+    /**
+     * Carries out a gesture action that needs the gesture service (notifications, Quick Settings,
+     * lock screen). When the service is off the screen explains it instead.
+     */
+    fun performSystemAction(action: GestureAction): SystemActionResult {
+        val system = when (action) {
+            GestureAction.OpenNotifications -> SystemAction.NOTIFICATIONS
+            GestureAction.OpenQuickSettings -> SystemAction.QUICK_SETTINGS
+            GestureAction.LockScreen -> SystemAction.LOCK_SCREEN
+            else -> return SystemActionResult.FAILED
+        }
+        if (!gestureService.isOn.value) return SystemActionResult.SERVICE_OFF
+        return if (gestureService.perform(system)) SystemActionResult.DONE else SystemActionResult.FAILED
+    }
+
+    fun gestureServiceSettingsIntent(): Intent = gestureService.settingsIntent()
+
+    fun gestureServiceAppInfoIntent(): Intent = gestureService.appInfoIntent()
+
+    /** A gesture set to open an app; it may have been uninstalled since. */
+    fun launchFromGesture(key: AppKey) {
+        val app = apps.catalog.value[key]
+        if (app == null) events.trySend(HomeEvent.GestureAppMissing) else launch(app, null, null)
+    }
 
     /** "Move out of folder": the app goes back on the home page, right after the folder. */
     fun moveOutOfFolder(folderId: Long, app: LauncherApp) {

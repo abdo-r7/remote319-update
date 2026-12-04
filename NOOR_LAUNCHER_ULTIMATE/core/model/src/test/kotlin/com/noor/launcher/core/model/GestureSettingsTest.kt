@@ -1,0 +1,67 @@
+package com.noor.launcher.core.model
+
+import com.google.common.truth.Truth.assertThat
+import java.io.File
+import java.net.URLClassLoader
+import org.junit.Test
+
+class GestureSettingsTest {
+    @Test
+    fun `every action survives being saved by its id`() {
+        GestureAction.simpleActions.forEach { assertThat(GestureAction.fromId(it.id)).isEqualTo(it) }
+        val app = GestureAction.LaunchApp(AppKey("com.example", "com.example.Main", 10))
+        assertThat(GestureAction.fromId(app.id)).isEqualTo(app)
+        assertThat(GestureAction.fromId("no_such_action")).isNull()
+        assertThat(GestureAction.fromId(null)).isNull()
+    }
+
+    @Test
+    fun `features of later phases are not offered yet`() {
+        val later = listOf(
+            GestureAction.OpenControlCenter, GestureAction.OpenIslamicCenter, GestureAction.OpenQibla,
+            GestureAction.ToggleFlashlight, GestureAction.OpenNightScreen,
+        )
+        later.forEach { assertThat(GestureAction.isOffered(it)).isFalse() }
+        assertThat(GestureAction.offered).containsNoneIn(later)
+        assertThat(GestureAction.isOffered(GestureAction.LaunchApp(AppKey("a", "a.Main", 0)))).isTrue()
+    }
+
+    @Test
+    fun `no default leads to a feature that isn't built`() {
+        val defaults = GestureSettings()
+        HomeGesture.entries.forEach { assertThat(GestureAction.isOffered(defaults.actionFor(it))).isTrue() }
+    }
+
+    @Test
+    fun `only notifications, Quick Settings and locking the screen need the gesture service`() {
+        val needing = GestureAction.simpleActions.filter { it.needsGestureService }
+        assertThat(needing).containsExactly(GestureAction.OpenNotifications, GestureAction.OpenQuickSettings, GestureAction.LockScreen)
+        assertThat(GestureSettings(twoFingerSwipeDown = GestureAction.None).needsGestureService).isFalse()
+        assertThat(GestureSettings().needsGestureService).isTrue()
+    }
+
+    @Test
+    fun `each gesture keeps its own action`() {
+        var settings = GestureSettings()
+        val actions = GestureAction.offered + GestureAction.LaunchApp(AppKey("a", "a.Main", 0))
+        HomeGesture.entries.forEachIndexed { i, gesture -> settings = settings.with(gesture, actions[i % actions.size]) }
+        HomeGesture.entries.forEachIndexed { i, gesture -> assertThat(settings.actionFor(gesture)).isEqualTo(actions[i % actions.size]) }
+    }
+
+    @Test
+    fun `the action lists are complete whichever class the JVM happens to load first`() {
+        // A fresh class loader, so this runs whatever the other tests already loaded. The settings
+        // reader touches an action object before the lists; with eager lists that order left a
+        // null in them and every settings read crashed.
+        val classpath = System.getProperty("java.class.path").split(File.pathSeparator).map { File(it).toURI().toURL() }
+        URLClassLoader(classpath.toTypedArray(), ClassLoader.getPlatformClassLoader()).use { loader ->
+            Class.forName("com.noor.launcher.core.model.GestureAction\$None", true, loader)
+            val companion = Class.forName("com.noor.launcher.core.model.GestureAction", true, loader).getField("Companion").get(null)
+            for (getter in listOf("getSimpleActions", "getOffered")) {
+                val list = companion.javaClass.getMethod(getter).invoke(companion) as List<*>
+                assertThat(list).isNotEmpty()
+                assertThat(list).doesNotContain(null)
+            }
+        }
+    }
+}

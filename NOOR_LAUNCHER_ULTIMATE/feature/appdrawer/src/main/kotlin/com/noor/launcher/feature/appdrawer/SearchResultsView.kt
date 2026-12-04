@@ -229,6 +229,7 @@ internal fun SearchGlyph.icon(): ImageVector = when (this) {
     SearchGlyph.SETTINGS -> NoorIcons.Settings
     SearchGlyph.APPEARANCE -> NoorIcons.Palette
     SearchGlyph.HOME -> NoorIcons.Home
+    SearchGlyph.GESTURE -> NoorIcons.Gesture
     SearchGlyph.PRAYER -> NoorIcons.Mosque
     SearchGlyph.LOCATION -> NoorIcons.Location
     SearchGlyph.PRIVACY -> NoorIcons.Shield

@@ -30,6 +30,10 @@
     <string name="home_customize_columns">عدد الأعمدة</string>
     <string name="home_customize_labels">إظهار أسماء التطبيقات</string>
     <string name="home_customize_search_bar">شريط البحث في الأعلى</string>
+    <string name="home_customize_pages">إدارة الصفحات</string>
+    <string name="home_customize_pages_sub">رتّب الصفحات أو احذفها، أو أضف صفحة جديدة</string>
+    <string name="home_customize_gestures">الإيماءات</string>
+    <string name="home_customize_gestures_sub">اختر ما تفعله كل إيماءة على الشاشة الرئيسية</string>
     <string name="home_customize_all_settings">كل الإعدادات</string>
     <string name="shape_squircle">نور</string>
     <string name="shape_circle">دائرة</string>
@@ -48,4 +52,28 @@
     <string name="home_folder_rename">إعادة تسمية المجلد</string>
     <string name="home_folder_rename_save">حفظ الاسم</string>
     <string name="home_folder_name_hint">اسم المجلد</string>
+    <string name="home_gesture_app_missing">التطبيق المختار لهذه الإيماءة لم يعد مثبّتًا. اختر غيره من الإعدادات ← الإيماءات.</string>
+    <string name="home_gesture_failed">تعذّر تنفيذ «%1$s»</string>
+    <string name="home_pages_title">إدارة الصفحات</string>
+    <string name="home_pages_hint">اضغط صفحة لفتحها، ورتّبها بالأسهم</string>
+    <string name="home_pages_today">اليوم</string>
+    <string name="home_pages_page">الصفحة %1$s</string>
+    <string name="home_pages_page_description">%1$s، %2$s</string>
+    <string name="home_pages_open">فتح الصفحة</string>
+    <string name="home_pages_move_earlier">تقديم الصفحة %1$s</string>
+    <string name="home_pages_move_later">تأخير الصفحة %1$s</string>
+    <string name="home_pages_delete">حذف الصفحة %1$s</string>
+    <string name="home_pages_delete_title">حذف الصفحة %1$s؟</string>
+    <string name="home_pages_delete_body">ستُزال تطبيقاتها ومجلداتها من الشاشة الرئيسية فقط. تبقى مثبّتة على هاتفك، وتجدها في مكتبة التطبيقات.</string>
+    <string name="home_pages_delete_confirm">حذف</string>
+    <string name="home_pages_cancel">إلغاء</string>
+    <string name="home_pages_add">صفحة جديدة</string>
+    <plurals name="home_pages_items">
+        <item quantity="zero">فارغة</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$s عناصر</item>
+        <item quantity="many">%1$s عنصرًا</item>
+        <item quantity="other">%1$s عنصر</item>
+    </plurals>
 </resources>

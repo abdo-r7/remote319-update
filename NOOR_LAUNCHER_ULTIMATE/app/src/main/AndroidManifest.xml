@@ -93,5 +93,22 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Optional, and off until the user turns it on in Android's accessibility settings:
+             lets home gestures open the notification shade and Quick Settings and lock the
+             screen. It receives no accessibility events and cannot read the screen; only Android
+             can bind to it. See docs/PERMISSIONS.md, section 3. -->
+        <service
+            android:name=".gestures.NoorGestureService"
+            android:exported="true"
+            android:label="@string/gesture_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/noor_gesture_service" />
+        </service>
     </application>
 </manifest>

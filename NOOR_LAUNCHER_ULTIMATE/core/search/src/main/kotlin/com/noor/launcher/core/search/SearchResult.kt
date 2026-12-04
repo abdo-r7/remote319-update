@@ -19,7 +19,7 @@ enum class SearchSource(val limit: Int) {
 }
 
 /** What a result's icon shows. The UI layer maps each to one of NOOR's icons. */
-enum class SearchGlyph { SETTINGS, APPEARANCE, HOME, PRAYER, LOCATION, PRIVACY, PERFORMANCE, ABOUT, SEARCH, CALCULATOR, SHORTCUT, CONTACT, DOCUMENT, IMAGE, MEDIA, FOLDER }
+enum class SearchGlyph { SETTINGS, APPEARANCE, HOME, GESTURE, PRAYER, LOCATION, PRIVACY, PERFORMANCE, ABOUT, SEARCH, CALCULATOR, SHORTCUT, CONTACT, DOCUMENT, IMAGE, MEDIA, FOLDER }
 
 /** What opening a result does. */
 sealed interface SearchTarget {

@@ -15,6 +15,7 @@ class DestinationsTest {
             HomeDestinations.SETTINGS_PRAYER to SettingsPage.Prayer,
             HomeDestinations.SETTINGS_LOCATION to SettingsPage.Location,
             HomeDestinations.SETTINGS_APPEARANCE to SettingsPage.Appearance,
+            HomeDestinations.SETTINGS_GESTURES to SettingsPage.Gestures,
             LibraryDestinations.SEARCH_SETTINGS to SettingsPage.Search,
         ).forEach { (id, page) -> assertWithMessage(id).that(SettingsDestinations.fromId(id)).isEqualTo(page) }
     }

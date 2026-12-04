@@ -89,6 +89,8 @@ class SettingsDataSource @Inject constructor(
                 doubleTap = p.action(K.gDoubleTap, d.gestures.doubleTap),
                 longPress = p.action(K.gLongPress, d.gestures.longPress),
                 pinchIn = p.action(K.gPinch, d.gestures.pinchIn),
+                swipePastFirstPage = p.action(K.gPastFirst, d.gestures.swipePastFirstPage),
+                swipePastLastPage = p.action(K.gPastLast, d.gestures.swipePastLastPage),
                 haptics = p[K.haptics] ?: d.gestures.haptics,
             ),
             prayer = PrayerSettings(
@@ -179,6 +181,8 @@ class SettingsDataSource @Inject constructor(
             p[K.gDoubleTap] = doubleTap.id
             p[K.gLongPress] = longPress.id
             p[K.gPinch] = pinchIn.id
+            p[K.gPastFirst] = swipePastFirstPage.id
+            p[K.gPastLast] = swipePastLastPage.id
             p[K.haptics] = haptics
         }
         with(s.prayer) {
@@ -229,8 +233,13 @@ class SettingsDataSource @Inject constructor(
     private inline fun <reified E : Enum<E>> Preferences.enum(key: Preferences.Key<String>, default: E): E =
         this[key]?.let { name -> enumValues<E>().firstOrNull { it.name == name } } ?: default
 
+    /**
+     * An action this version doesn't offer falls back to the default: it was stored by an earlier
+     * version (alpha04 saved its unbuilt Control Center default), and a gesture must never lead
+     * to a feature that isn't there.
+     */
     private fun Preferences.action(key: Preferences.Key<String>, default: GestureAction): GestureAction =
-        GestureAction.fromId(this[key]) ?: default
+        GestureAction.fromId(this[key])?.takeIf(GestureAction::isOffered) ?: default
 
     private object K {
         val themeMode = stringPreferencesKey("appearance.theme")
@@ -259,6 +268,8 @@ class SettingsDataSource @Inject constructor(
         val gDoubleTap = stringPreferencesKey("gesture.double_tap")
         val gLongPress = stringPreferencesKey("gesture.long_press")
         val gPinch = stringPreferencesKey("gesture.pinch")
+        val gPastFirst = stringPreferencesKey("gesture.past_first_page")
+        val gPastLast = stringPreferencesKey("gesture.past_last_page")
         val haptics = booleanPreferencesKey("gesture.haptics")
 
         val locName = stringPreferencesKey("prayer.location.name")

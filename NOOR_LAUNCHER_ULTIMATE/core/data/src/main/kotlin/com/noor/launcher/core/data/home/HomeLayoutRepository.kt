@@ -22,6 +22,12 @@ interface HomeLayoutRepository {
     suspend fun addToDock(app: AppKey): Boolean
     suspend fun addToHome(app: AppKey, pageCapacity: Int): Int
     suspend fun remove(itemId: Long)
+
+    /**
+     * Removes [itemIds] from the home screen in one go, a folder with its contents: a whole page
+     * removed from the page overview. The apps stay installed and in the App Library.
+     */
+    suspend fun removeItems(itemIds: Collection<Long>)
     suspend fun removeApp(app: AppKey)
     suspend fun removePackage(packageName: String)
     suspend fun reorder(container: ItemContainer, orderedIds: List<Long>)
@@ -97,6 +103,19 @@ class RoomHomeLayoutRepository @Inject constructor(
         if (item.type == FOLDER) dao.deleteFolderContents(item.id)
         dao.delete(item.id)
         dao.compact(item.container, item.containerId)
+        cleanupFolders()
+        compactPages()
+    }
+
+    override suspend fun removeItems(itemIds: Collection<Long>) = transaction {
+        val ids = itemIds.toSet()
+        val targets = dao.getAll().filter { it.id in ids && it.container != FOLDER_CONTAINER }
+        if (targets.isEmpty()) return@transaction
+        targets.forEach { item ->
+            if (item.type == FOLDER) dao.deleteFolderContents(item.id)
+            dao.delete(item.id)
+        }
+        targets.map { it.container to it.containerId }.distinct().forEach { (container, id) -> dao.compact(container, id) }
         cleanupFolders()
         compactPages()
     }

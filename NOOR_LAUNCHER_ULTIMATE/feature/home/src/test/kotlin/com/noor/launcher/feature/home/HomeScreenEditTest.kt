@@ -66,7 +66,7 @@ class HomeScreenEditTest {
         onOpenLibrary = {},
         onOpenSearch = {},
         onVoiceSearch = null,
-        onCustomize = {},
+        onGesture = {},
         onPrayerCardClick = {},
         onSetLocation = {},
         onClockClick = {},

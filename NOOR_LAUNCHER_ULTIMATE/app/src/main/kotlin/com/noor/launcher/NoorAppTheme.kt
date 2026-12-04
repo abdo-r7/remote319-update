@@ -8,6 +8,7 @@ import com.noor.launcher.core.designsystem.theme.NoorTheme
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.ThemeMode
 import com.noor.launcher.core.ui.LocalAppearance
+import com.noor.launcher.core.ui.LocalHapticsEnabled
 import com.noor.launcher.core.ui.LocalIconRepository
 
 /** Whether the NOOR theme is dark for these settings. */
@@ -20,7 +21,7 @@ internal fun NoorSettings.isDarkTheme(): Boolean = when (appearance.themeMode) {
 
 /**
  * App-wide theme: NOOR tokens from the user's settings plus the shared composition locals
- * (icon renderer, appearance). [reduceMotion] already includes Battery Saver and the system
+ * (icon renderer, appearance, touch feedback). [reduceMotion] already includes Battery Saver and the system
  * "remove animations" setting.
  */
 @Composable
@@ -34,6 +35,7 @@ internal fun NoorAppTheme(
     CompositionLocalProvider(
         LocalIconRepository provides icons,
         LocalAppearance provides settings.appearance,
+        LocalHapticsEnabled provides settings.gestures.haptics,
     ) {
         NoorTheme(
             darkTheme = darkTheme,

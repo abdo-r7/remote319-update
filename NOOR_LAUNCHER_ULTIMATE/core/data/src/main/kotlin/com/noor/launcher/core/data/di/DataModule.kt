@@ -19,9 +19,11 @@ import com.noor.launcher.core.data.search.RoomSearchHistoryRepository
 import com.noor.launcher.core.data.search.SearchHistoryRepository
 import com.noor.launcher.core.data.settings.DataStoreSettingsRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
+import com.noor.launcher.core.data.system.AccessibilityGestureService
 import com.noor.launcher.core.data.system.AppActions
 import com.noor.launcher.core.data.system.DefaultAppsResolver
 import com.noor.launcher.core.data.system.DefaultHomeManager
+import com.noor.launcher.core.data.system.GestureService
 import com.noor.launcher.core.data.system.LauncherAppActions
 import com.noor.launcher.core.data.system.PackageManagerDefaultAppsResolver
 import com.noor.launcher.core.data.system.RoleDefaultHomeManager
@@ -52,6 +54,7 @@ interface DataBindingsModule {
     @Binds fun defaultApps(impl: PackageManagerDefaultAppsResolver): DefaultAppsResolver
     @Binds fun appActions(impl: LauncherAppActions): AppActions
     @Binds fun packagePresence(impl: PackageManagerPresence): PackagePresence
+    @Binds fun gestureService(impl: AccessibilityGestureService): GestureService
 }
 
 @Module

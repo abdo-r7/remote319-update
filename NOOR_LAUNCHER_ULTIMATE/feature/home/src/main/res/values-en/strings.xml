@@ -30,6 +30,10 @@
     <string name="home_customize_columns">Columns</string>
     <string name="home_customize_labels">Show app names</string>
     <string name="home_customize_search_bar">Search bar at the top</string>
+    <string name="home_customize_pages">Manage pages</string>
+    <string name="home_customize_pages_sub">Reorder or delete pages, or add a new one</string>
+    <string name="home_customize_gestures">Gestures</string>
+    <string name="home_customize_gestures_sub">Choose what each home-screen gesture does</string>
     <string name="home_customize_all_settings">All settings</string>
     <string name="shape_squircle">NOOR</string>
     <string name="shape_circle">Circle</string>
@@ -48,4 +52,24 @@
     <string name="home_folder_rename">Rename folder</string>
     <string name="home_folder_rename_save">Save name</string>
     <string name="home_folder_name_hint">Folder name</string>
+    <string name="home_gesture_app_missing">The app chosen for this gesture is no longer installed. Choose another in Settings → Gestures.</string>
+    <string name="home_gesture_failed">Couldn’t carry out “%1$s”</string>
+    <string name="home_pages_title">Manage pages</string>
+    <string name="home_pages_hint">Tap a page to open it; reorder with the arrows</string>
+    <string name="home_pages_today">Today</string>
+    <string name="home_pages_page">Page %1$s</string>
+    <string name="home_pages_page_description">%1$s, %2$s</string>
+    <string name="home_pages_open">Open page</string>
+    <string name="home_pages_move_earlier">Move page %1$s earlier</string>
+    <string name="home_pages_move_later">Move page %1$s later</string>
+    <string name="home_pages_delete">Delete page %1$s</string>
+    <string name="home_pages_delete_title">Delete page %1$s?</string>
+    <string name="home_pages_delete_body">Its apps and folders leave the home screen only. They stay installed on your phone, and you’ll find them in the App Library.</string>
+    <string name="home_pages_delete_confirm">Delete</string>
+    <string name="home_pages_cancel">Cancel</string>
+    <string name="home_pages_add">New page</string>
+    <plurals name="home_pages_items">
+        <item quantity="one">1 item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
 </resources>

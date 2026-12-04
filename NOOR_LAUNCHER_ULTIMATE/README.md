@@ -3,13 +3,13 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha04 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
-مبنية ومختبرة آليًا (273 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في
-[docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.0.0-alpha05 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+و4 (Gesture Engine) مبنية ومختبرة آليًا (358 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ
+بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
-| صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | مكتبة التطبيقات | البحث |
-|---|---|---|---|---|
-| ![اليوم](app/src/test/screenshots/home_today_morning_ar.png) | ![التطبيقات](app/src/test/screenshots/home_apps_page_ar.png) | ![الترتيب](app/src/test/screenshots/home_edit_mode_ar.png) | ![المكتبة](app/src/test/screenshots/library_categories_ar.png) | ![البحث](app/src/test/screenshots/library_search_sources_ar.png) |
+| صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
+|---|---|---|---|---|---|
+| ![اليوم](app/src/test/screenshots/home_today_morning_ar.png) | ![التطبيقات](app/src/test/screenshots/home_apps_page_ar.png) | ![الترتيب](app/src/test/screenshots/home_edit_mode_ar.png) | ![إدارة الصفحات](app/src/test/screenshots/home_page_overview_ar.png) | ![المكتبة](app/src/test/screenshots/library_categories_ar.png) | ![البحث](app/src/test/screenshots/library_search_sources_ar.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -23,10 +23,14 @@
 - **مكتبة التطبيقات:** فئات تلقائية (منها "إسلامي") يمكنك تغييرها لأي تطبيق، وقائمة أ–ي.
 - **البحث الذكي:** في التطبيقات واختصاراتها، وإعدادات نور والهاتف، وآلة حاسبة، وجهات الاتصال
   والملفات إن شغّلتها. تطبيع عربي يجد "اذكار" في "أذكار"، وكله على الجهاز بلا إنترنت.
+- **الإيماءات:** ثماني إيماءات على الرئيسية، ولكل منها إجراء تختاره: المكتبة، أو البحث، أو التخصيص،
+  أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
+  اختيارية تشرح نفسها قبل أن تشغّلها. مصممة لتترك لأندرويد وXOS إيماءاتهما.
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
-- **الإعدادات:** المظهر، والرئيسية، والصلاة والموقع، والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
+- **الإعدادات:** المظهر، والرئيسية، والإيماءات، والصلاة والموقع، والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
 - **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. ثلاث صلاحيات فقط، اثنتان منها (الموقع التقريبي
-  وجهات الاتصال) لا تُطلبان إلا عند استخدام ميزتهما ([الأسباب](docs/PERMISSIONS.md)).
+  وجهات الاتصال) لا تُطلبان إلا عند استخدام ميزتهما، وخدمة الإيماءات مطفأة حتى تشغّلها
+  ([الأسباب](docs/PERMISSIONS.md)).
 - **نظام تصميم محروس:** تباين نص مقيس (WCAG 2.2، ‏4.5:1 على كل سطح)، ولقطات بخط حتى 200%
   وبالإنجليزية، وكتالوج مكونات، واختبار يمنع أي لون أو خط أو حركة خارج الرموز ([DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)).
 
@@ -71,7 +75,7 @@ HOT 60 Pro (Android 15 / XOS 15).
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
 Room and DataStore, split into 14 modules. It has no internet permission, no ads and no analytics.
 
-Version 1.0.0-alpha04 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha05 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -90,5 +94,13 @@ And Phase 3, App Library & Search:
   and, only if the user turns them on, contacts and files from folders they pick,
 - a test that fails if the release build asks for a permission that is not documented.
 
-All 273 automated tests pass. On-device QA is pending. Start with
+And Phase 4, Gesture Engine:
+- eight home gestures (swipe up, swipe down, two-finger swipe down, double tap, long press, pinch,
+  and a swipe past the first or last page), each set to an action or an app,
+- a page manager opened by pinching,
+- an optional accessibility service that only opens the notification shade or Quick Settings or
+  locks the screen; it reads nothing on screen, and NOOR explains it before the user turns it on,
+- gestures that leave Android's and XOS's own gestures alone (status bar, Home, Back, three fingers).
+
+All 358 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
