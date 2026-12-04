@@ -1,6 +1,7 @@
 package com.noor.launcher.feature.settings
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,6 +21,9 @@ import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.PrayerLocation
 import com.noor.launcher.core.model.PrayerMethod
+import com.noor.launcher.core.search.contacts.ContactsDirectory
+import com.noor.launcher.core.search.files.SearchFolder
+import com.noor.launcher.core.search.files.SearchFolders
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +31,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,6 +49,9 @@ data class SettingsUiState(
     val cities: List<City> = emptyList(),
     val cityQuery: String = "",
     val locating: Boolean = false,
+    /** Whether the user has allowed reading contacts: search uses them only with this and the switch on. */
+    val contactsAllowed: Boolean = false,
+    val searchFolders: List<SearchFolder> = emptyList(),
 )
 
 sealed interface SettingsEvent {
@@ -52,6 +61,8 @@ sealed interface SettingsEvent {
     data object LocationUnavailable : SettingsEvent
     data object Cleared : SettingsEvent
     data object InvalidInput : SettingsEvent
+    data object ContactsPermissionDenied : SettingsEvent
+    data object FolderNotKept : SettingsEvent
 }
 
 @HiltViewModel
@@ -63,12 +74,15 @@ class SettingsViewModel @Inject constructor(
     private val usage: UsageRepository,
     private val searchHistory: SearchHistoryRepository,
     private val defaultHome: DefaultHomeManager,
+    private val contactsDirectory: ContactsDirectory,
+    private val searchFolders: SearchFolders,
 ) : ViewModel() {
 
     private val isDefault = MutableStateFlow(defaultHome.isDefaultHome())
     private val allCities = MutableStateFlow<List<City>>(emptyList())
     private val cityQuery = MutableStateFlow("")
     private val locating = MutableStateFlow(false)
+    private val contactsAllowed = MutableStateFlow(contactsDirectory.canRead())
     private val events = Channel<SettingsEvent>(Channel.BUFFERED)
     val settingsEvents: Flow<SettingsEvent> = events.receiveAsFlow()
 
@@ -81,7 +95,12 @@ class SettingsViewModel @Inject constructor(
         (if (n.isBlank()) cities else cities.filter { it.searchKey.contains(n) }) to q
     }
 
-    val uiState: StateFlow<SettingsUiState> = combine(
+    private val folders: Flow<List<SearchFolder>> = settingsRepository.settings
+        .map { it.search.fileFolders }
+        .distinctUntilChanged()
+        .map { searchFolders.describe(it) }
+
+    private val base: Flow<SettingsUiState> = combine(
         settingsRepository.settings, isDefault, hiddenApps, cityResults, locating,
     ) { settings, default, hiddenList, (cities, q), busy ->
         SettingsUiState(
@@ -93,10 +112,16 @@ class SettingsViewModel @Inject constructor(
             cityQuery = q,
             locating = busy,
         )
+    }
+
+    val uiState: StateFlow<SettingsUiState> = combine(base, contactsAllowed, folders) { state, allowed, chosen ->
+        state.copy(contactsAllowed = allowed, searchFolders = chosen)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
-    fun refreshDefaultHome() {
+    /** Re-reads what can change outside NOOR: the default home app and the contacts permission. */
+    fun refreshSystemState() {
         isDefault.value = defaultHome.isDefaultHome()
+        contactsAllowed.value = contactsDirectory.canRead()
     }
 
     fun defaultHomeIntent(): Intent = defaultHome.requestRoleIntent() ?: defaultHome.homeSettingsIntent()
@@ -165,6 +190,35 @@ class SettingsViewModel @Inject constructor(
             usage.clear()
             events.send(SettingsEvent.Cleared)
         }
+    }
+
+    /**
+     * Turns contacts in search on or off. The screen asks for the permission first, and only when
+     * turning it on; without the permission the switch stays off.
+     */
+    fun setContactsSearch(enabled: Boolean) {
+        val allowed = contactsDirectory.canRead()
+        contactsAllowed.value = allowed
+        if (enabled && !allowed) {
+            events.trySend(SettingsEvent.ContactsPermissionDenied)
+            return
+        }
+        update { it.copy(search = it.search.copy(contacts = enabled)) }
+    }
+
+    /** Adds a folder the user picked in the system folder picker, and turns file search on. */
+    fun addSearchFolder(tree: Uri) {
+        if (!searchFolders.keep(tree)) {
+            events.trySend(SettingsEvent.FolderNotKept)
+            return
+        }
+        update { s -> s.copy(search = s.search.copy(files = true, fileFolders = (s.search.fileFolders + tree.toString()).distinct())) }
+    }
+
+    /** Removes a folder from search and gives back NOOR's access to it. */
+    fun removeSearchFolder(folder: SearchFolder) {
+        searchFolders.release(folder.uri)
+        update { s -> s.copy(search = s.search.copy(fileFolders = s.search.fileFolders - folder.uri)) }
     }
 
     fun clearSearchHistory() {

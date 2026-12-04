@@ -8,6 +8,7 @@ data class NoorSettings(
     val prayer: PrayerSettings = PrayerSettings(),
     val privacy: PrivacySettings = PrivacySettings(),
     val performance: PerformanceSettings = PerformanceSettings(),
+    val search: SearchSettings = SearchSettings(),
     val onboardingCompleted: Boolean = false,
 )
 
@@ -73,6 +74,20 @@ data class PrivacySettings(
     val recordUsageForSuggestions: Boolean = true,
     val keepSearchHistory: Boolean = true,
     val requireAuthForHiddenApps: Boolean = true,
+)
+
+/**
+ * Where NOOR's search looks besides the apps. Sources holding the user's own data (contacts,
+ * files) start off: the user turns them on, and only then is asked for access.
+ */
+data class SearchSettings(
+    val settings: Boolean = true,
+    val calculator: Boolean = true,
+    val shortcuts: Boolean = true,
+    val contacts: Boolean = false,
+    val files: Boolean = false,
+    /** Folders the user picked for file search, as document-tree URIs. */
+    val fileFolders: List<String> = emptyList(),
 )
 
 enum class RefreshRateMode {

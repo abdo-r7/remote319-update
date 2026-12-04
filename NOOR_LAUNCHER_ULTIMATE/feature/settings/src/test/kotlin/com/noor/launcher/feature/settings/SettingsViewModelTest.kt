@@ -1,5 +1,7 @@
 package com.noor.launcher.feature.settings
 
+import android.app.Application
+import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
@@ -8,6 +10,10 @@ import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.PrayerMethod
 import com.noor.launcher.core.model.ThemeMode
+import com.noor.launcher.core.search.contacts.Contact
+import com.noor.launcher.core.search.contacts.ContactsDirectory
+import com.noor.launcher.core.search.files.SearchFolder
+import com.noor.launcher.core.search.files.SearchFolders
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
@@ -38,16 +44,70 @@ class SettingsViewModelTest {
     private val hidden = FakeHiddenAppsRepository()
     private val usage = FakeUsageRepository()
     private val history = FakeSearchHistoryRepository()
+    private val contacts = FakeContacts()
+    private val context: Application = ApplicationProvider.getApplicationContext()
+
+    private class FakeContacts(var allowed: Boolean = false) : ContactsDirectory {
+        override fun canRead() = allowed
+        override suspend fun contacts(): List<Contact> = emptyList()
+        override fun forget() = Unit
+    }
 
     private fun viewModel() = SettingsViewModel(
         settingsRepository = settings,
-        locationRepository = LocationRepository(ApplicationProvider.getApplicationContext(), Dispatchers.Unconfined),
+        locationRepository = LocationRepository(context, Dispatchers.Unconfined),
         apps = apps,
         hidden = hidden,
         usage = usage,
         searchHistory = history,
         defaultHome = FakeDefaultHomeManager(isDefault = true),
+        contactsDirectory = contacts,
+        searchFolders = SearchFolders(context, Dispatchers.Unconfined),
     )
+
+    @Test
+    fun `contacts search turns on only with the permission, which the user can also give later`() = runTest {
+        val vm = viewModel()
+        vm.settingsEvents.test {
+            // The user declined the system dialog: the switch stays off and they are told why.
+            vm.setContactsSearch(true)
+            assertThat(awaitItem()).isEqualTo(SettingsEvent.ContactsPermissionDenied)
+        }
+        assertThat(settings.current.search.contacts).isFalse()
+
+        vm.uiState.test {
+            assertThat(awaitItem().contactsAllowed).isFalse()
+            contacts.allowed = true // Allowed later, from the system's app settings.
+            vm.refreshSystemState()
+            assertThat(awaitUntil { it.contactsAllowed }.settings.search.contacts).isFalse()
+            vm.setContactsSearch(true)
+            assertThat(awaitUntil { it.settings.search.contacts }.contactsAllowed).isTrue()
+            vm.setContactsSearch(false)
+            awaitUntil { !it.settings.search.contacts }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `a picked folder is kept for search, and removing it gives the access back`() = runTest {
+        val vm = viewModel()
+        val tree = DocumentsContract.buildTreeDocumentUri("com.android.externalstorage.documents", "primary:Documents/Work")
+        vm.uiState.test {
+            vm.addSearchFolder(tree)
+            val added = awaitUntil { it.searchFolders.isNotEmpty() }
+            assertThat(added.settings.search.files).isTrue()
+            assertThat(added.settings.search.fileFolders).containsExactly(tree.toString())
+            // The folder's app is not running in the test, so the name comes from its path.
+            assertThat(added.searchFolders).containsExactly(SearchFolder(tree.toString(), "Work", readable = true))
+            assertThat(context.contentResolver.persistedUriPermissions.map { it.uri }).containsExactly(tree)
+
+            vm.addSearchFolder(tree) // Picking it again does not list it twice.
+            vm.removeSearchFolder(added.searchFolders.single())
+            assertThat(awaitUntil { it.searchFolders.isEmpty() }.settings.search.fileFolders).isEmpty()
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertThat(context.contentResolver.persistedUriPermissions).isEmpty()
+    }
 
     @Test
     fun `manual coordinates typed in Arabic digits are saved`() = runTest {

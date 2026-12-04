@@ -31,6 +31,7 @@ import com.noor.launcher.core.model.PrayerOffsets
 import com.noor.launcher.core.model.PrayerSettings
 import com.noor.launcher.core.model.PrivacySettings
 import com.noor.launcher.core.model.RefreshRateMode
+import com.noor.launcher.core.model.SearchSettings
 import com.noor.launcher.core.model.ThemeMode
 import com.noor.launcher.core.model.WallpaperMode
 import kotlinx.coroutines.flow.Flow
@@ -121,6 +122,14 @@ class SettingsDataSource @Inject constructor(
                 refreshRateMode = p.enum(K.refreshRate, d.performance.refreshRateMode),
                 reduceMotion = p[K.reduceMotion] ?: d.performance.reduceMotion,
             ),
+            search = SearchSettings(
+                settings = p[K.searchSettings] ?: d.search.settings,
+                calculator = p[K.searchCalculator] ?: d.search.calculator,
+                shortcuts = p[K.searchShortcuts] ?: d.search.shortcuts,
+                contacts = p[K.searchContacts] ?: d.search.contacts,
+                files = p[K.searchFiles] ?: d.search.files,
+                fileFolders = p[K.searchFolders]?.sorted() ?: d.search.fileFolders,
+            ),
             onboardingCompleted = p[K.onboarding] ?: false,
         )
     }
@@ -206,6 +215,14 @@ class SettingsDataSource @Inject constructor(
             p[K.refreshRate] = refreshRateMode.name
             p[K.reduceMotion] = reduceMotion
         }
+        with(s.search) {
+            p[K.searchSettings] = settings
+            p[K.searchCalculator] = calculator
+            p[K.searchShortcuts] = shortcuts
+            p[K.searchContacts] = contacts
+            p[K.searchFiles] = files
+            p[K.searchFolders] = fileFolders.toSet()
+        }
         p[K.onboarding] = s.onboardingCompleted
     }
 
@@ -272,6 +289,13 @@ class SettingsDataSource @Inject constructor(
 
         val refreshRate = stringPreferencesKey("performance.refresh_rate")
         val reduceMotion = booleanPreferencesKey("performance.reduce_motion")
+
+        val searchSettings = booleanPreferencesKey("search.settings")
+        val searchCalculator = booleanPreferencesKey("search.calculator")
+        val searchShortcuts = booleanPreferencesKey("search.shortcuts")
+        val searchContacts = booleanPreferencesKey("search.contacts")
+        val searchFiles = booleanPreferencesKey("search.files")
+        val searchFolders = stringSetPreferencesKey("search.file_folders")
 
         val onboarding = booleanPreferencesKey("onboarding.completed")
     }

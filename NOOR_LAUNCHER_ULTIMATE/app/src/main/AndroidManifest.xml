@@ -3,10 +3,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Every permission is listed with its reason in docs/PERMISSIONS.md. NOOR requests no
-         internet access, no contacts, no storage and no background location in this version. -->
+         internet access, no storage and no background location in this version. -->
 
     <!-- Prayer times: one coarse fix, only after the user taps "Use my location". -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Contacts in search: asked only when the user turns that source on in Search settings.
+         Kept only in memory while that source is on; never saved or sent. Search works without it. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Lets "Uninstall" in NOOR's app menu open the system uninstall confirmation. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 

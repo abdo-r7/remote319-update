@@ -346,6 +346,84 @@ object NoorIcons {
             }
         }
     }
+
+    // Search results: contacts, files and quick answers.
+    val Person by lazy {
+        icon("Person") {
+            stroke {
+                circle(12f, 8.5f, 3.6f)
+                moveTo(5f, 20f); curveTo(5.6f, 16.2f, 8.4f, 14f, 12f, 14f); curveTo(15.6f, 14f, 18.4f, 16.2f, 19f, 20f)
+            }
+        }
+    }
+    val Phone by lazy {
+        icon("Phone") {
+            stroke {
+                moveTo(6.6f, 3.5f); lineTo(9.3f, 3.9f); lineTo(10.4f, 8.1f); lineTo(8.4f, 9.6f)
+                curveTo(9.5f, 12f, 11.9f, 14.5f, 14.4f, 15.6f); lineTo(15.9f, 13.6f); lineTo(20.1f, 14.7f); lineTo(20.5f, 17.4f)
+                curveTo(20.5f, 19.2f, 19.1f, 20.5f, 17.4f, 20.5f); curveTo(10.3f, 20.1f, 3.9f, 13.7f, 3.5f, 6.6f)
+                curveTo(3.5f, 4.9f, 4.8f, 3.5f, 6.6f, 3.5f); close()
+            }
+        }
+    }
+    val Message by lazy {
+        icon("Message") {
+            stroke {
+                moveTo(6.5f, 4.5f); horizontalLineTo(17.5f); arcToRelative(2.5f, 2.5f, 0f, false, true, 2.5f, 2.5f); verticalLineTo(13.5f)
+                arcToRelative(2.5f, 2.5f, 0f, false, true, -2.5f, 2.5f); horizontalLineTo(11.5f); lineTo(7.5f, 19.8f); verticalLineTo(16f)
+                horizontalLineTo(6.5f); arcToRelative(2.5f, 2.5f, 0f, false, true, -2.5f, -2.5f); verticalLineTo(7f)
+                arcToRelative(2.5f, 2.5f, 0f, false, true, 2.5f, -2.5f); close()
+            }
+        }
+    }
+    val Document by lazy {
+        icon("Document") {
+            stroke {
+                moveTo(7f, 3f); horizontalLineTo(13.5f); lineTo(18.5f, 8f); verticalLineTo(19.5f)
+                arcToRelative(1.5f, 1.5f, 0f, false, true, -1.5f, 1.5f); horizontalLineTo(7f)
+                arcToRelative(1.5f, 1.5f, 0f, false, true, -1.5f, -1.5f); verticalLineTo(4.5f)
+                arcToRelative(1.5f, 1.5f, 0f, false, true, 1.5f, -1.5f); close()
+                moveTo(13.5f, 3f); verticalLineTo(8f); horizontalLineTo(18.5f)
+                line(8.5f, 12.5f, 15.5f, 12.5f); line(8.5f, 16f, 15.5f, 16f)
+            }
+        }
+    }
+    val Calculator by lazy {
+        icon("Calculator") {
+            stroke { roundRect(5.5f, 3f, 18.5f, 21f, 2f); roundRect(8f, 5.5f, 16f, 9f, 0.8f) }
+            fill {
+                circle(9f, 12.8f, 1f); circle(12f, 12.8f, 1f); circle(15f, 12.8f, 1f)
+                circle(9f, 16.8f, 1f); circle(12f, 16.8f, 1f); circle(15f, 16.8f, 1f)
+            }
+        }
+    }
+    val Image by lazy {
+        icon("Image") {
+            stroke {
+                roundRect(3.5f, 5f, 20.5f, 19f, 2f)
+                circle(8.5f, 9.5f, 1.6f)
+                moveTo(4f, 17f); lineTo(9.5f, 12f); lineTo(13f, 15f); lineTo(15.5f, 12.5f); lineTo(20f, 16.5f)
+            }
+        }
+    }
+    val Play by lazy {
+        icon("Play") { stroke { circle(12f, 12f, 9f); moveTo(10f, 8.5f); lineTo(15.5f, 12f); lineTo(10f, 15.5f); close() } }
+    }
+    val Bolt by lazy {
+        icon("Bolt") {
+            stroke { moveTo(13f, 3f); lineTo(5.5f, 13.5f); horizontalLineTo(11.5f); lineTo(10.5f, 21f); lineTo(18.5f, 10f); horizontalLineTo(12.5f); close() }
+        }
+    }
+    val Copy by lazy {
+        icon("Copy") {
+            stroke {
+                roundRect(8.5f, 8.5f, 19.5f, 19.5f, 2f)
+                moveTo(15.5f, 8.5f); verticalLineTo(6f); arcToRelative(1.5f, 1.5f, 0f, false, false, -1.5f, -1.5f); horizontalLineTo(6f)
+                arcToRelative(1.5f, 1.5f, 0f, false, false, -1.5f, 1.5f); verticalLineTo(14f)
+                arcToRelative(1.5f, 1.5f, 0f, false, false, 1.5f, 1.5f); horizontalLineTo(8.5f)
+            }
+        }
+    }
 }
 
 private class IconScope(private val builder: ImageVector.Builder) {

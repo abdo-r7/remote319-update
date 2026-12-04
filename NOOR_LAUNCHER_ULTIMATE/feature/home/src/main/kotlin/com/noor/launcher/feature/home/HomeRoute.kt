@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +29,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.designsystem.icon.NoorIcons
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.ui.AppActionsSheet
 import com.noor.launcher.core.ui.R as UiR
@@ -155,8 +157,18 @@ fun HomeRoute(
 
     HomeScreen(state, callbacks, homePressSignal, modifier, editing = editing, edit = edit)
 
+    val menuApp = menu?.first
+    val menuShortcuts by produceState(emptyList<AppShortcut>(), menuApp) {
+        value = menuApp?.let { viewModel.shortcutsFor(it) }.orEmpty()
+    }
     menu?.let { (app, entry, surface) ->
-        AppActionsSheet(app, actionsFor(app, entry, surface, viewModel, context, onEdit = { editing = true }), onDismiss = { menu = null })
+        AppActionsSheet(
+            app = app,
+            actions = actionsFor(app, entry, surface, viewModel, context, onEdit = { editing = true }),
+            onDismiss = { menu = null },
+            shortcuts = menuShortcuts,
+            onShortcut = viewModel::launchShortcut,
+        )
     }
     openFolder?.let { folder ->
         val live = state.pages.flatten().filterIsInstance<HomeEntry.Folder>().firstOrNull { it.itemId == folder.itemId }

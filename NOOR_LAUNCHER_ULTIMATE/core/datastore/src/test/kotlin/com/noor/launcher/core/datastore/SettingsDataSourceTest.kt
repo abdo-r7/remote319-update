@@ -12,6 +12,7 @@ import com.noor.launcher.core.model.NumeralStyle
 import com.noor.launcher.core.model.Prayer
 import com.noor.launcher.core.model.PrayerLocation
 import com.noor.launcher.core.model.PrayerMethod
+import com.noor.launcher.core.model.SearchSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -65,6 +66,20 @@ class SettingsDataSourceTest {
         assertThat(s.prayer.hijriAdjustmentDays).isEqualTo(-1)
         assertThat(s.prayer.alerts.enabled).containsExactly(Prayer.FAJR)
         assertThat(s.onboardingCompleted).isTrue()
+    }
+
+    @Test
+    fun `search sources holding personal data start off, and every source round-trips`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        val fresh = ds.settings.first().search
+        assertThat(fresh.contacts).isFalse()
+        assertThat(fresh.files).isFalse()
+        assertThat(fresh.fileFolders).isEmpty()
+
+        val folders = listOf("content://docs/tree/primary%3ADocuments", "content://docs/tree/primary%3ADownload")
+        val chosen = SearchSettings(settings = false, calculator = false, shortcuts = false, contacts = true, files = true, fileFolders = folders)
+        ds.update { it.copy(search = chosen) }
+        assertThat(ds.settings.first().search).isEqualTo(chosen)
     }
 
     @Test

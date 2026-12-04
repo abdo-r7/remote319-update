@@ -28,6 +28,7 @@ include(":core:database")
 include(":core:datastore")
 include(":core:data")
 include(":core:islamic")
+include(":core:search")
 include(":core:testing")
 
 // Features

@@ -55,6 +55,10 @@ class AdaptiveScreenshotTest {
         captureRoboImage("src/test/screenshots/$name.png") { Themed { Library(state) } }
     }
 
+    private fun search(name: String, english: Boolean = false) {
+        captureRoboImage("src/test/screenshots/$name.png") { Themed { Library(Searches.notes(english)) } }
+    }
+
     private fun settings(name: String, page: SettingsPage) {
         val vm = settingsViewModel(prayerSettings)
         captureRoboImage("src/test/screenshots/$name.png") {
@@ -75,6 +79,9 @@ class AdaptiveScreenshotTest {
 
     @Test @Config(fontScale = 2.0f)
     fun library_categories_font200() = library("library_categories_font200_ar")
+
+    @Test @Config(fontScale = 2.0f)
+    fun library_search_font200() = search("library_search_sources_font200_ar")
 
     @Test @Config(fontScale = 2.0f)
     fun settings_main_font200() = settings("settings_main_font200_ar", SettingsPage.Main)
@@ -108,7 +115,18 @@ class AdaptiveScreenshotTest {
     fun library_categories_english() = library("library_categories_en", english = true)
 
     @Test @Config(qualifiers = "en-rUS-w408dp-h907dp-xxhdpi")
+    fun library_search_english() = search("library_search_sources_en", english = true)
+
+    @Test @Config(qualifiers = "en-rUS-w408dp-h907dp-xxhdpi")
     fun settings_main_english() = settings("settings_main_en", SettingsPage.Main)
+
+    @Test @Config(qualifiers = "en-rUS-w408dp-h907dp-xxhdpi")
+    fun settings_search_english() {
+        val vm = settingsViewModel(Searches.settings, listOf(Searches.documents))
+        captureRoboImage("src/test/screenshots/settings_search_en.png") {
+            Themed(Searches.settings) { SettingsRoute(startPage = SettingsPage.Search, appVersion = Shots.VERSION, onFinish = {}, viewModel = vm) }
+        }
+    }
 
     @Test @Config(qualifiers = "en-rUS-w408dp-h907dp-xxhdpi")
     fun settings_prayer_english() = settings("settings_prayer_en", SettingsPage.Prayer)

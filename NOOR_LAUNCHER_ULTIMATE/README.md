@@ -3,12 +3,13 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha03 — المرحلتان 1 (Core Launcher) و2 (Design System) مبنيتان ومختبرتان آليًا
-(188 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.0.0-alpha04 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+مبنية ومختبرة آليًا (273 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في
+[docs/TESTING.md](docs/TESTING.md).
 
-| صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | مكتبة التطبيقات |
-|---|---|---|---|
-| ![اليوم](app/src/test/screenshots/home_today_morning_ar.png) | ![التطبيقات](app/src/test/screenshots/home_apps_page_ar.png) | ![الترتيب](app/src/test/screenshots/home_edit_mode_ar.png) | ![المكتبة](app/src/test/screenshots/library_categories_ar.png) |
+| صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | مكتبة التطبيقات | البحث |
+|---|---|---|---|---|
+| ![اليوم](app/src/test/screenshots/home_today_morning_ar.png) | ![التطبيقات](app/src/test/screenshots/home_apps_page_ar.png) | ![الترتيب](app/src/test/screenshots/home_edit_mode_ar.png) | ![المكتبة](app/src/test/screenshots/library_categories_ar.png) | ![البحث](app/src/test/screenshots/library_search_sources_ar.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -19,10 +20,13 @@
   فلكي حقيقي على الجهاز)، وجدول الغد بعد العشاء، واقتراحات محلية حسب عادتك.
 - **صفحات وشريط سفلي ومجلدات:** ترتيب بالسحب والإفلات بين الخلايا والصفحات والشريط، ومجلدات
   بإفلات تطبيق فوق آخر، وإعادة تسمية، وبدائل كاملة لـ TalkBack.
-- **مكتبة التطبيقات:** فئات تلقائية (منها "إسلامي")، وقائمة أ–ي، وبحث عربي ذكي فوري بلا إنترنت.
+- **مكتبة التطبيقات:** فئات تلقائية (منها "إسلامي") يمكنك تغييرها لأي تطبيق، وقائمة أ–ي.
+- **البحث الذكي:** في التطبيقات واختصاراتها، وإعدادات نور والهاتف، وآلة حاسبة، وجهات الاتصال
+  والملفات إن شغّلتها. تطبيع عربي يجد "اذكار" في "أذكار"، وكله على الجهاز بلا إنترنت.
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
 - **الإعدادات:** المظهر، والرئيسية، والصلاة والموقع، والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
-- **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. صلاحيتان فقط ([الأسباب](docs/PERMISSIONS.md)).
+- **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. ثلاث صلاحيات فقط، اثنتان منها (الموقع التقريبي
+  وجهات الاتصال) لا تُطلبان إلا عند استخدام ميزتهما ([الأسباب](docs/PERMISSIONS.md)).
 - **نظام تصميم محروس:** تباين نص مقيس (WCAG 2.2، ‏4.5:1 على كل سطح)، ولقطات بخط حتى 200%
   وبالإنجليزية، وكتالوج مكونات، واختبار يمنع أي لون أو خط أو حركة خارج الرموز ([DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)).
 
@@ -65,9 +69,9 @@ Arabic (SIL OFL 1.1). المدن والمناطق الزمنية: IANA tzdata (�
 HOT 60 Pro (Android 15 / XOS 15).
 
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
-Room and DataStore, split into 13 modules. It has no internet permission, no ads and no analytics.
+Room and DataStore, split into 14 modules. It has no internet permission, no ads and no analytics.
 
-Version 1.0.0-alpha03 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha04 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -80,5 +84,11 @@ It also delivers Phase 2, Design System:
 - a component catalog in debug builds,
 - a test that keeps raw colours, sizes, shapes and animations out of the screens.
 
-All 188 automated tests pass. On-device QA is pending. Start with
+And Phase 3, App Library & Search:
+- changing an app's category,
+- one search field for apps and their shortcuts, NOOR's and the phone's settings, a calculator,
+  and, only if the user turns them on, contacts and files from folders they pick,
+- a test that fails if the release build asks for a permission that is not documented.
+
+All 273 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

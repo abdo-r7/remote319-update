@@ -7,8 +7,10 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.noor.launcher.core.common.time.TimeSource
+import com.noor.launcher.core.data.apps.AppCategoryOverrides
 import com.noor.launcher.core.data.apps.AppsRepository
 import com.noor.launcher.core.data.apps.HiddenAppsRepository
+import com.noor.launcher.core.data.apps.ShortcutsRepository
 import com.noor.launcher.core.data.home.HomeGrid
 import com.noor.launcher.core.data.home.HomeLayoutRepository
 import com.noor.launcher.core.data.search.SearchHistoryRepository
@@ -17,7 +19,10 @@ import com.noor.launcher.core.data.system.AppActions
 import com.noor.launcher.core.data.usage.UsageRepository
 import com.noor.launcher.core.model.AppCategory
 import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.LauncherApp
+import com.noor.launcher.core.search.SearchEngine
+import com.noor.launcher.core.search.SearchSection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -26,12 +31,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import javax.inject.Inject
 
@@ -46,7 +54,10 @@ data class AppLibraryUiState(
     val categories: List<CategoryGroup> = emptyList(),
     val letters: List<LetterGroup> = emptyList(),
     val recents: List<LauncherApp> = emptyList(),
+    /** Apps matching the query, best first. */
     val results: List<LauncherApp> = emptyList(),
+    /** Everything the query found, apps and other sources, in the order shown. */
+    val searchBlocks: List<SearchBlock> = emptyList(),
     val newApps: Set<AppKey> = emptySet(),
     val history: List<String> = emptyList(),
     val columns: Int = 4,
@@ -59,6 +70,7 @@ sealed interface LibraryEvent {
     data class AddedToHome(val label: String) : LibraryEvent
     data class AddedToDock(val label: String) : LibraryEvent
     data class Hidden(val label: String) : LibraryEvent
+    data class CategoryChanged(val label: String, val category: AppCategory) : LibraryEvent
 }
 
 @HiltViewModel
@@ -72,6 +84,9 @@ class AppLibraryViewModel @Inject constructor(
     private val history: SearchHistoryRepository,
     private val time: TimeSource,
     private val grid: HomeGrid,
+    private val categoryOverrides: AppCategoryOverrides,
+    private val shortcuts: ShortcutsRepository,
+    private val engine: SearchEngine,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -90,7 +105,17 @@ class AppLibraryViewModel @Inject constructor(
 
     private data class Controls(val query: String, val mode: LibraryMode, val expanded: AppCategory?)
 
-    val uiState: StateFlow<AppLibraryUiState> = combine(
+    /** What the other sources found, and for which query: they answer a moment after the apps. */
+    private data class Found(val query: String, val sections: List<SearchSection>)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val found: StateFlow<Found> = query
+        .mapLatest { q -> Found(q, engine.search(q)) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Found("", emptyList()))
+
+    private class Base(val state: AppLibraryUiState, val matches: List<AppMatch>)
+
+    private val base: Flow<Base> = combine(
         visibleApps,
         combine(query, mode, expanded) { q, m, e -> Controls(q, m, e) },
         recents,
@@ -99,7 +124,8 @@ class AppLibraryViewModel @Inject constructor(
     ) { (list, loaded), controls, recentKeys, historyList, settings ->
         val byKey = list.associateBy { it.key }
         val newSince = time.now().minus(NEW_APP_WINDOW).toInstant().toEpochMilli()
-        AppLibraryUiState(
+        val matches = AppSearch.rankedSearch(list, controls.query)
+        val state = AppLibraryUiState(
             isLoading = !loaded,
             query = controls.query,
             mode = controls.mode,
@@ -107,13 +133,26 @@ class AppLibraryViewModel @Inject constructor(
             categories = AppSearch.categoryGroups(list),
             letters = AppSearch.letterGroups(list),
             recents = recentKeys.mapNotNull(byKey::get),
-            results = AppSearch.search(list, controls.query),
+            results = matches.map { it.app },
             newApps = list.filter { it.firstInstallTime >= newSince && it.lastUpdateTime == it.firstInstallTime }.map { it.key }.toSet(),
             history = historyList,
             columns = settings.home.gridColumns,
             showLabels = settings.appearance.showLabels,
         )
+        Base(state, matches)
+    }
+
+    // While the other sources catch up with a new letter, their previous results stay on screen
+    // rather than flickering away; "go" waits for the current ones (see topHit).
+    val uiState: StateFlow<AppLibraryUiState> = combine(base, found) { b, f ->
+        val sections = if (b.state.query.isBlank()) emptyList() else f.sections
+        b.state.copy(searchBlocks = SearchLayout.arrange(b.matches, sections).blocks)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppLibraryUiState())
+
+    /** Reads ahead for the sources that need it (contacts, files), as the library opens. */
+    fun onOpen() {
+        viewModelScope.launch { engine.prepare() }
+    }
 
     fun onQueryChange(value: String) {
         query.value = value
@@ -139,11 +178,24 @@ class AppLibraryViewModel @Inject constructor(
         if (!appActions.launch(app.key, bounds, options)) events.trySend(LibraryEvent.LaunchFailed(app.label))
     }
 
-    /** IME "go": opens the best match, if any. */
-    fun launchTopResult(options: Bundle?): Boolean {
-        val top = uiState.value.results.firstOrNull() ?: return false
-        launch(top, null, options)
-        return true
+    /** The shortcuts on [app]'s icon; none while NOOR is not the default home app. */
+    suspend fun shortcutsFor(app: LauncherApp): List<AppShortcut> = shortcuts.shortcutsFor(app.key)
+
+    fun launchShortcut(shortcut: AppShortcut) {
+        if (query.value.isNotBlank()) viewModelScope.launch { history.record(query.value) }
+        if (!shortcuts.launch(shortcut)) events.trySend(LibraryEvent.LaunchFailed(shortcut.menuLabel))
+    }
+
+    /**
+     * What "go" opens for the current query: the first thing shown once every source has
+     * answered. A source slower than [GO_WAIT_MS] is left out rather than keeping the user waiting.
+     */
+    suspend fun topHit(): TopHit? {
+        val q = query.value
+        if (q.isBlank()) return null
+        val sections = withTimeoutOrNull(GO_WAIT_MS) { found.first { it.query == q } }?.sections.orEmpty()
+        val (list, _) = visibleApps.first()
+        return SearchLayout.arrange(AppSearch.rankedSearch(list, q), sections).topHit
     }
 
     fun recordQuery() = viewModelScope.launch { history.record(query.value) }
@@ -163,6 +215,16 @@ class AppLibraryViewModel @Inject constructor(
         events.send(LibraryEvent.Hidden(app.label))
     }
 
+    /**
+     * Moves the app (every activity of its package) to [category]. `null`, or NOOR's own
+     * category, removes the user's choice, so later improvements to the automatic one apply.
+     */
+    fun setCategory(app: LauncherApp, category: AppCategory?) = viewModelScope.launch {
+        val chosen = category?.takeIf { it != app.automaticCategory }
+        categoryOverrides.set(app.packageName, chosen)
+        events.send(LibraryEvent.CategoryChanged(app.label, chosen ?: app.automaticCategory))
+    }
+
     fun openAppInfo(app: LauncherApp) {
         appActions.openAppInfo(app.key)
     }
@@ -173,6 +235,7 @@ class AppLibraryViewModel @Inject constructor(
     companion object {
         const val RECENTS = 8
         const val HISTORY = 6
+        const val GO_WAIT_MS = 400L
         val NEW_APP_WINDOW: Duration = Duration.ofDays(7)
     }
 }

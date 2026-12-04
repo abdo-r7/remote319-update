@@ -7,9 +7,11 @@ import com.noor.launcher.core.model.AppCategory
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.PrivacySettings
 import com.noor.launcher.core.testing.FakeAppActions
+import com.noor.launcher.core.testing.FakeAppCategoryOverrides
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeHomeLayoutRepository
+import com.noor.launcher.core.testing.FakeShortcutsRepository
 import com.noor.launcher.core.testing.FakeSearchHistoryRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
 import com.noor.launcher.core.testing.FakeTimeSource
@@ -17,6 +19,16 @@ import com.noor.launcher.core.testing.FakeUsageRepository
 import com.noor.launcher.core.testing.MainDispatcherRule
 import com.noor.launcher.core.testing.awaitUntil
 import com.noor.launcher.core.testing.testApp
+import com.noor.launcher.core.testing.testShortcut
+import com.noor.launcher.core.common.text.MatchRank
+import com.noor.launcher.core.search.SearchEngine
+import com.noor.launcher.core.search.SearchGlyph
+import com.noor.launcher.core.search.SearchProvider
+import com.noor.launcher.core.search.SearchQuery
+import com.noor.launcher.core.search.SearchResult
+import com.noor.launcher.core.search.SearchSource
+import com.noor.launcher.core.search.SearchTarget
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -36,9 +48,30 @@ class AppLibraryViewModelTest {
     private val history = FakeSearchHistoryRepository()
     private val layout = FakeHomeLayoutRepository()
     private val actions = FakeAppActions()
+    private val categories = FakeAppCategoryOverrides()
+    private val shortcuts = FakeShortcutsRepository()
 
-    private fun viewModel(settings: FakeSettingsRepository = FakeSettingsRepository()) =
-        AppLibraryViewModel(apps, hidden, usage, settings, layout, actions, history, time, HomeGrid())
+    /** Another source, answering from a fixed list. */
+    private class Source(override val source: SearchSource, val results: List<SearchResult>) : SearchProvider {
+        var prepared = 0
+        override suspend fun search(query: SearchQuery) = results.filter { it.title.contains(query.text, ignoreCase = true) }
+        override suspend fun prepare() {
+            prepared++
+        }
+    }
+
+    private fun setting(title: String, rank: MatchRank) =
+        SearchResult("s:$title", SearchSource.SETTINGS, title, null, rank, SearchTarget.NoorSettings(title), SearchGlyph.SETTINGS)
+
+    private val settingsSource = Source(
+        SearchSource.SETTINGS,
+        listOf(setting("Chat bubbles", MatchRank.PREFIX), setting("Banking", MatchRank.EXACT)),
+    )
+
+    private fun viewModel(settings: FakeSettingsRepository = FakeSettingsRepository()) = AppLibraryViewModel(
+        apps, hidden, usage, settings, layout, actions, history, time, HomeGrid(), categories, shortcuts,
+        SearchEngine(setOf(settingsSource), settings, Dispatchers.Unconfined),
+    )
 
     @Test
     fun `hidden apps are left out of every list`() = runTest {
@@ -55,6 +88,51 @@ class AppLibraryViewModelTest {
     }
 
     @Test
+    fun `moving an app keeps the choice, and NOOR's own category removes it`() = runTest {
+        val vm = viewModel()
+        vm.libraryEvents.test {
+            vm.setCategory(bank, AppCategory.PRODUCTIVITY)
+            assertThat(awaitItem()).isEqualTo(LibraryEvent.CategoryChanged("Bank", AppCategory.PRODUCTIVITY))
+            assertThat(categories.current).containsExactly("com.bank", AppCategory.PRODUCTIVITY)
+
+            // The automatic row names NOOR's category; choosing it by name is the same as "automatic".
+            val moved = bank.copy(category = AppCategory.PRODUCTIVITY)
+            vm.setCategory(moved, AppCategory.SHOPPING_FINANCE)
+            assertThat(awaitItem()).isEqualTo(LibraryEvent.CategoryChanged("Bank", AppCategory.SHOPPING_FINANCE))
+            assertThat(categories.current).isEmpty()
+
+            vm.setCategory(chat, AppCategory.COMMUNICATION)
+            vm.setCategory(chat.copy(category = AppCategory.COMMUNICATION), null)
+            assertThat(awaitItem().let { (it as LibraryEvent.CategoryChanged).category }).isEqualTo(AppCategory.COMMUNICATION)
+            assertThat(awaitItem()).isEqualTo(LibraryEvent.CategoryChanged("Chat", AppCategory.SOCIAL))
+            assertThat(categories.current).isEmpty()
+        }
+    }
+
+    @Test
+    fun `an app's menu offers its shortcuts only while NOOR is the default home app`() = runTest {
+        val newChat = testShortcut(chat, "new", "New chat")
+        shortcuts.shortcuts = listOf(newChat, testShortcut(bank, "pay", "Pay"))
+        val vm = viewModel()
+        assertThat(vm.shortcutsFor(chat)).containsExactly(newChat)
+        shortcuts.available = false
+        assertThat(vm.shortcutsFor(chat)).isEmpty()
+    }
+
+    @Test
+    fun `a shortcut that fails to start is reported`() = runTest {
+        val newChat = testShortcut(chat, "new", "New chat")
+        val vm = viewModel()
+        vm.libraryEvents.test {
+            vm.launchShortcut(newChat)
+            shortcuts.launchSucceeds = false
+            vm.launchShortcut(newChat)
+            assertThat(awaitItem()).isEqualTo(LibraryEvent.LaunchFailed("New chat"))
+        }
+        assertThat(shortcuts.launched).containsExactly(newChat, newChat)
+    }
+
+    @Test
     fun `a recently installed app is marked new`() = runTest {
         val vm = viewModel()
         vm.uiState.test {
@@ -64,16 +142,38 @@ class AppLibraryViewModelTest {
     }
 
     @Test
-    fun `launching from a search records the query, Go opens the top result`() = runTest {
+    fun `launching from a search records the query`() = runTest {
         val vm = viewModel()
-        vm.uiState.test {
-            vm.onQueryChange("cha")
-            awaitUntil { it.results == listOf(chat) }
-            assertThat(vm.launchTopResult(null)).isTrue()
-            cancelAndIgnoreRemainingEvents()
-        }
+        vm.onQueryChange("cha")
+        vm.launch(chat, null, null)
         assertThat(actions.launched).containsExactly(chat.key)
         assertThat(history.recent(5).first()).containsExactly("cha")
+    }
+
+    @Test
+    fun `other sources join the apps, and Go opens whatever is shown first`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            // "Cha": the app's name starts with it, as does a setting; apps win ties.
+            vm.onQueryChange("Cha")
+            val state = awaitUntil { it.searchBlocks.size == 2 }
+            assertThat(state.searchBlocks.first()).isEqualTo(SearchBlock.Apps(listOf(chat)))
+            assertThat(vm.topHit()).isEqualTo(TopHit.App(chat))
+
+            // "Banking" names a setting exactly and no app: the setting comes first, and Go opens it.
+            vm.onQueryChange("Banking")
+            val banking = awaitUntil { it.query == "Banking" && it.searchBlocks.isNotEmpty() }
+            assertThat(banking.results).isEmpty()
+            val top = vm.topHit()
+            assertThat((top as TopHit.Result).result.title).isEqualTo("Banking")
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `opening the library reads ahead for the sources that are on`() = runTest {
+        viewModel().onOpen()
+        assertThat(settingsSource.prepared).isEqualTo(1)
     }
 
     @Test

@@ -10,6 +10,7 @@ import com.noor.launcher.core.common.time.TimeSource
 import com.noor.launcher.core.data.apps.AppCatalog
 import com.noor.launcher.core.data.apps.AppsRepository
 import com.noor.launcher.core.data.apps.HiddenAppsRepository
+import com.noor.launcher.core.data.apps.ShortcutsRepository
 import com.noor.launcher.core.data.home.HomeGrid
 import com.noor.launcher.core.data.home.HomeLayoutRepository
 import com.noor.launcher.core.data.prayer.PrayerRepository
@@ -24,6 +25,7 @@ import com.noor.launcher.core.designsystem.wallpaper.SkyPhases
 import com.noor.launcher.core.islamic.HijriConverter
 import com.noor.launcher.core.islamic.MoonPhase
 import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.HijriDate
 import com.noor.launcher.core.model.HomeItem
 import com.noor.launcher.core.model.ItemContainer
@@ -102,6 +104,7 @@ class HomeViewModel @Inject constructor(
     private val defaultHome: DefaultHomeManager,
     private val appActions: AppActions,
     private val grid: HomeGrid,
+    private val shortcuts: ShortcutsRepository,
 ) : ViewModel() {
 
     private val events = Channel<HomeEvent>(Channel.BUFFERED)
@@ -208,6 +211,13 @@ class HomeViewModel @Inject constructor(
 
     fun launch(app: LauncherApp, bounds: Rect?, options: Bundle?) {
         if (!appActions.launch(app.key, bounds, options)) events.trySend(HomeEvent.LaunchFailed(app.label))
+    }
+
+    /** The shortcuts on [app]'s icon; none while NOOR is not the default home app. */
+    suspend fun shortcutsFor(app: LauncherApp): List<AppShortcut> = shortcuts.shortcutsFor(app.key)
+
+    fun launchShortcut(shortcut: AppShortcut) {
+        if (!shortcuts.launch(shortcut)) events.trySend(HomeEvent.LaunchFailed(shortcut.menuLabel))
     }
 
     fun openAppInfo(app: LauncherApp) {

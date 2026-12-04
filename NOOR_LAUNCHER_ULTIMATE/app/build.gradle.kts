@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import java.util.Properties
 
 plugins {
@@ -27,8 +28,8 @@ android {
 
     defaultConfig {
         applicationId = "com.noor.launcher"
-        versionCode = 10_003
-        versionName = "1.0.0-alpha03"
+        versionCode = 10_004
+        versionName = "1.0.0-alpha04"
         vectorDrawables.useSupportLibrary = false
     }
 
@@ -71,6 +72,21 @@ roborazzi {
     outputDir.set(file("src/test/screenshots"))
 }
 
+// PermissionsGuardTest reads the manifest that ships: the release one, with every library's
+// additions merged in, so a permission cannot slip in unnoticed. It also reads the document that
+// explains each permission, so an edit there alone runs the test again.
+val permissionsDoc = rootProject.file("docs/PERMISSIONS.md")
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        tasks.withType<Test>().configureEach {
+            inputs.file(manifest).withPropertyName("releaseManifest").withPathSensitivity(PathSensitivity.NONE)
+            inputs.file(permissionsDoc).withPropertyName("permissionsDoc").withPathSensitivity(PathSensitivity.NONE)
+            jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dnoor.releaseManifest=${manifest.get().asFile.absolutePath}") })
+        }
+    }
+}
+
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:model"))
@@ -89,6 +105,7 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
 
     testImplementation(project(":core:testing"))
+    testImplementation(project(":core:search"))
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)

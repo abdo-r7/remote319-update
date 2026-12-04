@@ -2,19 +2,25 @@ package com.noor.launcher.core.testing
 
 import android.content.pm.LauncherActivityInfo
 import android.graphics.Bitmap
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.os.UserHandle
 import com.noor.launcher.core.common.device.DeviceConditions
 import com.noor.launcher.core.common.time.TimeSource
 import com.noor.launcher.core.data.apps.AppCatalog
+import com.noor.launcher.core.data.apps.AppCategoryOverrides
 import com.noor.launcher.core.data.apps.AppsRepository
 import com.noor.launcher.core.data.apps.HiddenAppsRepository
 import com.noor.launcher.core.data.apps.IconRepository
+import com.noor.launcher.core.data.apps.ShortcutsRepository
 import com.noor.launcher.core.data.home.HomeLayoutRepository
 import com.noor.launcher.core.data.search.SearchHistoryRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.data.usage.UsageRepository
 import com.noor.launcher.core.model.AppCategory
 import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.HomeItem
 import com.noor.launcher.core.model.IconShape
 import com.noor.launcher.core.model.ItemContainer
@@ -91,13 +97,52 @@ class FakeAppsRepository(apps: List<LauncherApp> = emptyList(), loaded: Boolean 
 class FakeIconRepository : IconRepository {
     override fun peek(key: AppKey, sizePx: Int, shape: IconShape): Bitmap? = null
     override suspend fun load(key: AppKey, sizePx: Int, shape: IconShape): Bitmap? = null
+    override fun peekShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap? = null
+    override suspend fun loadShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap? = null
 }
+
+/** Shortcuts as the default home app would see them; [available] false is "NOOR is not the default". */
+class FakeShortcutsRepository(
+    var shortcuts: List<AppShortcut> = emptyList(),
+    var available: Boolean = true,
+) : ShortcutsRepository {
+    val launched = mutableListOf<AppShortcut>()
+    var launchSucceeds = true
+
+    override fun isAvailable(): Boolean = available
+
+    override suspend fun shortcutsFor(app: AppKey): List<AppShortcut> =
+        if (!available) emptyList()
+        else shortcuts.filter { it.packageName == app.packageName && it.userSerial == app.userSerial && (it.activity ?: app.className) == app.className }
+            .take(ShortcutsRepository.MAX_PER_APP)
+
+    override suspend fun all(): List<AppShortcut> = if (available) shortcuts else emptyList()
+
+    override fun launch(shortcut: AppShortcut, sourceBounds: Rect?, options: Bundle?): Boolean {
+        launched += shortcut
+        return launchSucceeds
+    }
+
+    override suspend fun iconDrawable(shortcut: AppShortcut, densityDpi: Int): Drawable? = null
+}
+
+fun testShortcut(app: LauncherApp, id: String, label: String, longLabel: String? = null) =
+    AppShortcut(app.packageName, id, app.key.userSerial, app.key.className, label, longLabel)
 
 class FakeHiddenAppsRepository : HiddenAppsRepository {
     private val state = MutableStateFlow<Set<AppKey>>(emptySet())
     override val hidden: Flow<Set<AppKey>> = state
     override suspend fun hide(key: AppKey) { state.value = state.value + key }
     override suspend fun unhide(key: AppKey) { state.value = state.value - key }
+}
+
+class FakeAppCategoryOverrides : AppCategoryOverrides {
+    private val state = MutableStateFlow<Map<String, AppCategory>>(emptyMap())
+    val current: Map<String, AppCategory> get() = state.value
+    override val overrides: Flow<Map<String, AppCategory>> = state
+    override suspend fun set(packageName: String, category: AppCategory?) {
+        state.value = if (category == null) state.value - packageName else state.value + (packageName to category)
+    }
 }
 
 class FakeUsageRepository : UsageRepository {

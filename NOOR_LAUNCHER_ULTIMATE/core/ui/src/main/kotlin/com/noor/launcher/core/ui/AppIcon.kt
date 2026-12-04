@@ -38,6 +38,7 @@ import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.wallpaper.onWallpaper
 import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.AppearanceSettings
 import com.noor.launcher.core.model.IconShape
 
@@ -69,6 +70,25 @@ fun AppIcon(appKey: AppKey, size: Dp, modifier: Modifier = Modifier, contentDesc
         } else {
             Box(Modifier.fillMaxSize().padding(size * 0.06f).clip(NoorShapes.medium).background(Noor.colors.glass))
         }
+    }
+}
+
+/**
+ * A shortcut's own icon, in a circle. Until it loads, or when the app gave none, the app's icon
+ * stands in for it.
+ */
+@Composable
+fun ShortcutIcon(shortcut: AppShortcut, size: Dp, modifier: Modifier = Modifier, fallback: AppKey? = shortcut.appKey) {
+    val repository = LocalIconRepository.current
+    val px = with(LocalDensity.current) { size.roundToPx() }
+    val bitmap by produceState(repository.peekShortcut(shortcut, px)?.asImageBitmap(), shortcut.key, px) {
+        if (value == null) value = repository.loadShortcut(shortcut, px)?.asImageBitmap()
+    }
+    val image = bitmap
+    when {
+        image != null -> Image(image, null, modifier.size(size), filterQuality = FilterQuality.Medium)
+        fallback != null -> AppIcon(fallback, size, modifier)
+        else -> Box(modifier.size(size).clip(NoorShapes.pill).background(Noor.colors.glass))
     }
 }
 

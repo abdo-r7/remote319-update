@@ -264,10 +264,11 @@ the jiggling icons of other platforms.
 
 ## 10. Iconography and imagery
 
-- **NoorIcons**: 47 glyphs drawn in code on a 24 dp grid with 1.75 dp rounded strokes (search, mic,
+- **NoorIcons**: 56 glyphs drawn in code on a 24 dp grid with 1.75 dp rounded strokes (search, mic,
   Quran, Qibla, tasbih, mosque, crescent, eight-pointed star, …). There is no icon font and no
-  extended Material icon library. Glyphs are tinted by the caller. All 47 are on the catalog's icon
-  page.
+  extended Material icon library. Glyphs are tinted by the caller. All 56 are on the catalog's icon
+  page. Added in 1.0.0-alpha04 for search results: Person, Phone, Message, Document, Calculator,
+  Image, Play, Bolt (app shortcuts) and Copy.
 - **App icon**: the Arabic letter ن (noon) drawn as a gold crescent bowl, with an eight-pointed star
   as its dot, on a Midnight Navy field with a soft Electric Blue glow. It is an adaptive icon, with a
   monochrome layer for Android 13+ themed icons. A 512 px render is in
@@ -300,7 +301,7 @@ never in the release APK.
   - spacing, radii and sizes;
   - every motion curve and the pulse loop, run by the Play button (nothing animates until then,
     so the page is still while it is read);
-  - all 47 icons.
+  - all 56 icons.
 - **Live controls.** Toggles toggle, choices select, and every button reports its tap.
 - **Labels and components.** The catalog's labels are English and always left-to-right. The
   components are shown right-to-left by default, as NOOR ships.
@@ -366,6 +367,10 @@ The images are in `app/src/test/screenshots/` and `core/designsystem/src/test/sc
 - **Touch targets.** The minimum is 48 dp. One exception: the edit-mode remove badge is a 28 dp
   target, because a 48 dp one would cover the icon it belongs to. The same action is also a TalkBack
   action and an item in the icon's long-press menu.
+- **Mixed scripts.** Search results mix Arabic and Latin names in one list. Each line of a result
+  row hugs the start edge whatever its own script, so an English file name in an Arabic list still
+  lines up with the Arabic ones. Phone numbers and calculator values are wrapped in Unicode
+  left-to-right isolates (`BidiText.ltr`), so "-5" and "+20 100 123 4567" keep their order in RTL.
 - **Disabled rows.** A disabled settings row (for example, the stars when a photo wallpaper is
   chosen) reads as disabled. Its title, subtitle and icon drop to `textTertiary`, and the switch to
   its disabled colours.

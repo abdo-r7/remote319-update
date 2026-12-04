@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    // android.icu (place names) needs the Android runtime in unit tests.
+    // android.icu (place names) and the sheets' touch tests need the Android runtime.
     testImplementation(libs.robolectric)
+    testImplementation(project(":core:testing"))
 }

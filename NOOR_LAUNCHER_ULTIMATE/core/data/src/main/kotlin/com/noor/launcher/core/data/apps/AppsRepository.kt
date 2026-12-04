@@ -16,8 +16,6 @@ import androidx.core.content.ContextCompat
 import com.noor.launcher.core.common.di.ApplicationScope
 import com.noor.launcher.core.common.di.IoDispatcher
 import com.noor.launcher.core.common.text.ArabicText
-import com.noor.launcher.core.database.dao.AppOverrideDao
-import com.noor.launcher.core.model.AppCategory
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.LauncherApp
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -58,7 +56,7 @@ class LauncherAppsRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:IoDispatcher private val io: CoroutineDispatcher,
-    overrideDao: AppOverrideDao,
+    categoryOverrides: AppCategoryOverrides,
 ) : AppsRepository {
 
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
@@ -72,15 +70,8 @@ class LauncherAppsRepository @Inject constructor(
 
     override val packageChanges: SharedFlow<String> = changes.asSharedFlow()
 
-    override val catalog: StateFlow<AppCatalog> = combine(raw, overrideDao.observeAll()) { catalog, overrides ->
-        if (overrides.isEmpty()) return@combine catalog
-        val byPackage = overrides.associate { it.packageName to it.category }
-        catalog.copy(
-            apps = catalog.apps.map { app ->
-                val override = byPackage[app.packageName]?.let { name -> AppCategory.entries.firstOrNull { it.name == name } }
-                if (override != null) app.copy(category = override) else app
-            },
-        )
+    override val catalog: StateFlow<AppCatalog> = combine(raw, categoryOverrides.overrides) { catalog, overrides ->
+        catalog.withCategoryOverrides(overrides)
     }.stateIn(scope, SharingStarted.Eagerly, AppCatalog.Loading)
 
     private val callback = object : LauncherApps.Callback() {

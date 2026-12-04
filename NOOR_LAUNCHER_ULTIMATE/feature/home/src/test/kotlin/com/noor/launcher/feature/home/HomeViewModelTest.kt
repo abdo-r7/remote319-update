@@ -17,6 +17,7 @@ import com.noor.launcher.core.model.PrayerMethod
 import com.noor.launcher.core.model.PrayerSettings
 import com.noor.launcher.core.model.PrivacySettings
 import com.noor.launcher.core.testing.FakeAppActions
+import com.noor.launcher.core.testing.FakeShortcutsRepository
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultAppsResolver
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
@@ -28,6 +29,7 @@ import com.noor.launcher.core.testing.FakeUsageRepository
 import com.noor.launcher.core.testing.MainDispatcherRule
 import com.noor.launcher.core.testing.awaitUntil
 import com.noor.launcher.core.testing.testApp
+import com.noor.launcher.core.testing.testShortcut
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +54,7 @@ class HomeViewModelTest {
     private val hidden = FakeHiddenAppsRepository()
     private val usage = FakeUsageRepository()
     private val actions = FakeAppActions()
+    private val shortcuts = FakeShortcutsRepository()
 
     private fun viewModel(
         settings: FakeSettingsRepository = FakeSettingsRepository(),
@@ -69,7 +72,24 @@ class HomeViewModelTest {
         defaultHome = FakeDefaultHomeManager(),
         appActions = actions,
         grid = HomeGrid(),
+        shortcuts = shortcuts,
     )
+
+    @Test
+    fun `an app's menu offers its shortcuts, and a failed start is reported`() = runTest {
+        val newChat = testShortcut(whatsapp, "new", "محادثة جديدة")
+        shortcuts.shortcuts = listOf(newChat)
+        val vm = viewModel()
+        assertThat(vm.shortcutsFor(whatsapp)).containsExactly(newChat)
+        assertThat(vm.shortcutsFor(quran)).isEmpty()
+        vm.homeEvents.test {
+            shortcuts.launchSucceeds = false
+            vm.launchShortcut(newChat)
+            assertThat(awaitItem()).isEqualTo(HomeEvent.LaunchFailed("محادثة جديدة"))
+        }
+        shortcuts.available = false
+        assertThat(vm.shortcutsFor(whatsapp)).isEmpty()
+    }
 
     @Test
     fun `first run fills the dock with the phone's default apps, once`() = runTest {

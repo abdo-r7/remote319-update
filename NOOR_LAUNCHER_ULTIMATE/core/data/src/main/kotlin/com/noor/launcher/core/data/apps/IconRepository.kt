@@ -17,6 +17,7 @@ import androidx.core.graphics.createBitmap
 import com.noor.launcher.core.common.di.ApplicationScope
 import com.noor.launcher.core.common.di.IoDispatcher
 import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.IconShape
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,12 +36,19 @@ interface IconRepository {
 
     /** Renders (off the main thread) and caches the icon; `null` if the app disappeared. */
     suspend fun load(key: AppKey, sizePx: Int, shape: IconShape): Bitmap?
+
+    /** A cached shortcut icon, if already rendered. */
+    fun peekShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap?
+
+    /** Renders a shortcut's icon in a circle, off the main thread, and caches it; `null` if it has none. */
+    suspend fun loadShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap?
 }
 
 @Singleton
 class AndroidIconRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val apps: AppsRepository,
+    private val shortcuts: ShortcutsRepository,
     @param:IoDispatcher private val io: CoroutineDispatcher,
     @param:ApplicationScope scope: CoroutineScope,
 ) : IconRepository {
@@ -76,11 +84,11 @@ class AndroidIconRepository @Inject constructor(
                 peek(key, sizePx, shape)?.let { return@withPermit it }
                 val info = apps.activityInfo(key) ?: return@withPermit null
                 val drawable = runCatching { info.getIcon(density) }.getOrNull() ?: return@withPermit null
-                var bitmap = render(drawable, sizePx, shape)
+                var bitmap = IconRenderer.render(drawable, sizePx, shape)
                 val user = info.user
                 if (user != Process.myUserHandle()) {
                     val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, bitmap), user)
-                    bitmap = drawToBitmap(badged, sizePx)
+                    bitmap = IconRenderer.drawToBitmap(badged, sizePx)
                 }
                 cache.put(cacheKey(key, sizePx, shape), bitmap)
                 bitmap
@@ -88,7 +96,26 @@ class AndroidIconRepository @Inject constructor(
         }
     }
 
-    internal fun render(drawable: Drawable, size: Int, shape: IconShape): Bitmap {
+    // Starts with the package name, like the app icons' keys, so a package change clears both.
+    private fun shortcutCacheKey(shortcut: AppShortcut, sizePx: Int) = "${shortcut.packageName}/shortcut/${shortcut.userSerial}/${shortcut.id}|$sizePx"
+
+    override fun peekShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap? = cache.get(shortcutCacheKey(shortcut, sizePx))
+
+    override suspend fun loadShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap? {
+        peekShortcut(shortcut, sizePx)?.let { return it }
+        return withContext(io) {
+            gate.withPermit {
+                peekShortcut(shortcut, sizePx)?.let { return@withPermit it }
+                val drawable = shortcuts.iconDrawable(shortcut, density) ?: return@withPermit null
+                IconRenderer.render(drawable, sizePx, IconShape.CIRCLE).also { cache.put(shortcutCacheKey(shortcut, sizePx), it) }
+            }
+        }
+    }
+}
+
+/** Draws app and shortcut icons into bitmaps of one shape. */
+internal object IconRenderer {
+    fun render(drawable: Drawable, size: Int, shape: IconShape): Bitmap {
         val mask = IconShapes.path(shape, size.toFloat())
         if (mask == null) return drawToBitmap(drawable, size)
 
@@ -116,14 +143,12 @@ class AndroidIconRepository @Inject constructor(
         return shaped
     }
 
-    private fun drawToBitmap(drawable: Drawable, size: Int): Bitmap {
+    fun drawToBitmap(drawable: Drawable, size: Int): Bitmap {
         val bitmap = createBitmap(size, size)
         drawable.setBounds(0, 0, size, size)
         drawable.draw(Canvas(bitmap))
         return bitmap
     }
 
-    private companion object {
-        const val LEGACY_BACKGROUND = 0xFFF4F8FF.toInt() // Pearl White
-    }
+    private const val LEGACY_BACKGROUND = 0xFFF4F8FF.toInt() // Pearl White
 }

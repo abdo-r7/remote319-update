@@ -32,6 +32,7 @@ import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.LauncherApp
 
 @Immutable
@@ -42,21 +43,31 @@ data class SheetAction(
     val onClick: () -> Unit,
 )
 
-/** Long-press menu for an app: header with icon and name, then real actions only. */
+/**
+ * Long-press menu for an app: header with icon and name, the app's own shortcuts (when Android
+ * shows them to NOOR), then real actions only.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppActionsSheet(app: LauncherApp, actions: List<SheetAction>, onDismiss: () -> Unit) {
+fun AppActionsSheet(
+    app: LauncherApp,
+    actions: List<SheetAction>,
+    onDismiss: () -> Unit,
+    shortcuts: List<AppShortcut> = emptyList(),
+    onShortcut: (AppShortcut) -> Unit = {},
+) {
     NoorBottomSheet(onDismiss) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AppIcon(app.key, 52.dp)
-            Spacer(Modifier.width(NoorSpacing.md))
-            Column(Modifier.weight(1f)) {
-                Text(app.label, style = Noor.type.titleSmall, color = Noor.colors.textPrimary)
-                Text(app.packageName, style = Noor.type.caption, color = Noor.colors.textTertiary, maxLines = 1)
+        SheetAppHeader(app)
+        if (shortcuts.isNotEmpty()) {
+            Column(
+                Modifier.padding(horizontal = NoorSpacing.lg).fillMaxWidth().glass(Noor.colors, NoorShapes.large),
+            ) {
+                shortcuts.forEachIndexed { index, shortcut ->
+                    if (index > 0) GroupDivider()
+                    ShortcutRow(shortcut) { onDismiss(); onShortcut(shortcut) }
+                }
             }
+            Spacer(Modifier.size(NoorSpacing.md))
         }
         Column(
             Modifier.padding(horizontal = NoorSpacing.lg).fillMaxWidth().glass(Noor.colors, NoorShapes.large),
@@ -67,6 +78,38 @@ fun AppActionsSheet(app: LauncherApp, actions: List<SheetAction>, onDismiss: () 
             }
         }
         Spacer(Modifier.size(NoorSpacing.xl))
+    }
+}
+
+@Composable
+private fun ShortcutRow(shortcut: AppShortcut, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = NoorSpacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+    ) {
+        ShortcutIcon(shortcut, 26.dp)
+        Text(shortcut.menuLabel, style = Noor.type.body, color = Noor.colors.textPrimary, maxLines = 2)
+    }
+}
+
+/** The app's icon, name and package at the top of a sheet about it. */
+@Composable
+internal fun SheetAppHeader(app: LauncherApp) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(app.key, 52.dp)
+        Spacer(Modifier.width(NoorSpacing.md))
+        Column(Modifier.weight(1f)) {
+            Text(app.label, style = Noor.type.titleSmall, color = Noor.colors.textPrimary)
+            Text(app.packageName, style = Noor.type.caption, color = Noor.colors.textTertiary, maxLines = 1)
+        }
     }
 }
 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_system_settings">إعدادات الهاتف</string>
+    <string name="system_setting_wifi">واي فاي</string>
+    <string name="system_setting_bluetooth">بلوتوث</string>
+    <string name="system_setting_airplane">وضع الطيران</string>
+    <string name="system_setting_data_usage">استخدام البيانات</string>
+    <string name="system_setting_mobile_network">شبكة الجوال</string>
+    <string name="system_setting_network">الشبكة والإنترنت</string>
+    <string name="system_setting_vpn">VPN</string>
+    <string name="system_setting_nfc">NFC</string>
+    <string name="system_setting_cast">بث الشاشة</string>
+    <string name="system_setting_display">الشاشة</string>
+    <string name="system_setting_night_light">الإضاءة الليلية</string>
+    <string name="system_setting_auto_rotate">التدوير التلقائي</string>
+    <string name="system_setting_sound">الصوت والاهتزاز</string>
+    <string name="system_setting_dnd">عدم الإزعاج</string>
+    <string name="system_setting_notifications">الإشعارات</string>
+    <string name="system_setting_battery">البطارية</string>
+    <string name="system_setting_battery_saver">توفير الطاقة</string>
+    <string name="system_setting_storage">التخزين</string>
+    <string name="system_setting_apps">التطبيقات</string>
+    <string name="system_setting_default_apps">التطبيقات التلقائية</string>
+    <string name="system_setting_home_app">تطبيق الشاشة الرئيسية</string>
+    <string name="system_setting_location">الموقع</string>
+    <string name="system_setting_security">الأمان</string>
+    <string name="system_setting_privacy">الخصوصية</string>
+    <string name="system_setting_accessibility">إمكانية الوصول</string>
+    <string name="system_setting_language">اللغات</string>
+    <string name="system_setting_keyboard">لوحة المفاتيح</string>
+    <string name="system_setting_date_time">التاريخ والوقت</string>
+    <string name="system_setting_accounts">الحسابات</string>
+    <string name="system_setting_about">حول الهاتف</string>
+    <string name="system_setting_update">تحديث النظام</string>
+</resources>

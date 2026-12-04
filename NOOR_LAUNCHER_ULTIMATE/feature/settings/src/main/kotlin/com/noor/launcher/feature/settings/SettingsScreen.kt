@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -89,8 +90,10 @@ import com.noor.launcher.core.model.NumeralStyle
 import com.noor.launcher.core.model.Prayer
 import com.noor.launcher.core.model.PrayerMethod
 import com.noor.launcher.core.model.RefreshRateMode
+import com.noor.launcher.core.model.SearchSettings
 import com.noor.launcher.core.model.ThemeMode
 import com.noor.launcher.core.model.WallpaperMode
+import com.noor.launcher.core.search.files.SearchFolder
 import com.noor.launcher.core.ui.AppIcon
 import com.noor.launcher.core.ui.NoorFormat
 import com.noor.launcher.core.ui.currentLocale
@@ -101,16 +104,35 @@ import java.util.Locale
 import kotlin.math.abs
 
 /** Pages of the settings flow. Names are stable: they are saved across process death. */
-enum class SettingsPage { Main, Appearance, Home, Prayer, Method, Location, CityPicker, ManualLocation, Privacy, Performance, About }
+enum class SettingsPage { Main, Appearance, Home, Search, Prayer, Method, Location, CityPicker, ManualLocation, Privacy, Performance, About }
 
+/** Stable ids of the pages that can be opened directly: from the home screen and from search. */
 object SettingsDestinations {
-    fun fromId(id: String?): SettingsPage = when (id) {
-        "prayer" -> SettingsPage.Prayer
-        "prayer_location" -> SettingsPage.Location
-        "appearance" -> SettingsPage.Appearance
-        "privacy" -> SettingsPage.Privacy
-        else -> SettingsPage.Main
-    }
+    const val MAIN = "main"
+    const val APPEARANCE = "appearance"
+    const val HOME = "home"
+    const val SEARCH = "search"
+    const val PRAYER = "prayer"
+    const val METHOD = "prayer_method"
+    const val LOCATION = "prayer_location"
+    const val PRIVACY = "privacy"
+    const val PERFORMANCE = "performance"
+    const val ABOUT = "about"
+
+    private val pages = mapOf(
+        MAIN to SettingsPage.Main,
+        APPEARANCE to SettingsPage.Appearance,
+        HOME to SettingsPage.Home,
+        SEARCH to SettingsPage.Search,
+        PRAYER to SettingsPage.Prayer,
+        METHOD to SettingsPage.Method,
+        LOCATION to SettingsPage.Location,
+        PRIVACY to SettingsPage.Privacy,
+        PERFORMANCE to SettingsPage.Performance,
+        ABOUT to SettingsPage.About,
+    )
+
+    fun fromId(id: String?): SettingsPage = pages[id] ?: SettingsPage.Main
 }
 
 @Composable
@@ -128,10 +150,17 @@ fun SettingsRoute(
     val push: (SettingsPage) -> Unit = { stack = stack + it.name }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onFinish() }
     BackHandler(onBack = pop)
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshDefaultHome() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshSystemState() }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) viewModel.useCurrentLocation(locale) else Toast.makeText(context, R.string.location_permission_denied, Toast.LENGTH_LONG).show()
+    }
+    // Asked only when the user turns contacts on in search, never before.
+    val contactsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        viewModel.setContactsSearch(granted)
+    }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        tree?.let(viewModel::addSearchFolder)
     }
     LaunchedEffect(viewModel) {
         viewModel.settingsEvents.collect { event ->
@@ -142,6 +171,8 @@ fun SettingsRoute(
                 SettingsEvent.LocationUnavailable -> context.getString(R.string.location_unavailable)
                 SettingsEvent.Cleared -> context.getString(R.string.privacy_cleared)
                 SettingsEvent.InvalidInput -> context.getString(R.string.location_invalid)
+                SettingsEvent.ContactsPermissionDenied -> context.getString(R.string.search_contacts_denied)
+                SettingsEvent.FolderNotKept -> context.getString(R.string.search_folder_not_kept)
             }
             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
             val top = SettingsPage.valueOf(stack.last())
@@ -160,6 +191,23 @@ fun SettingsRoute(
                 SettingsPage.Main -> MainPage(state, push, onDefaultHome = { context.startSafely(viewModel.defaultHomeIntent()) })
                 SettingsPage.Appearance -> AppearancePage(state.settings, update)
                 SettingsPage.Home -> HomePage(state.settings, update)
+                SettingsPage.Search -> SearchPage(
+                    state = state,
+                    update = update,
+                    onContacts = { on ->
+                        if (on && !state.contactsAllowed) contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+                        else viewModel.setContactsSearch(on)
+                    },
+                    onAddFolder = {
+                        try {
+                            folderPicker.launch(null)
+                        } catch (e: ActivityNotFoundException) {
+                            Toast.makeText(context, R.string.search_no_folder_picker, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    onRemoveFolder = viewModel::removeSearchFolder,
+                    onSearchHistory = { push(SettingsPage.Privacy) },
+                )
                 SettingsPage.Prayer -> PrayerPage(state, update, push)
                 SettingsPage.Method -> MethodPage(state, update)
                 SettingsPage.Location -> LocationPage(
@@ -191,6 +239,7 @@ private fun SettingsPage.titleRes(): Int = when (this) {
     SettingsPage.Main -> R.string.settings_title
     SettingsPage.Appearance -> R.string.settings_appearance
     SettingsPage.Home -> R.string.settings_home
+    SettingsPage.Search -> R.string.settings_search
     SettingsPage.Prayer -> R.string.settings_prayer
     SettingsPage.Method -> R.string.prayer_method
     SettingsPage.Location -> R.string.location_title
@@ -225,6 +274,8 @@ private fun MainPage(state: SettingsUiState, push: (SettingsPage) -> Unit, onDef
             NavigationRow(stringResource(R.string.settings_appearance), icon = NoorIcons.Palette, onClick = { push(SettingsPage.Appearance) })
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_home), icon = NoorIcons.Pages, onClick = { push(SettingsPage.Home) })
+            GroupDivider()
+            NavigationRow(stringResource(R.string.settings_search), icon = NoorIcons.Search, onClick = { push(SettingsPage.Search) })
             GroupDivider()
             NavigationRow(
                 stringResource(R.string.settings_prayer), icon = NoorIcons.Mosque, iconTint = Noor.colors.islamic,
@@ -608,6 +659,99 @@ private fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) {
             }
         },
     )
+}
+
+@Composable
+private fun SearchPage(
+    state: SettingsUiState,
+    update: ((NoorSettings) -> NoorSettings) -> Unit,
+    onContacts: (Boolean) -> Unit,
+    onAddFolder: () -> Unit,
+    onRemoveFolder: (SearchFolder) -> Unit,
+    onSearchHistory: () -> Unit,
+) = SettingsList {
+    val se = state.settings.search
+    fun set(block: (SearchSettings) -> SearchSettings) = update { it.copy(search = block(it.search)) }
+    item {
+        Text(
+            stringResource(R.string.search_apps_always), style = Noor.type.caption, color = Noor.colors.textTertiary,
+            modifier = Modifier.padding(horizontal = NoorSpacing.xl).padding(top = NoorSpacing.sm),
+        )
+    }
+    item { SectionHeader(stringResource(R.string.search_sources)) }
+    item {
+        GlassGroup {
+            ToggleRow(
+                stringResource(R.string.search_source_settings), se.settings, { v -> set { it.copy(settings = v) } },
+                subtitle = stringResource(R.string.search_source_settings_sub), icon = NoorIcons.Settings,
+            )
+            GroupDivider()
+            ToggleRow(
+                stringResource(R.string.search_source_calculator), se.calculator, { v -> set { it.copy(calculator = v) } },
+                subtitle = stringResource(R.string.search_source_calculator_sub), icon = NoorIcons.Calculator,
+            )
+            GroupDivider()
+            ToggleRow(
+                stringResource(R.string.search_source_shortcuts), se.shortcuts, { v -> set { it.copy(shortcuts = v) } },
+                subtitle = stringResource(if (state.isDefaultHome) R.string.search_source_shortcuts_sub else R.string.search_source_shortcuts_needs_home),
+                icon = NoorIcons.Bolt,
+            )
+            GroupDivider()
+            ToggleRow(
+                stringResource(R.string.search_source_contacts), se.contacts && state.contactsAllowed, onContacts,
+                subtitle = stringResource(if (se.contacts && !state.contactsAllowed) R.string.search_source_contacts_missing else R.string.search_source_contacts_sub),
+                icon = NoorIcons.Person,
+            )
+        }
+    }
+    item { SectionHeader(stringResource(R.string.search_files_title)) }
+    item {
+        GlassGroup {
+            ToggleRow(
+                stringResource(R.string.search_source_files), se.files && se.fileFolders.isNotEmpty(),
+                { v -> if (v && se.fileFolders.isEmpty()) onAddFolder() else set { it.copy(files = v) } },
+                subtitle = stringResource(R.string.search_source_files_sub), icon = NoorIcons.Document,
+            )
+            state.searchFolders.forEach { folder ->
+                GroupDivider()
+                FolderRow(folder, onRemove = { onRemoveFolder(folder) })
+            }
+            GroupDivider()
+            NavigationRow(stringResource(R.string.search_add_folder), icon = NoorIcons.Plus, onClick = onAddFolder)
+        }
+    }
+    item { SectionHeader(stringResource(R.string.search_history_title)) }
+    item {
+        GlassGroup {
+            NavigationRow(
+                stringResource(R.string.privacy_search_history),
+                value = stringResource(if (state.settings.privacy.keepSearchHistory) R.string.search_history_on else R.string.search_history_off),
+                icon = NoorIcons.Clock, onClick = onSearchHistory,
+            )
+        }
+    }
+    item {
+        Text(
+            stringResource(R.string.search_privacy_note), style = Noor.type.caption, color = Noor.colors.textTertiary,
+            modifier = Modifier.padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.lg),
+        )
+    }
+}
+
+@Composable
+private fun FolderRow(folder: SearchFolder, onRemove: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = NoorSpacing.lg, end = NoorSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(NoorIcons.Folder, null, tint = if (folder.readable) Noor.colors.accentGlow else Noor.colors.danger, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(NoorSpacing.md))
+        Column(Modifier.weight(1f)) {
+            Text(folder.name, style = Noor.type.body, color = Noor.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!folder.readable) Text(stringResource(R.string.search_folder_unreadable), style = Noor.type.caption, color = Noor.colors.danger)
+        }
+        NoorIconButton(NoorIcons.Close, stringResource(R.string.search_remove_folder, folder.name), onClick = onRemove)
+    }
 }
 
 @Composable

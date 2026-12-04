@@ -130,4 +130,34 @@
         <item quantity="one">%1$s minute</item>
         <item quantity="other">%1$s minutes</item>
     </plurals>
+    <string name="search_noor_settings">NOOR settings</string>
+    <string name="search_noor_settings_in">NOOR settings · %1$s</string>
+
+    <!-- Search settings -->
+    <string name="settings_search">Search</string>
+    <string name="search_apps_always">Apps always appear in search. Choose what else to search.</string>
+    <string name="search_sources">Search sources</string>
+    <string name="search_source_settings">Settings</string>
+    <string name="search_source_settings_sub">NOOR\'s and the phone\'s settings, such as “Wi‑Fi”</string>
+    <string name="search_source_calculator">Calculator</string>
+    <string name="search_source_calculator_sub">Type a sum such as 12×8 to see the result</string>
+    <string name="search_source_shortcuts">App shortcuts</string>
+    <string name="search_source_shortcuts_sub">Such as “New chat” from an app\'s menu</string>
+    <string name="search_source_shortcuts_needs_home">Works while NOOR is your home app, as Android requires</string>
+    <string name="search_source_contacts">Contacts</string>
+    <string name="search_source_contacts_sub">By name or number. Permission is asked only when you turn this on, and contacts never leave your phone</string>
+    <string name="search_source_contacts_missing">Contacts permission isn\'t granted. Tap to allow</string>
+    <string name="search_contacts_denied">Permission not granted, so contacts won\'t appear in search. You can allow it later in the app\'s settings</string>
+    <string name="search_files_title">Files and documents</string>
+    <string name="search_source_files">Search files</string>
+    <string name="search_source_files_sub">Only in folders you choose, without storage permission</string>
+    <string name="search_add_folder">Add folder</string>
+    <string name="search_remove_folder">Remove %1$s</string>
+    <string name="search_folder_unreadable">Can\'t be read. Remove it and add it again</string>
+    <string name="search_folder_not_kept">This location doesn\'t allow lasting access, so it wasn\'t added</string>
+    <string name="search_no_folder_picker">Your phone has no folder picker</string>
+    <string name="search_history_title">History</string>
+    <string name="search_history_on">On</string>
+    <string name="search_history_off">Off</string>
+    <string name="search_privacy_note">All searching happens on your phone, and NOOR has no internet access. Web search hands your words to your browser, only when you tap it.</string>
 </resources>

@@ -6,7 +6,7 @@
 > الافتراضي) مخفي خلف واجهة (interface) لها نسخة وهمية في الاختبارات. البيانات محلية بالكامل:
 > Room لتخطيط الشاشة والسجلات، وDataStore للإعدادات. لا يوجد إذن إنترنت في هذا الإصدار.
 
-Version 1.0.0-alpha02 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
+Version 1.0.0-alpha04 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
 
 ## 1. Principles
 
@@ -34,6 +34,9 @@ graph TD
   feature_home --> core_ui[core:ui]
   feature_appdrawer --> core_ui
   feature_settings --> core_ui
+  feature_appdrawer --> core_search[core:search]
+  feature_settings --> core_search
+  core_search --> core_data
   core_ui --> core_designsystem[core:designsystem]
   core_ui --> core_data[core:data]
   core_data --> core_database[core:database]
@@ -51,17 +54,18 @@ graph TD
 |---|---|---|
 | `app` | The process and window. Hosts `HomeActivity` (the HOME activity) and `SettingsActivity`. Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring. | `NoorApplication`, `HomeActivity`, `WindowTuning` |
 | `core:model` | Plain Kotlin models shared by every layer. No Android dependency except where unavoidable. | `LauncherApp`, `AppKey`, `HomeItem`, `NoorSettings`, `Prayer`, `GestureAction` |
-| `core:common` | Utilities without UI: Arabic/Latin search normalisation, numerals, time source, device conditions (Battery Saver, animator scale), coroutine dispatchers. | `ArabicText`, `Numerals`, `TimeSource`, `DeviceConditions` |
+| `core:common` | Utilities without UI: Arabic/Latin search normalisation and match ranking, bidi isolation for numbers, numerals, time source, device conditions (Battery Saver, animator scale), coroutine dispatchers. | `ArabicText`, `TextMatch`, `BidiText`, `Numerals`, `TimeSource`, `DeviceConditions` |
 | `core:designsystem` | Design tokens and base components. The **only** place that declares colours. | `NoorPalette`, `NoorColors`, `NoorTypography`, `NoorShapes`, `NoorMotion`, `Glass`, `NoorIcons`, `NoorDynamicWallpaper` |
-| `core:ui` | Composables shared by features that need data types: app icon and tile, app actions sheet, formatting, localised place names. | `AppIcon`, `AppTile`, `AppActionsSheet`, `NoorFormat`, `displayName()` |
+| `core:ui` | Composables shared by features that need data types: app icon and tile, app actions sheet (with the app's shortcuts), category sheet, shortcut icon, formatting, localised place names. | `AppIcon`, `AppTile`, `AppActionsSheet`, `CategorySheet`, `ShortcutIcon`, `NoorFormat`, `displayName()` |
 | `core:database` | Room database `noor.db` (schema v1) and DAOs. | `NoorDatabase`, `LauncherItemDao`, … |
 | `core:datastore` | DataStore Preferences → `NoorSettings`. | `SettingsDataSource` |
 | `core:islamic` | Pure-JVM Islamic calculations: prayer times, next-prayer logic, Hijri conversion, Qibla bearing, moon phase, Islamic events, method recommendation, IANA zone table. | `PrayerTimesCalculator`, `NextPrayerResolver`, `HijriConverter`, `Qibla`, `MoonPhase` |
-| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor` |
+| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor` |
+| `core:search` | Smart Search beyond the apps: one engine over a Hilt set of sources (calculator, app shortcuts, the phone's settings, contacts, files), each of which the user can turn off. | `SearchEngine`, `SearchProvider`, `SearchResult`, `BilingualIndex`, `ContactsDirectory`, `FileIndex`, `SearchFolders` |
 | `core:testing` | Fakes for every repository, a main-dispatcher rule and flow helpers. | `FakeAppsRepository`, `FakeHomeLayoutRepository`, … |
 | `feature:home` | The home surface: Today page, app pages, dock, folders, drag-and-drop editing, sheets (prayer, folder, customise). | `HomeRoute`, `HomeScreen`, `HomeViewModel`, `HomeArrangement`, `HomeDropResolver` |
-| `feature:appdrawer` | App Library: categories, A–Z list, instant search, search history. | `AppLibraryRoute`, `AppLibraryViewModel`, `AppSearch` |
-| `feature:settings` | All settings pages (appearance, home, prayer and location, privacy, performance, about). | `SettingsRoute`, `SettingsViewModel` |
+| `feature:appdrawer` | App Library: categories, A–Z list, search (app matches plus every other source's sections), search history. | `AppLibraryRoute`, `AppLibraryViewModel`, `AppSearch`, `SearchLayout`, `SearchResultsGrid` |
+| `feature:settings` | All settings pages (appearance, home, search, prayer and location, privacy, performance, about), and the search source for NOOR's own settings. | `SettingsRoute`, `SettingsViewModel`, `NoorSettingsSearchProvider` |
 
 Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
 library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`.
@@ -73,7 +77,7 @@ before (an empty module is a fake feature).
 
 | Phase | Module |
 |---|---|
-| 3 | `feature:search` (Smart Search: apps, settings, calculator, web hand-off) |
+| 3 ✅ | `core:search`, not `feature:search`: search lives inside the App Library, and `feature:settings` adds NOOR's settings as a source. Features never depend on each other, so the engine is a core module both use |
 | 4 | gesture engine inside `feature:home`, with gesture settings in `feature:settings` |
 | 5 | `feature:islamic` (Islamic Center: Qibla, adhkar, tasbih, Quran, Hijri calendar, prayer alerts) |
 | 6 | `feature:widgets` (AppWidgetHost) |
@@ -106,7 +110,7 @@ Composable screen  ←  StateFlow<UiState>  ←  ViewModel  ←  Repository (int
 | `launcher_items` | Home pages, dock and folders (one row per item: container, page, position, type, app key, folder title) | 1 ✅ |
 | `app_usage`, `launch_events` | Recent apps and on-device suggestions (launches made from NOOR only, last 28 days) | 1 ✅ |
 | `hidden_apps` | Apps hidden from NOOR | 1 ✅ |
-| `app_overrides` | Per-app category choice (applied by `AppsRepository`; editing screen comes in Phase 3) | 1 (data) / 3 (UI) |
+| `app_overrides` | Per-app category choice, one row per package, set from the app's menu in the App Library (`AppCategoryOverrides`, applied by `AppsRepository`) | 3 ✅ |
 | `search_history` | Recent App Library searches (can be turned off and cleared) | 1 ✅ |
 | `locked_apps` | Reserved for Phase 9 | 9 |
 | `quran_progress`, `quran_bookmarks`, `tasbih_counters` | Reserved for Phase 5 | 5 |
@@ -183,6 +187,35 @@ shows **tomorrow's** timetable, including Jumuah on Friday. The Hijri date uses 
 `islamic-umalqura` calendar with the user's ±day adjustment. `MethodRecommender` suggests the
 method most commonly used in the location's region. It is only a suggestion; the user chooses.
 
+### Search (Phase 3)
+
+```
+query ─┬─► AppSearch.rankedSearch(apps)                      (at once, on the main thread)
+       └─► SearchEngine.search ─► enabled SearchProviders     (in parallel, on io)
+                                   └► SearchSection per source, best first, cut to its limit
+       ─► SearchLayout.arrange ─► blocks shown: calculator, apps, other sections
+```
+
+* **Sources** are `SearchProvider`s bound `@IntoSet` with Hilt, so a module adds its own:
+  `core:search` binds the calculator, app shortcuts, the phone's settings, contacts and files, and
+  `feature:settings` binds NOOR's settings. The engine searches only the sources the user left on
+  (`SearchSettings`), all at once. A source that throws is logged and left out; the others still
+  answer.
+* **Ranking** is one scale for every source: `TextMatch` gives each name a `MatchRank` (exact,
+  prefix, word prefix, all words, contains, related) on `ArabicText.normalize`d text. Names come in
+  Arabic and English at once through `BilingualIndex`.
+* **Order on screen.** Apps appear with the first letter, before the other sources answer; their
+  previous sections stay while the next ones come, so nothing flickers away. A section leads the
+  apps only when its best match is strictly better than the best app's; the calculator always leads.
+  "Go" (`topHit()`) waits up to 400 ms for the current query's sections, then opens what is first.
+* **Permissions and memory.** A provider never asks for a permission: without one it returns
+  nothing. The settings screen asks for contacts only when the user turns that source on. Files are
+  read through folders the user picked with the system folder picker (SAF, persisted read access).
+  `prepare()` reads contacts and files ahead when the library opens; `release()` drops them when the
+  source is turned off, even if a read was under way. Nothing a source reads is written to disk.
+* **Bidi.** Phone numbers and calculator values are wrapped in Unicode isolates (`BidiText.ltr`),
+  so an Arabic layout shows "-5" and "+20 100…", not "5-" and "…100 20+".
+
 ### Default home
 
 `DefaultHomeManager` asks `RoleManager` whether NOOR holds `ROLE_HOME`. It requests the role through
@@ -207,8 +240,9 @@ The state is refreshed on every resume, because the user can change it outside N
 ## 7. Dependency injection
 
 Hilt. The modules are `CommonBindingsModule`, `CoroutinesModule` (core:common), `DatabaseModule`
-(core:database), `DataStoreModule` (core:datastore) and `DataModule` (core:data, which binds every
-repository interface to its implementation). ViewModels use `@HiltViewModel`.
+(core:database), `DataStoreModule` (core:datastore), `DataModule` (core:data, which binds every
+repository interface to its implementation) and `SearchModule` (core:search, which binds the search
+sources into a set; `feature:settings` adds one more). ViewModels use `@HiltViewModel`.
 
 ## 8. Rules enforced in review
 

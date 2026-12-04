@@ -1,9 +1,12 @@
 package com.noor.launcher.feature.appdrawer
 
 import android.app.SearchManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -44,7 +47,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -74,7 +79,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
@@ -83,32 +87,46 @@ import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSizes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
 import com.noor.launcher.core.model.AppCategory
+import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.LauncherApp
+import com.noor.launcher.core.search.SearchTarget
 import com.noor.launcher.core.ui.AppActionsSheet
 import com.noor.launcher.core.ui.AppIcon
 import com.noor.launcher.core.ui.AppTile
+import com.noor.launcher.core.ui.CategorySheet
 import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.SheetAction
 import com.noor.launcher.core.ui.isArabicUi
 import com.noor.launcher.core.ui.launchOptions
 import com.noor.launcher.core.ui.toAndroidRect
+import kotlinx.coroutines.launch
+
+/** Destinations of other screens that the App Library can open. */
+object LibraryDestinations {
+    const val SEARCH_SETTINGS = "search"
+}
 
 /**
  * The App Library overlay. [searchRequest] > 0 opens it focused on search (optionally with
- * [initialQuery], e.g. from voice input).
+ * [initialQuery], e.g. from voice input). [onOpenSettings] opens a NOOR settings page by its id.
  */
 @Composable
 fun AppLibraryRoute(
     searchRequest: Int,
     initialQuery: String?,
     onClose: () -> Unit,
+    onOpenSettings: (destination: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AppLibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(viewModel) { viewModel.onOpen() }
     var menuApp by remember { mutableStateOf<LauncherApp?>(null) }
+    var categoryApp by remember { mutableStateOf<LauncherApp?>(null) }
+    val arabic by rememberUpdatedState(isArabicUi())
     var text by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
 
     LaunchedEffect(text) { viewModel.onQueryChange(text) }
@@ -128,6 +146,11 @@ fun AppLibraryRoute(
                 is LibraryEvent.AddedToHome -> context.getString(UiR.string.event_added_home, event.label)
                 is LibraryEvent.AddedToDock -> context.getString(UiR.string.event_added_dock, event.label)
                 is LibraryEvent.Hidden -> context.getString(UiR.string.event_hidden, event.label)
+                is LibraryEvent.CategoryChanged -> context.getString(
+                    UiR.string.event_category_changed,
+                    event.label,
+                    if (arabic) event.category.arabicLabel else event.category.englishLabel,
+                )
             }
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
@@ -135,6 +158,32 @@ fun AppLibraryRoute(
     val launch: (LauncherApp, Rect?) -> Unit = { app, bounds ->
         viewModel.launch(app, bounds?.toAndroidRect(), launchOptions(view, bounds))
         onClose()
+    }
+    // Every other result: the library closes once something opened; a copied answer keeps it.
+    val open: (SearchTarget) -> Unit = { target ->
+        when (target) {
+            is SearchTarget.Shortcut -> {
+                viewModel.launchShortcut(target.shortcut)
+                onClose()
+            }
+            is SearchTarget.Activity -> {
+                viewModel.recordQuery()
+                if (context.startSafely(target.intent)) {
+                    onClose()
+                } else {
+                    Toast.makeText(context, context.getString(R.string.search_open_failed), Toast.LENGTH_SHORT).show()
+                }
+            }
+            is SearchTarget.NoorSettings -> {
+                viewModel.recordQuery()
+                onOpenSettings(target.destination)
+                onClose()
+            }
+            is SearchTarget.Copy -> {
+                viewModel.recordQuery()
+                context.copyToClipboard(target.text)
+            }
+        }
     }
 
     AppLibraryScreen(
@@ -147,7 +196,18 @@ fun AppLibraryRoute(
         onModeChange = viewModel::setMode,
         onExpand = viewModel::expand,
         onGo = {
-            if (viewModel.launchTopResult(launchOptions(view, null))) onClose() else viewModel.recordQuery()
+            scope.launch {
+                when (val top = viewModel.topHit()) {
+                    is TopHit.App -> launch(top.app, null)
+                    is TopHit.Result -> open(top.result.target)
+                    null -> viewModel.recordQuery()
+                }
+            }
+        },
+        onOpenResult = open,
+        onSearchSettings = {
+            onOpenSettings(LibraryDestinations.SEARCH_SETTINGS)
+            onClose()
         },
         onWebSearch = { q ->
             viewModel.recordQuery()
@@ -158,10 +218,14 @@ fun AppLibraryRoute(
         modifier = modifier,
     )
 
+    val menuShortcuts by produceState(emptyList<AppShortcut>(), menuApp) {
+        value = menuApp?.let { viewModel.shortcutsFor(it) }.orEmpty()
+    }
     menuApp?.let { app ->
         val actions = buildList {
             add(SheetAction(stringResource(UiR.string.menu_add_to_home), NoorIcons.Plus) { viewModel.addToHome(app) })
             add(SheetAction(stringResource(UiR.string.menu_add_to_dock), NoorIcons.Plus) { viewModel.addToDock(app) })
+            add(SheetAction(stringResource(UiR.string.menu_change_category), NoorIcons.Apps) { categoryApp = app })
             add(SheetAction(stringResource(UiR.string.menu_app_info), NoorIcons.Info) { viewModel.openAppInfo(app) })
             add(SheetAction(stringResource(UiR.string.menu_hide), NoorIcons.EyeOff) { viewModel.hide(app) })
             if (viewModel.canUninstall(app)) {
@@ -170,7 +234,13 @@ fun AppLibraryRoute(
                 })
             }
         }
-        AppActionsSheet(app, actions, onDismiss = { menuApp = null })
+        AppActionsSheet(app, actions, onDismiss = { menuApp = null }, shortcuts = menuShortcuts, onShortcut = { shortcut ->
+            viewModel.launchShortcut(shortcut)
+            onClose()
+        })
+    }
+    categoryApp?.let { app ->
+        CategorySheet(app, onPick = { viewModel.setCategory(app, it) }, onDismiss = { categoryApp = null })
     }
 }
 
@@ -189,6 +259,8 @@ fun AppLibraryScreen(
     onDeleteHistory: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenResult: (SearchTarget) -> Unit = {},
+    onSearchSettings: () -> Unit = {},
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
@@ -243,7 +315,7 @@ fun AppLibraryScreen(
                 NoorIconButton(NoorIcons.ChevronDown, stringResource(R.string.library_close), glass = true, onClick = onClose)
             }
             when {
-                text.isNotBlank() -> SearchResults(state, text, onLaunch, onLongPress, onWebSearch, pullToClose)
+                text.isNotBlank() -> SearchResultsGrid(state, text, onLaunch, onLongPress, onOpenResult, onWebSearch, onSearchSettings, pullToClose)
                 state.expandedCategory != null -> CategoryDetail(state, state.expandedCategory, onLaunch, onLongPress, onBack = { onExpand(null) }, pullToClose)
                 else -> {
                     if (state.history.isNotEmpty()) HistoryChips(state.history, onPick = onTextChange, onDelete = onDeleteHistory)
@@ -369,7 +441,7 @@ private fun RecentsRow(state: AppLibraryUiState, onLaunch: (LauncherApp, Rect?) 
 }
 
 @Composable
-private fun GroupTitle(text: String, modifier: Modifier = Modifier) {
+internal fun GroupTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = Noor.type.label,
@@ -492,7 +564,6 @@ private fun AppsGrid(
     onLaunch: (LauncherApp, Rect?) -> Unit,
     onLongPress: (LauncherApp) -> Unit,
     nested: NestedScrollConnection,
-    footer: (@Composable () -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(state.columns),
@@ -507,7 +578,6 @@ private fun AppsGrid(
                 onClick = { b -> onLaunch(app, b) }, onLongClick = { onLongPress(app) },
             )
         }
-        if (footer != null) item(span = { GridItemSpan(maxLineSpan) }, key = "footer") { footer() }
     }
 }
 
@@ -544,37 +614,11 @@ private fun LettersGrid(
     }
 }
 
-@Composable
-private fun SearchResults(
-    state: AppLibraryUiState,
-    query: String,
-    onLaunch: (LauncherApp, Rect?) -> Unit,
-    onLongPress: (LauncherApp) -> Unit,
-    onWebSearch: (String) -> Unit,
-    nested: NestedScrollConnection,
-) {
-    val web: @Composable () -> Unit = {
-        Row(
-            Modifier
-                .padding(NoorSpacing.md)
-                .fillMaxWidth()
-                .glass(Noor.colors, NoorShapes.large)
-                .clickable(role = Role.Button) { onWebSearch(query) }
-                .padding(NoorSpacing.lg),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(NoorIcons.Globe, null, tint = Noor.colors.accentGlow, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(NoorSpacing.md))
-            Text(stringResource(R.string.library_search_web, query), style = Noor.type.body, color = Noor.colors.textPrimary)
-        }
-    }
-    if (state.results.isEmpty()) {
-        Column(Modifier.fillMaxWidth()) {
-            EmptyState(stringResource(R.string.library_no_results_title), stringResource(R.string.library_no_results_body), Modifier.align(Alignment.CenterHorizontally))
-            web()
-        }
-    } else {
-        AppsGrid(state.results, state, onLaunch, onLongPress, nested, footer = web)
+/** Copies [text]. Android 13 and later confirm a copy on screen themselves; before that, NOOR does. */
+private fun Context.copyToClipboard(text: String) {
+    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(getString(R.string.search_section_calculator), text))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(this, getString(R.string.search_copied, text), Toast.LENGTH_SHORT).show()
     }
 }
 

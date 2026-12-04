@@ -7,5 +7,6 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:search"))
     implementation(libs.androidx.activity.compose)
 }

@@ -134,4 +134,34 @@
         <item quantity="many">%1$s دقيقة</item>
         <item quantity="other">%1$s دقيقة</item>
     </plurals>
+    <string name="search_noor_settings">إعدادات نور</string>
+    <string name="search_noor_settings_in">إعدادات نور · %1$s</string>
+
+    <!-- Search settings -->
+    <string name="settings_search">البحث</string>
+    <string name="search_apps_always">التطبيقات تظهر في البحث دائمًا. اختر ما يُبحث فيه معها.</string>
+    <string name="search_sources">مصادر البحث</string>
+    <string name="search_source_settings">الإعدادات</string>
+    <string name="search_source_settings_sub">إعدادات نور وإعدادات الهاتف، مثل «واي فاي»</string>
+    <string name="search_source_calculator">الآلة الحاسبة</string>
+    <string name="search_source_calculator_sub">اكتب عملية مثل ١٢×٨ فيظهر ناتجها</string>
+    <string name="search_source_shortcuts">اختصارات التطبيقات</string>
+    <string name="search_source_shortcuts_sub">مثل «محادثة جديدة» من قائمة التطبيق</string>
+    <string name="search_source_shortcuts_needs_home">تعمل حين يكون نور الشاشة الرئيسية، كما يشترط أندرويد</string>
+    <string name="search_source_contacts">جهات الاتصال</string>
+    <string name="search_source_contacts_sub">بالاسم أو الرقم. يُطلب الإذن عند التفعيل فقط، ولا تغادر جهاتك هاتفك</string>
+    <string name="search_source_contacts_missing">إذن جهات الاتصال غير ممنوح. اضغط للسماح</string>
+    <string name="search_contacts_denied">لم يُمنح الإذن، فلن تظهر جهات الاتصال في البحث. يمكنك السماح لاحقًا من إعدادات التطبيق</string>
+    <string name="search_files_title">الملفات والمستندات</string>
+    <string name="search_source_files">البحث في الملفات</string>
+    <string name="search_source_files_sub">في المجلدات التي تختارها فقط، دون صلاحية التخزين</string>
+    <string name="search_add_folder">إضافة مجلد</string>
+    <string name="search_remove_folder">إزالة %1$s</string>
+    <string name="search_folder_unreadable">تعذّر الوصول إليه. أزله ثم أضفه من جديد</string>
+    <string name="search_folder_not_kept">لا يسمح هذا المكان بوصول دائم، فلم يُضف</string>
+    <string name="search_no_folder_picker">لا يوجد في هاتفك منتقي مجلدات</string>
+    <string name="search_history_title">السجل</string>
+    <string name="search_history_on">محفوظ</string>
+    <string name="search_history_off">غير محفوظ</string>
+    <string name="search_privacy_note">كل البحث يجري على هاتفك، ونور لا يتصل بالإنترنت. البحث في الويب يسلّم عبارتك لمتصفحك عند ضغطك فقط.</string>
 </resources>

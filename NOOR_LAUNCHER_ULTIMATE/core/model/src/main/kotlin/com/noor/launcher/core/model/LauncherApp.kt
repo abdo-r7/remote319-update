@@ -13,6 +13,8 @@ data class LauncherApp(
     val lastUpdateTime: Long,
     /** Suspended by the system or a device policy; launching shows a system dialog instead. */
     val isSuspended: Boolean = false,
+    /** NOOR's own category for the app. [category] differs only when the user chose another one. */
+    val automaticCategory: AppCategory = category,
 ) {
     val packageName: String get() = key.packageName
 }

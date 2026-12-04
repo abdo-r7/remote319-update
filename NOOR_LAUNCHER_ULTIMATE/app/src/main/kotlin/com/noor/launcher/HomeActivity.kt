@@ -185,6 +185,7 @@ private fun HomeActivity.NoorShell(
                         instantClose = false
                         libraryOpen = false
                     },
+                    onOpenSettings = { destination -> onOpenSettings(destination) },
                 )
             }
         }
