@@ -308,6 +308,7 @@ fun NoorAiRoute(
                 AiPage.CONVERSATIONS -> ConversationsPage(
                     conversations = conversations,
                     currentId = state.conversationId,
+                    now = remember { viewModel.now() },
                     onBack = { page = AiPage.CHAT },
                     onOpen = { id ->
                         viewModel.open(id)
@@ -351,16 +352,20 @@ fun NoorAiRoute(
  * (or its arrow) to leave.
  */
 @Composable
-fun NoorAiSettingsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun NoorAiSettingsRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: AiSettingsViewModel = hiltViewModel()) {
     BackHandler(onBack = onBack)
     Box(modifier.fillMaxSize().noorAiSky(Noor.colors).statusBarsPadding()) {
-        AiSettingsHost(onBack = onBack, onDeletedAll = {}, modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+        AiSettingsHost(onBack = onBack, onDeletedAll = {}, modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars), settings = viewModel)
     }
 }
 
 @Composable
-private fun AiSettingsHost(onBack: () -> Unit, onDeletedAll: () -> Unit, modifier: Modifier = Modifier) {
-    val settings: AiSettingsViewModel = hiltViewModel()
+private fun AiSettingsHost(
+    onBack: () -> Unit,
+    onDeletedAll: () -> Unit,
+    modifier: Modifier = Modifier,
+    settings: AiSettingsViewModel = hiltViewModel(),
+) {
     val state by settings.uiState.collectAsStateWithLifecycle()
     AiSettingsPage(
         state = state,

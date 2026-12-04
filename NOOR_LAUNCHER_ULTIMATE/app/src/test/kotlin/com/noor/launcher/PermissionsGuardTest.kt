@@ -31,10 +31,13 @@ class PermissionsGuardTest {
             "android.permission.RECEIVE_BOOT_COMPLETED",
             // Added by AndroidX Core; signature-protected, so only NOOR itself holds it.
             "com.noor.launcher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-        )
-        // What NOOR says on its own screens: no internet, no storage, no background location.
-        assertThat(requested).containsNoneOf(
+            // NOOR AI: the online assistant, only once the user turns it on with their own key...
             "android.permission.INTERNET",
+            // ...and voice input, asked for on the first tap of the microphone.
+            "android.permission.RECORD_AUDIO",
+        )
+        // What NOOR says on its own screens: no storage, no background location, nothing running in the background.
+        assertThat(requested).containsNoneOf(
             "android.permission.READ_EXTERNAL_STORAGE",
             "android.permission.READ_MEDIA_IMAGES",
             "android.permission.ACCESS_BACKGROUND_LOCATION",

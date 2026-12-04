@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.noor.launcher.core.designsystem.component.ButtonRow
 import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.GlassGroup
@@ -430,6 +431,8 @@ private fun RowsDemo(onTap: (String) -> Unit) {
     var choice by remember { mutableIntStateOf(0) }
     GlassGroup {
         NavigationRow("NavigationRow", subtitle = "Opens a page", icon = NoorIcons.Palette, value = "Value") { onTap("NavigationRow") }
+        GroupDivider()
+        ButtonRow("ButtonRow", icon = NoorIcons.Refresh, value = "Acts in place") { onTap("ButtonRow") }
         GroupDivider()
         ToggleRow(
             "ToggleRow",

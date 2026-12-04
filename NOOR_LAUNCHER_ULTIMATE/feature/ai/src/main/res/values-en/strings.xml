@@ -104,7 +104,7 @@
     <string name="ai_voice_no_connection">Speech recognition needs an internet connection on this phone.</string>
     <string name="ai_voice_language">Your phone\'s speech recognition doesn\'t have this language.</string>
     <string name="ai_voice_busy">Speech recognition is busy. Try again in a moment.</string>
-    <string name="ai_voice_permission">To talk to NOOR AI, allow it to use the microphone. It listens only when you tap the microphone.</string>
+    <string name="ai_voice_permission">To talk to NOOR AI, allow the microphone, or type your question. It listens only when you tap the microphone.</string>
     <string name="ai_voice_no_service">This phone has no speech recognition service.</string>
     <string name="ai_voice_failed">Couldn\'t listen. Try again.</string>
 
@@ -113,7 +113,7 @@
     <string name="ai_age_week">Previous 7 days</string>
     <string name="ai_age_older">Older</string>
     <string name="ai_conversations_empty_title">No conversations yet</string>
-    <string name="ai_conversations_empty_body">Your conversations with NOOR AI stay here on your phone and are not backed up.</string>
+    <string name="ai_conversations_empty_body">Your conversations with NOOR AI stay here on your phone and are not uploaded to cloud backup.</string>
     <string name="ai_delete_named">Delete %1$s</string>
     <string name="ai_delete_conversation_title">Delete the conversation?</string>
     <string name="ai_delete_conversation_body">The conversation and its files will be deleted from your phone.</string>

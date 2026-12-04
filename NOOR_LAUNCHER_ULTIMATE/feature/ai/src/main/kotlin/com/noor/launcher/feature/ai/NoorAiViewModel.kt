@@ -31,6 +31,7 @@ import com.noor.launcher.core.model.NoorWidgetKind
 import com.noor.launcher.core.model.SmartWidget
 import com.noor.launcher.core.model.WidgetSize
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -180,6 +181,9 @@ class NoorAiViewModel @Inject constructor(
             }
         }
     }
+
+    /** NOOR's clock, which stamps every message: "today" in the list of conversations. */
+    fun now(): ZonedDateTime = time.now()
 
     /** The panel opened. A conversation left a while ago gives way to a new one, as a fresh start. */
     fun onShown() {

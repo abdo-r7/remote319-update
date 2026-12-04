@@ -79,10 +79,13 @@ class AiSettingsViewModel @Inject constructor(
 
     fun setVoiceAutoSend(on: Boolean) = update { it.copy(voiceAutoSend = on) }
 
-    /** Stores [key] and checks it. False if it doesn't look like an API key (nothing is stored). */
+    /**
+     * Stores [key], and checks it when the online assistant is on: while it is off, nothing goes to
+     * Anthropic, not even the key. False if it doesn't look like an API key (nothing is stored).
+     */
     suspend fun saveKey(key: String): Boolean {
         if (!keys.save(key)) return false
-        checkKey()
+        if (settingsRepository.settings.first().ai.cloudAllowed) checkKey()
         return true
     }
 

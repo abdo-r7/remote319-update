@@ -138,7 +138,8 @@ internal class VoiceInput(private val context: Context) {
          * for the HOT 60 Pro's market, written down in docs/ASSUMPTIONS).
          */
         fun language(appLocale: Locale, system: Locale = Resources.getSystem().configuration.locales[0]): String = when {
-            appLocale.language != "ar" -> if (appLocale.country.isEmpty()) "${appLocale.language}-US" else appLocale.toLanguageTag()
+            appLocale.language == "en" && appLocale.country.isEmpty() -> "en-US"
+            appLocale.language != "ar" -> appLocale.toLanguageTag()
             system.language == "ar" && system.country.isNotEmpty() -> "ar-${system.country}"
             else -> DEFAULT_ARABIC
         }

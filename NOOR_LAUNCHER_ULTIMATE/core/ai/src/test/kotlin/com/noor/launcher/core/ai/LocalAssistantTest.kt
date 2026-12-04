@@ -206,7 +206,7 @@ class LocalAssistantTest {
         val reply = answer("اقترح أدوات")
         val kinds = (reply.cards.single() as AnswerCard.Tools).tools.map { it.kind }
         assertThat(kinds).doesNotContain(NoorWidgetKind.PRAYER.id)
-        assertThat(kinds).containsExactly("clock", "quran", "calendar", "battery", "tasbih")
+        assertThat(kinds).containsExactly("clock", "quran", "calendar", "battery", "tasbih", "ai")
         assertThat(reply.actions.map { it.target }).contains(Target.AddTool("tasbih"))
     }
 

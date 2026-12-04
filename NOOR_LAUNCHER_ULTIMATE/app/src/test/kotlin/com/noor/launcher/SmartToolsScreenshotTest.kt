@@ -204,4 +204,14 @@ class SmartToolsScreenshotTest {
         compose.onNodeWithText(text(R.string.widget_prayer)).performClick()
         shot("smart_tools_gallery_prayer_ar")
     }
+
+    /** NOOR AI's widget in the gallery: its light, held still as widgets are, and two things to ask. */
+    @Test
+    fun gallery_ai() {
+        show(editing = true)
+        compose.onNodeWithContentDescription(text(R.string.tools_add)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.widget_ai)).performClick()
+        shot("smart_tools_gallery_ai_ar")
+    }
 }

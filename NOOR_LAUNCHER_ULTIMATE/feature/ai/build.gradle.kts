@@ -11,6 +11,9 @@ dependencies {
     implementation(project(":core:search"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    testImplementation(project(":core:database"))
+    testImplementation(project(":core:islamic"))
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.room.runtime)
 }

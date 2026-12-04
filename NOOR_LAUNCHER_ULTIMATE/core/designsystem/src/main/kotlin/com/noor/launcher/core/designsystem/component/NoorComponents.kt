@@ -181,6 +181,44 @@ fun NavigationRow(
     }
 }
 
+/**
+ * A row that acts where it is, such as checking a key: its title in the accent and no chevron,
+ * as a button in a grouped list on iOS. [value] reports the outcome at the end of the row.
+ */
+@Composable
+fun ButtonRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    value: String? = null,
+    valueColor: Color = Noor.colors.textSecondary,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RowIcon(icon, if (enabled) Noor.colors.accentGlow else Noor.colors.textTertiary)
+        Text(
+            title,
+            style = Noor.type.body,
+            color = if (enabled) Noor.colors.accentGlow else Noor.colors.textTertiary,
+            modifier = Modifier.weight(1f),
+        )
+        if (value != null) {
+            Text(
+                value, style = Noor.type.bodySmall, color = valueColor, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp).padding(start = NoorSpacing.sm),
+            )
+        }
+    }
+}
+
 @Composable
 fun ToggleRow(
     title: String,

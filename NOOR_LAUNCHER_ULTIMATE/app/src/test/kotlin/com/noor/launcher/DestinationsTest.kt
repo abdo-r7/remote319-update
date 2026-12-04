@@ -2,6 +2,8 @@ package com.noor.launcher
 
 import com.google.common.truth.Truth.assertWithMessage
 import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.ai.NoorAiActivity
+import com.noor.launcher.core.ai.AssistantDestinations
 import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.feature.appdrawer.LibraryDestinations
 import com.noor.launcher.feature.home.HomeDestinations
@@ -28,6 +30,7 @@ class DestinationsTest {
             IslamicSettingsLinks.LOCATION to SettingsPage.Location,
             IslamicSettingsLinks.ALERTS to SettingsPage.PrayerAlerts,
             WidgetDestinations.SETTINGS_LOCATION to SettingsPage.Location,
+            AssistantDestinations.SETTINGS_PRAYER_LOCATION to SettingsPage.Location,
         ).forEach { (id, page) -> assertWithMessage(id).that(SettingsDestinations.fromId(id)).isEqualTo(page) }
     }
 
@@ -53,8 +56,25 @@ class DestinationsTest {
     }
 
     @Test
+    fun `every Islamic Center page NOOR AI opens exists`() {
+        mapOf(
+            AssistantDestinations.ISLAMIC_PRAYERS to IslamicScreen.Prayers,
+            AssistantDestinations.ISLAMIC_QURAN to IslamicScreen.Quran,
+            AssistantDestinations.quranReader(2, 255) to IslamicScreen.Reader(2, 255),
+            AssistantDestinations.quranReader(114, 1) to IslamicScreen.Reader(114, 1),
+            AssistantDestinations.ISLAMIC_ADHKAR to IslamicScreen.Adhkar,
+            AssistantDestinations.adhkarChapter(27) to IslamicScreen.AdhkarChapter(27),
+            AssistantDestinations.ISLAMIC_TASBIH to IslamicScreen.Tasbih,
+            AssistantDestinations.ISLAMIC_CALENDAR to IslamicScreen.Calendar,
+            AssistantDestinations.ISLAMIC_QIBLA to IslamicScreen.Qibla,
+            AssistantDestinations.ISLAMIC_NIGHT to IslamicScreen.Night,
+        ).forEach { (id, screen) -> assertWithMessage(id).that(IslamicDestinations.parse(id)).isEqualTo(screen) }
+    }
+
+    @Test
     fun `screens named below the app are the real ones`() {
         assertThat(NoorScreens.ISLAMIC_ACTIVITY).isEqualTo(IslamicActivity::class.java.name)
+        assertThat(NoorScreens.NOOR_AI_ACTIVITY).isEqualTo(NoorAiActivity::class.java.name)
         assertThat(IslamicDestinations.parse(NoorScreens.ISLAMIC_PRAYERS)).isEqualTo(IslamicScreen.Prayers)
     }
 }

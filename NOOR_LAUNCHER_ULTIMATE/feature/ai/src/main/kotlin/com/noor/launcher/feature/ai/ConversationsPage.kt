@@ -67,19 +67,23 @@ internal enum class ConversationAge(@param:StringRes val labelRes: Int) {
     }
 }
 
-/** Every conversation, newest first, grouped by when; each opens or goes. */
+/**
+ * Every conversation, newest first, grouped by when; each opens or goes. [now] is NOOR's clock,
+ * the one conversations are stamped with.
+ */
 @Composable
 internal fun ConversationsPage(
     conversations: List<ConversationSummary>?,
     currentId: Long?,
+    now: ZonedDateTime,
     onBack: () -> Unit,
     onOpen: (Long) -> Unit,
     onDelete: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
-    val zone = remember { ZoneId.systemDefault() }
-    val today = remember { LocalDate.now(zone) }
+    val zone = now.zone
+    val today = now.toLocalDate()
     val locale = currentLocale()
     val numerals = LocalAppearance.current.numerals
     val use24h = use24HourClock()

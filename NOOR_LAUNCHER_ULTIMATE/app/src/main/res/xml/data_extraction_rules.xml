@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 12+. Cloud backup keeps only NOOR's settings (appearance, prayer location and
-     method, privacy choices). The database (home layout, Smart Tools, launch history, search
-     history, hidden apps, and the first-run marks, so a restored phone gets its own first run)
-     never leaves the phone through cloud backup. A direct phone-to-phone transfer started by the
-     user copies everything. See docs/BACKUP_RESTORE.md. -->
+     method, privacy choices, NOOR AI's choices). The database (home layout, Smart Tools, launch
+     history, search history, hidden apps, NOOR AI's conversations and tasks, and the first-run
+     marks, so a restored phone gets its own first run) never leaves the phone through cloud
+     backup. A direct phone-to-phone transfer started by the user copies all of it, with the files
+     attached to conversations. The online assistant's key is in no_backup and never leaves the
+     phone: it is sealed by a Keystore key that stays on this phone. See docs/BACKUP_RESTORE.md. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="file" path="datastore/noor_settings.preferences_pb" />
@@ -11,5 +13,6 @@
     <device-transfer>
         <include domain="file" path="datastore/" />
         <include domain="database" path="noor.db" />
+        <include domain="file" path="ai/attachments/" />
     </device-transfer>
 </data-extraction-rules>

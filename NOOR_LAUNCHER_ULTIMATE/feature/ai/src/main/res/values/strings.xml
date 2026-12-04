@@ -111,7 +111,7 @@
     <string name="ai_voice_no_connection">التعرّف على الكلام يحتاج اتصالًا بالإنترنت على هذا الهاتف.</string>
     <string name="ai_voice_language">لغة الكلام غير متاحة في خدمة التعرّف على الكلام بهاتفك.</string>
     <string name="ai_voice_busy">خدمة التعرّف على الكلام مشغولة. حاول بعد لحظة.</string>
-    <string name="ai_voice_permission">ليتحدث إليك NOOR AI اسمح له باستخدام الميكروفون. لا يستمع إلا حين تضغط على الميكروفون.</string>
+    <string name="ai_voice_permission">لتتحدث إلى NOOR AI اسمح له باستخدام الميكروفون، أو اكتب سؤالك. لا يستمع إلا حين تضغط على الميكروفون.</string>
     <string name="ai_voice_no_service">لا توجد خدمة للتعرّف على الكلام في هذا الهاتف.</string>
     <string name="ai_voice_failed">تعذّر الاستماع. حاول مرة أخرى.</string>
 
@@ -121,7 +121,7 @@
     <string name="ai_age_week">الأيام السبعة الماضية</string>
     <string name="ai_age_older">أقدم</string>
     <string name="ai_conversations_empty_title">لا توجد محادثات بعد</string>
-    <string name="ai_conversations_empty_body">محادثاتك مع NOOR AI تبقى على هاتفك هنا، ولا تدخل في النسخ الاحتياطي.</string>
+    <string name="ai_conversations_empty_body">محادثاتك مع NOOR AI تبقى على هاتفك هنا، ولا تُرفع إلى النسخ الاحتياطي السحابي.</string>
     <string name="ai_delete_named">حذف %1$s</string>
     <string name="ai_delete_conversation_title">حذف المحادثة؟</string>
     <string name="ai_delete_conversation_body">ستُحذف المحادثة وملفاتها من هاتفك.</string>

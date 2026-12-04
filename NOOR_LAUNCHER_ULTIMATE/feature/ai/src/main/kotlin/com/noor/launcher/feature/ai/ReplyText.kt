@@ -39,7 +39,8 @@ internal sealed interface ReplyBlock {
  */
 internal object ReplyFormat {
     private val bullet = Regex("""^\s*[-•*]\s+(.*)$""")
-    private val numbered = Regex("""^\s*(\d{1,3})[.)]\s+(.*)$""")
+    // Western or Arabic-Indic digits: replies in Arabic may number either way.
+    private val numbered = Regex("""^\s*([0-9\u0660-\u0669]{1,3})[.)]\s+(.*)$""")
     private val heading = Regex("""^\s*#{1,6}\s+(.*)$""")
 
     fun parse(text: String): List<ReplyBlock> {

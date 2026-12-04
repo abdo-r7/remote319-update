@@ -3,6 +3,11 @@ package com.noor.launcher.feature.ai
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +48,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import com.noor.launcher.core.ai.key.KeyStatus
+import com.noor.launcher.core.designsystem.component.ButtonRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
@@ -94,6 +100,7 @@ internal fun AiSettingsPage(
     var consent by rememberSaveable { mutableStateOf(false) }
     var keySheet by rememberSaveable { mutableStateOf(false) }
     var deleteAll by rememberSaveable { mutableStateOf(false) }
+    val motion = Noor.motion
     Column(modifier.fillMaxSize()) {
         NoorTopBar(stringResource(R.string.ai_settings_title), onBack = onBack, backLabel = stringResource(R.string.ai_back))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = NoorSpacing.xxxl)) {
@@ -128,17 +135,20 @@ internal fun AiSettingsPage(
                     },
                     onClick = { keySheet = true },
                 )
-                if (state.key is KeyStatus.Stored) {
+                // Checking asks Anthropic, so it is offered only while the online assistant is on.
+                if (state.cloudOn && state.key is KeyStatus.Stored) {
                     GroupDivider()
-                    NavigationRow(
+                    ButtonRow(
                         title = stringResource(R.string.ai_settings_key_check),
                         icon = NoorIcons.Refresh,
-                        value = when (val check = state.check) {
+                        value = when (state.check) {
                             KeyCheck.None -> null
                             KeyCheck.Checking -> stringResource(R.string.ai_settings_key_checking)
                             KeyCheck.Works -> stringResource(R.string.ai_settings_key_works)
                             is KeyCheck.Failed -> stringResource(R.string.ai_settings_key_failed)
                         },
+                        valueColor = if (state.check is KeyCheck.Failed) Noor.colors.danger else Noor.colors.textSecondary,
+                        enabled = state.check != KeyCheck.Checking,
                         onClick = callbacks.onCheckKey,
                     )
                 }
@@ -150,7 +160,7 @@ internal fun AiSettingsPage(
                 )
             }
             val failed = state.check as? KeyCheck.Failed
-            if (failed != null) {
+            if (state.cloudOn && failed != null) {
                 Text(
                     stringResource(failed.failure.messageRes()),
                     style = Noor.type.bodySmall,
@@ -159,29 +169,38 @@ internal fun AiSettingsPage(
                 )
             }
 
-            SectionHeader(stringResource(R.string.ai_settings_model))
-            GlassGroup {
-                AiModel.entries.forEachIndexed { i, model ->
-                    if (i > 0) GroupDivider()
-                    ChoiceRow(
-                        title = stringResource(model.titleRes()),
-                        subtitle = stringResource(model.aboutRes()),
-                        selected = state.ai.model == model,
-                        onSelect = { callbacks.onModel(model) },
-                    )
-                }
-            }
+            // The model and the depth only matter to the online assistant: they unfold when it is on.
+            AnimatedVisibility(
+                visible = state.cloudOn,
+                enter = fadeIn(motion.standard()) + expandVertically(motion.standard()),
+                exit = fadeOut(motion.quick()) + shrinkVertically(motion.standard()),
+            ) {
+                Column {
+                    SectionHeader(stringResource(R.string.ai_settings_model))
+                    GlassGroup {
+                        AiModel.entries.forEachIndexed { i, model ->
+                            if (i > 0) GroupDivider()
+                            ChoiceRow(
+                                title = stringResource(model.titleRes()),
+                                subtitle = stringResource(model.aboutRes()),
+                                selected = state.ai.model == model,
+                                onSelect = { callbacks.onModel(model) },
+                            )
+                        }
+                    }
 
-            SectionHeader(stringResource(R.string.ai_settings_depth))
-            GlassGroup {
-                AiDepth.entries.forEachIndexed { i, depth ->
-                    if (i > 0) GroupDivider()
-                    ChoiceRow(
-                        title = stringResource(depth.titleRes()),
-                        subtitle = stringResource(depth.aboutRes()),
-                        selected = state.ai.depth == depth,
-                        onSelect = { callbacks.onDepth(depth) },
-                    )
+                    SectionHeader(stringResource(R.string.ai_settings_depth))
+                    GlassGroup {
+                        AiDepth.entries.forEachIndexed { i, depth ->
+                            if (i > 0) GroupDivider()
+                            ChoiceRow(
+                                title = stringResource(depth.titleRes()),
+                                subtitle = stringResource(depth.aboutRes()),
+                                selected = state.ai.depth == depth,
+                                onSelect = { callbacks.onDepth(depth) },
+                            )
+                        }
+                    }
                 }
             }
 

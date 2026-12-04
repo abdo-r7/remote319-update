@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.ai.AssistantDestinations
+import com.noor.launcher.core.ai.answer.AnswerAction
 import com.noor.launcher.core.ai.answer.AnswerAction.Target
 import com.noor.launcher.core.ai.answer.AnswerCard
 import com.noor.launcher.core.designsystem.component.glass
@@ -59,6 +60,28 @@ internal class CardActions(
     val setTaskDone: (id: Long, done: Boolean) -> Unit,
     val addTool: (kind: String) -> Unit,
 )
+
+/**
+ * What this card already offers with its own buttons and links, so the reply's action chips do
+ * not offer it a second time ("Add" on each tool, and "Add the clock" below).
+ */
+internal fun AnswerCard.offers(): Set<Target> = when (this) {
+    is AnswerCard.Ayahs -> setOf(Target.Islamic(AssistantDestinations.quranReader(surah, from)))
+    is AnswerCard.SurahInfo -> setOf(Target.Islamic(AssistantDestinations.quranReader(surah, 1)))
+    is AnswerCard.QuranHits -> hits.mapTo(HashSet<Target>()) { Target.Islamic(AssistantDestinations.quranReader(it.surah, it.ayah)) } + Target.Search(query)
+    is AnswerCard.Adhkar -> setOf(Target.Islamic(AssistantDestinations.adhkarChapter(chapterId)))
+    is AnswerCard.PrayerTimes -> setOf(Target.Islamic(AssistantDestinations.ISLAMIC_PRAYERS))
+    is AnswerCard.Apps -> apps.mapTo(HashSet()) { Target.LaunchApp(it.key) }
+    is AnswerCard.Tasks -> emptySet()
+    is AnswerCard.Tools -> tools.mapTo(HashSet()) { Target.AddTool(it.kind) }
+}
+
+/** [actions] less what [cards] already offer. */
+internal fun actionsBeside(cards: List<AnswerCard>, actions: List<AnswerAction>): List<AnswerAction> {
+    if (cards.isEmpty()) return actions
+    val offered = cards.flatMapTo(HashSet()) { it.offers() }
+    return actions.filterNot { it.target in offered }
+}
 
 /** A card under a reply, quoting its source exactly: NOOR never rewrites an ayah or a dhikr. */
 @Composable

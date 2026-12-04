@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -260,9 +261,10 @@ private fun AssistantMessage(message: ChatMessage, state: ChatUiState, callbacks
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
         if (message.text.isNotBlank()) SelectionContainer { ReplyText(message.text) }
         message.cards.forEach { card -> AnswerCardView(card, state.tasks, state.addedTools, callbacks.cards) }
-        if (message.actions.isNotEmpty()) {
+        val actions = remember(message.cards, message.actions) { actionsBeside(message.cards, message.actions) }
+        if (actions.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm), verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                message.actions.forEach { action -> Chip(action.label) { callbacks.onAction(action.target) } }
+                actions.forEach { action -> Chip(action.label) { callbacks.onAction(action.target) } }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
