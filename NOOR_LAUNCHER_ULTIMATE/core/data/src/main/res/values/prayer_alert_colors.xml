@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sacred Gold (NoorPalette.SacredGold): the accent Android gives a prayer alert. -->
+    <color name="noor_prayer_alert">#FFE3B45F</color>
+</resources>

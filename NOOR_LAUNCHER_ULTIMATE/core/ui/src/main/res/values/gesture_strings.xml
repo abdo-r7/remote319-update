@@ -30,6 +30,9 @@
     <string name="gesture_action_customize">تخصيص الشاشة الرئيسية</string>
     <string name="gesture_action_page_overview">إدارة الصفحات</string>
     <string name="gesture_action_noor_settings">فتح إعدادات نور</string>
+    <string name="gesture_action_islamic_center">فتح المركز الإسلامي</string>
+    <string name="gesture_action_qibla">اتجاه القبلة</string>
+    <string name="gesture_action_night_screen">شاشة الليل</string>
     <string name="gesture_action_launch_app">فتح تطبيق…</string>
     <string name="gesture_action_launch_named">فتح %1$s</string>
     <string name="gesture_action_app_missing">تطبيق لم يعد مثبّتًا</string>

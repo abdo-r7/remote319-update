@@ -165,6 +165,9 @@ internal fun colorTokens(c: NoorColors): List<Pair<String, Color>> = listOf(
     "onDanger" to c.onDanger,
     "scrim" to c.scrim,
     "divider" to c.divider,
+    "night" to c.night,
+    "nightText" to c.nightText,
+    "nightTextDim" to c.nightTextDim,
 )
 
 /** The raw palette the semantic colours are made from. Components never read it. */
@@ -187,6 +190,9 @@ internal fun paletteTokens(): List<Pair<String, Color>> = with(NoorPalette) {
         "SacredGoldInk" to SacredGoldInk,
         "SecondaryTextDim" to SecondaryTextDim,
         "SlateTextSoft" to SlateTextSoft,
+        "Night" to Night,
+        "NightAmber" to NightAmber,
+        "NightAmberDim" to NightAmberDim,
         "Danger" to Danger,
         "DangerDeep" to DangerDeep,
     )
@@ -203,6 +209,10 @@ internal fun typeTokens(t: NoorTypography): List<Pair<String, TextStyle>> = list
     "label" to t.label,
     "caption" to t.caption,
     "number" to t.number,
+    "quran" to t.quran,
+    "quranHeading" to t.quranHeading,
+    "dhikr" to t.dhikr,
+    "nightClock" to t.nightClock,
 )
 
 internal fun spacingTokens(): List<Pair<String, Dp>> = with(NoorSpacing) {
@@ -274,6 +284,7 @@ internal fun iconTokens(): List<Pair<String, ImageVector>> = with(NoorIcons) {
         "Hand" to Hand, "EightPointStar" to EightPointStar,
         "Person" to Person, "Phone" to Phone, "Message" to Message, "Document" to Document, "Calculator" to Calculator,
         "Image" to Image, "Play" to Play, "Bolt" to Bolt, "Copy" to Copy,
+        "Share" to Share, "BookmarkFilled" to BookmarkFilled, "TextSize" to TextSize, "BellOff" to BellOff,
     )
 }
 
@@ -347,17 +358,25 @@ private fun Swatch(name: String, color: Color, modifier: Modifier) {
     }
 }
 
+/** Al-Fatiha 1:1, exactly as in the bundled Tanzil Uthmani text. */
+private const val BASMALA = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650 " +
+    "\u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650"
+
 private val CheckerLight = Color(0xFFFFFFFF)
 private val CheckerDark = Color(0xFFC9D2DE)
 
 @Composable
 private fun TypeSection() {
     val colors = Noor.colors
-    CatalogTitle("Type", "IBM Plex Sans Arabic, one family for Arabic and Latin. Size / line height in sp, then weight.")
+    CatalogTitle("Type", "IBM Plex Sans Arabic for the interface, Amiri for the Quran and adhkar. Size / line height in sp, then weight.")
     typeTokens(Noor.type).forEach { (name, style) ->
         val sample = when (name) {
-            "clock" -> "10:22"
+            "clock", "nightClock" -> "10:22"
             "number" -> "11:46 · 24"
+            // Al-Fatiha 1:1 as bundled (Tanzil Uthmani), the Islamic Center's heading and a dhikr.
+            "quran" -> BASMALA
+            "quranHeading" -> "سورة الفاتحة"
+            "dhikr" -> "سُبْحَانَ اللَّهِ"
             else -> "نور يضيء يومك · NOOR"
         }
         Column(Modifier.padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.xs)) {

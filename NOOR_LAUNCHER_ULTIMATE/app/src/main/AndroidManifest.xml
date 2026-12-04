@@ -12,6 +12,15 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Lets "Uninstall" in NOOR's app menu open the system uninstall confirmation. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Prayer alerts (off by default): asked only when the user turns them on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Prayer alerts at the exact minute. Android 14+ grants it only from its own "Alarms &
+         reminders" switch, which NOOR's alert settings open on request. Without it alerts still
+         come, never early, but Android may deliver them late. Not USE_EXACT_ALARM: that one is
+         for alarm-clock and calendar apps. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Alarms do not survive a restart: the next prayer alert is set again after one. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
@@ -94,6 +103,31 @@
             </intent-filter>
         </activity>
 
+        <!-- The Islamic Center, in its own task. Opened from its icon (the alias below), from home
+             gestures, its shortcuts and search; it is not exported itself. -->
+        <activity
+            android:name=".islamic.IslamicActivity"
+            android:exported="false"
+            android:label="@string/islamic_center_label"
+            android:icon="@mipmap/ic_islamic_center"
+            android:roundIcon="@mipmap/ic_islamic_center"
+            android:taskAffinity="${applicationId}.islamic"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The Islamic Center's own icon in NOOR's App Library and in other launchers. -->
+        <activity-alias
+            android:name=".IslamicCenterLauncher"
+            android:exported="true"
+            android:label="@string/islamic_center_label"
+            android:icon="@mipmap/ic_islamic_center"
+            android:roundIcon="@mipmap/ic_islamic_center"
+            android:targetActivity=".islamic.IslamicActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Optional, and off until the user turns it on in Android's accessibility settings:
              lets home gestures open the notification shade and Quick Settings and lock the
              screen. It receives no accessibility events and cannot read the screen; only Android
@@ -110,5 +144,28 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/noor_gesture_service" />
         </service>
+
+        <!-- The alarm of the next prayer alert. Only NOOR's own alarm reaches it. -->
+        <receiver
+            android:name=".prayer.PrayerAlertReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.noor.launcher.action.PRAYER_ALERT" />
+            </intent-filter>
+        </receiver>
+        <!-- Sets the next prayer alert again when Android drops or moves alarms. Every action here
+             is a protected broadcast that only the system can send. -->
+        <receiver
+            android:name=".prayer.PrayerAlertRescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

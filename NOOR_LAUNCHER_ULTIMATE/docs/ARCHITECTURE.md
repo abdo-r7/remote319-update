@@ -6,7 +6,7 @@
 > الافتراضي) مخفي خلف واجهة (interface) لها نسخة وهمية في الاختبارات. البيانات محلية بالكامل:
 > Room لتخطيط الشاشة والسجلات، وDataStore للإعدادات. لا يوجد إذن إنترنت في هذا الإصدار.
 
-Version 1.0.0-alpha05 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
+Version 1.0.0-alpha06 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
 
 ## 1. Principles
 
@@ -31,7 +31,10 @@ graph TD
   app --> feature_home[feature:home]
   app --> feature_appdrawer[feature:appdrawer]
   app --> feature_settings[feature:settings]
+  app --> feature_islamic[feature:islamic]
   feature_home --> core_ui[core:ui]
+  feature_islamic --> core_ui
+  feature_islamic --> core_search
   feature_appdrawer --> core_ui
   feature_settings --> core_ui
   feature_appdrawer --> core_search[core:search]
@@ -52,20 +55,21 @@ graph TD
 
 | Module | Responsibility | Key types |
 |---|---|---|
-| `app` | The process and window. Hosts `HomeActivity` (the HOME activity) and `SettingsActivity`. Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring. | `NoorApplication`, `HomeActivity`, `WindowTuning` |
+| `app` | The process and window. Hosts `HomeActivity` (the HOME activity), `SettingsActivity` and `IslamicActivity` (the Islamic Center, in its own task, with its own icon and shortcuts). Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring, the prayer-alert receivers and the optional gesture service, because each needs a manifest entry. | `NoorApplication`, `HomeActivity`, `IslamicActivity`, `IslamicShortcuts`, `PrayerAlertReceiver`, `PrayerAlertRescheduleReceiver`, `WindowTuning` |
 | `core:model` | Plain Kotlin models shared by every layer. No Android dependency except where unavoidable. | `LauncherApp`, `AppKey`, `HomeItem`, `NoorSettings`, `Prayer`, `GestureAction` |
 | `core:common` | Utilities without UI: Arabic/Latin search normalisation and match ranking, bidi isolation for numbers, numerals, time source, device conditions (Battery Saver, animator scale), coroutine dispatchers. | `ArabicText`, `TextMatch`, `BidiText`, `Numerals`, `TimeSource`, `DeviceConditions` |
 | `core:designsystem` | Design tokens and base components. The **only** place that declares colours. | `NoorPalette`, `NoorColors`, `NoorTypography`, `NoorShapes`, `NoorMotion`, `Glass`, `NoorIcons`, `NoorDynamicWallpaper` |
 | `core:ui` | Composables shared by features that need data types: app icon and tile, app actions sheet (with the app's shortcuts), category sheet, shortcut icon, formatting, localised place names, gesture action names and the gesture service explanation, a confirm dialog. | `AppIcon`, `AppTile`, `AppActionsSheet`, `CategorySheet`, `ShortcutIcon`, `NoorFormat`, `displayName()`, `gestureActionLabel`, `GestureServiceSheet`, `NoorConfirmDialog` |
 | `core:database` | Room database `noor.db` (schema v1) and DAOs. | `NoorDatabase`, `LauncherItemDao`, … |
 | `core:datastore` | DataStore Preferences → `NoorSettings`. | `SettingsDataSource` |
-| `core:islamic` | Pure-JVM Islamic calculations: prayer times, next-prayer logic, Hijri conversion, Qibla bearing, moon phase, Islamic events, method recommendation, IANA zone table. | `PrayerTimesCalculator`, `NextPrayerResolver`, `HijriConverter`, `Qibla`, `MoonPhase` |
-| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor`, `GestureService` |
+| `core:islamic` | Pure-JVM Islamic logic: prayer times, next-prayer logic, Hijri conversion and month layout, Qibla bearing and compass smoothing, moon phase, Islamic events, method recommendation, IANA zone table, Quran text and metadata parsing, the adhkar file, and alert planning. No Android dependency, so all of it is tested on the JVM. | `PrayerTimesCalculator`, `NextPrayerResolver`, `HijriConverter`, `HijriMonth`, `Qibla`, `HeadingSmoother`, `QiblaAlignment`, `QuranText`, `QuranMetadata`, `AdhkarParser`, `PrayerAlertPlanner` |
+| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor`, `GestureService`, `QuranRepository`, `AdhkarRepository`, `TasbihRepository`, `PrayerAlertScheduler`, `PrayerNotifier`, `NoorScreens` |
 | `core:search` | Smart Search beyond the apps: one engine over a Hilt set of sources (calculator, app shortcuts, the phone's settings, contacts, files), each of which the user can turn off. | `SearchEngine`, `SearchProvider`, `SearchResult`, `BilingualIndex`, `ContactsDirectory`, `FileIndex`, `SearchFolders` |
 | `core:testing` | Fakes for every repository, a main-dispatcher rule and flow helpers. | `FakeAppsRepository`, `FakeHomeLayoutRepository`, … |
 | `feature:home` | The home surface: Today page, app pages, dock, folders, drag-and-drop editing, home gestures, page overview, sheets (prayer, folder, customise). | `HomeRoute`, `HomeScreen`, `HomeViewModel`, `HomeArrangement`, `HomeDropResolver`, `HomeGestureTracker`, `HomeGestureInput`, `PageOverview` |
 | `feature:appdrawer` | App Library: categories, A–Z list, search (app matches plus every other source's sections), search history. | `AppLibraryRoute`, `AppLibraryViewModel`, `AppSearch`, `SearchLayout`, `SearchResultsGrid` |
-| `feature:settings` | All settings pages (appearance, home, gestures, search, prayer and location, privacy, performance, about), and the search source for NOOR's own settings. | `SettingsRoute`, `SettingsViewModel`, `GesturesPage`, `NoorSettingsSearchProvider` |
+| `feature:settings` | All settings pages (appearance, home, gestures, search, prayer and location, prayer alerts, privacy, performance, about and licences), and the search source for NOOR's own settings. | `SettingsRoute`, `SettingsViewModel`, `GesturesPage`, `PrayerAlertsPage`, `LicensesPage`, `NoorSettingsSearchProvider` |
+| `feature:islamic` | The Islamic Center: hub, prayer times, Quran index and reader, adhkar, tasbih, Hijri calendar, Qibla compass, night screen; and the search source for its tools, adhkar chapters and ayahs. | `IslamicRoute`, `IslamicDestinations`, `IslamicViewModel`, `QuranViewModel`, `IslamicSearchProvider` |
 
 Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
 library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`.
@@ -79,7 +83,7 @@ before (an empty module is a fake feature).
 |---|---|
 | 3 ✅ | `core:search`, not `feature:search`: search lives inside the App Library, and `feature:settings` adds NOOR's settings as a source. Features never depend on each other, so the engine is a core module both use |
 | 4 ✅ | no new module. The gesture engine lives in `feature:home`, beside the surface it reads; gesture settings in `feature:settings`; the optional accessibility service in `app`, because it needs a manifest entry, behind `GestureService` in `core:data` |
-| 5 | `feature:islamic` (Islamic Center: Qibla, adhkar, tasbih, Quran, Hijri calendar, prayer alerts) |
+| 5 ✅ | `feature:islamic` (the Islamic Center's screens). The texts and their parsing live in `core:islamic` and `core:data`, so the App Library's search can read them too; prayer-alert settings live in `feature:settings`, and the alarm and notification in `core:data` |
 | 6 | `feature:widgets` (AppWidgetHost) |
 | 7 | `feature:ai` (provider abstraction, user-supplied keys, explicit consent) |
 | 8 | `feature:controlcenter` (Settings panels, flashlight, official intents) |
@@ -113,7 +117,7 @@ Composable screen  ←  StateFlow<UiState>  ←  ViewModel  ←  Repository (int
 | `app_overrides` | Per-app category choice, one row per package, set from the app's menu in the App Library (`AppCategoryOverrides`, applied by `AppsRepository`) | 3 ✅ |
 | `search_history` | Recent App Library searches (can be turned off and cleared) | 1 ✅ |
 | `locked_apps` | Reserved for Phase 9 | 9 |
-| `quran_progress`, `quran_bookmarks`, `tasbih_counters` | Reserved for Phase 5 | 5 |
+| `quran_progress`, `quran_bookmarks`, `tasbih_counters` | Where the reader stopped, ayah bookmarks, and each tasbih phrase's count, target and total (`QuranRepository`, `TasbihRepository`) | 5 ✅ |
 | `tasks` | Reserved for Phase 11 | 11 |
 
 The reserved tables are empty and unused until their phase. They are in v1 so that the first
@@ -231,6 +235,44 @@ shows **tomorrow's** timetable, including Jumuah on Friday. The Hijri date uses 
 `islamic-umalqura` calendar with the user's ±day adjustment. `MethodRecommender` suggests the
 method most commonly used in the location's region. It is only a suggestion; the user chooses.
 
+### Islamic Center (Phase 5)
+
+```
+assets/islamic/*.txt|xml|tsv  (bundled, byte-for-byte: QuranAssetsTest)
+   → AndroidIslamicAssets → QuranRepository / AdhkarRepository (parsed once, off the main thread)
+   + Room (progress, bookmarks, tasbih)  → IslamicViewModel, QuranViewModel … → IslamicRoute
+```
+
+* **One activity, many pages.** `IslamicActivity` hosts `IslamicRoute`, whose pages are named by
+  stable ids (`IslamicDestinations`: `prayers`, `qibla`, `quran/2:255`, `adhkar/27`…). Home gestures,
+  the prayer sheet, the icon's shortcuts, notifications and search all open a page by its id. A
+  module below `app` that needs the activity (the notification) names it through `NoorScreens`;
+  `DestinationsTest` checks those names against the real classes.
+* **Texts are data, never code.** The reader shows the Uthmani text as it is; the Basmala heading
+  and the end-of-ayah sign are presentation only (`QuranText.displayText`). Search reads the Simple
+  Clean text through `ArabicText` folding and opens the ayah in the Uthmani text.
+* **Sensors only while seen.** The compass registers its listeners in a `LifecycleStartEffect`, so
+  leaving the page or the app stops them. The night screen keeps the screen on only while shown.
+
+### Prayer alerts (Phase 5)
+
+```
+settings.prayer change, process start, BOOT_COMPLETED, TIME_SET, TIMEZONE_CHANGED, LOCALE_CHANGED,
+MY_PACKAGE_REPLACED, SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+   → PrayerAlertScheduler.reschedule() → PrayerAlertPlanner.next() → ONE AlarmManager alarm
+alarm → PrayerAlertReceiver → isTimely? → PrayerNotifier.show() → reschedule(after = alert)
+```
+
+* **One alarm.** Only the next alert is ever set; the same `PendingIntent` replaces it. It is exact
+  (`setExactAndAllowWhileIdle`) when the user allowed "Alarms & reminders", otherwise inexact
+  (`setAndAllowWhileIdle`): never early, possibly late. A late alarm shows only while it still means
+  something (`PrayerAlertPlanner.isTimely`).
+* **Receivers** get their dependencies through a Hilt `@EntryPoint` and finish with `goAsync()` on
+  the application scope. The alarm's intent is explicit to NOOR's package and its receiver is not
+  exported; the reschedule receiver listens only to protected system broadcasts.
+* **Channels** ("Prayer time", high; "Before the prayer", default) are created at start and renamed
+  on a language change. The user picks the sound in Android's channel settings.
+
 ### Search (Phase 3)
 
 ```
@@ -286,7 +328,8 @@ The state is refreshed on every resume, because the user can change it outside N
 Hilt. The modules are `CommonBindingsModule`, `CoroutinesModule` (core:common), `DatabaseModule`
 (core:database), `DataStoreModule` (core:datastore), `DataModule` (core:data, which binds every
 repository interface to its implementation) and `SearchModule` (core:search, which binds the search
-sources into a set; `feature:settings` adds one more). ViewModels use `@HiltViewModel`.
+sources into a set; `feature:settings` and `feature:islamic` add one each). Broadcast receivers use
+a Hilt `@EntryPoint`. ViewModels use `@HiltViewModel`.
 
 ## 8. Rules enforced in review
 

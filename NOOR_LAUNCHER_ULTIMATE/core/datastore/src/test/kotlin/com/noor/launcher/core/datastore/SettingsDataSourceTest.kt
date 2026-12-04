@@ -112,7 +112,7 @@ class SettingsDataSourceTest {
         // What alpha04 wrote for every user who changed any setting: its unbuilt Control Center default.
         store.edit {
             it[stringPreferencesKey("gesture.two_finger_down")] = "control_center"
-            it[stringPreferencesKey("gesture.double_tap")] = "qibla"
+            it[stringPreferencesKey("gesture.double_tap")] = "flashlight"
             it[stringPreferencesKey("gesture.swipe_up")] = "no_such_action"
         }
         val gestures = SettingsDataSource(store).settings.first().gestures

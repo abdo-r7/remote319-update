@@ -30,6 +30,9 @@
     <string name="gesture_action_customize">Customize the home screen</string>
     <string name="gesture_action_page_overview">Manage pages</string>
     <string name="gesture_action_noor_settings">Open NOOR settings</string>
+    <string name="gesture_action_islamic_center">Open the Islamic Center</string>
+    <string name="gesture_action_qibla">Qibla direction</string>
+    <string name="gesture_action_night_screen">Night screen</string>
     <string name="gesture_action_launch_app">Open an app…</string>
     <string name="gesture_action_launch_named">Open %1$s</string>
     <string name="gesture_action_app_missing">An app that is no longer installed</string>

@@ -43,6 +43,7 @@ internal object NoorSettingsIndex {
     private val prayer = R.string.settings_prayer
     private val privacy = R.string.settings_privacy
     private val performance = R.string.settings_performance
+    private val about = R.string.settings_about
 
     val entries: List<NoorSetting> = listOf(
         NoorSetting("main", D.MAIN, R.string.settings_title, null, SearchGlyph.SETTINGS, listOf("settings", "noor settings", "اعدادات نور")),
@@ -148,6 +149,10 @@ internal object NoorSettingsIndex {
             listOf("mosque", "مسجد", "offsets", "تعديل المواقيت", "دقائق"),
         ),
         NoorSetting(
+            "prayer.alerts", D.PRAYER_ALERTS, R.string.settings_prayer_alerts, prayer, SearchGlyph.PRAYER,
+            listOf("alerts", "notifications", "adhan alert", "reminder", "تنبيهات", "تنبيه الصلاة", "اشعارات", "منبه", "تذكير"),
+        ),
+        NoorSetting(
             "prayer.location", D.LOCATION, R.string.location_title, prayer, SearchGlyph.LOCATION,
             listOf("location", "city", "مدينة", "gps", "موقعي", "coordinates", "احداثيات"),
         ),
@@ -181,7 +186,11 @@ internal object NoorSettingsIndex {
 
         NoorSetting(
             "about", D.ABOUT, R.string.settings_about, null, SearchGlyph.ABOUT,
-            listOf("about", "version", "اصدار", "licenses", "تراخيص", "sources", "مصادر"),
+            listOf("about", "version", "اصدار"),
+        ),
+        NoorSetting(
+            "about.licenses", D.LICENSES, R.string.settings_licenses, about, SearchGlyph.ABOUT,
+            listOf("licenses", "licences", "open source", "sources", "tanzil", "تراخيص", "مصادر", "تنزيل", "حصن المسلم"),
         ),
     )
 }

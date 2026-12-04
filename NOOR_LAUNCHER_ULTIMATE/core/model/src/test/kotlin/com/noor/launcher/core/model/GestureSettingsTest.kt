@@ -17,13 +17,18 @@ class GestureSettingsTest {
 
     @Test
     fun `features of later phases are not offered yet`() {
-        val later = listOf(
-            GestureAction.OpenControlCenter, GestureAction.OpenIslamicCenter, GestureAction.OpenQibla,
-            GestureAction.ToggleFlashlight, GestureAction.OpenNightScreen,
-        )
+        val later = listOf(GestureAction.OpenControlCenter, GestureAction.ToggleFlashlight)
         later.forEach { assertThat(GestureAction.isOffered(it)).isFalse() }
         assertThat(GestureAction.offered).containsNoneIn(later)
         assertThat(GestureAction.isOffered(GestureAction.LaunchApp(AppKey("a", "a.Main", 0)))).isTrue()
+    }
+
+    @Test
+    fun `the Islamic Center's pages are offered since they exist`() {
+        listOf(GestureAction.OpenIslamicCenter, GestureAction.OpenQibla, GestureAction.OpenNightScreen).forEach {
+            assertThat(GestureAction.isOffered(it)).isTrue()
+            assertThat(it.needsGestureService).isFalse()
+        }
     }
 
     @Test

@@ -72,6 +72,7 @@ palette; they read **semantic** tokens from `Noor.colors` (enforced by `DesignTo
 | `danger` / `onDanger` | `#FF5A6E` / Midnight Navy | `#C81E35` / Pearl | Destructive actions only (uninstall, clear) |
 | `scrim` | Navy Deep @ 72 % | Navy @ 45 % | Behind sheets |
 | `divider` | Pearl @ 8 % | Navy @ 8 % | Hairlines |
+| `night` / `nightText` / `nightTextDim` | Black `#000000` / Amber `#C9A46A` / Amber Dim `#9C8156` | the same | The night screen only: true black, so an AMOLED pixel showing it is off, and a dim warm amber with no blue |
 
 With the cyan Islamic accent, `islamic` / `islamicDeep` are Neon Cyan / Electric Blue (dark) and
 `#0060E6` for both (light). Every swatch, with its hex and alpha, is on the catalog's colour page
@@ -107,7 +108,8 @@ Its maths is pinned to published reference values (21:1, 1:1, `#767676` on white
   card over each of those points.
 
 Labels on filled colours are checked too: `onAccent` on `accent`, `onDanger` on `danger`, and the
-Material on-colour pairs.
+Material on-colour pairs. The night screen's amber is checked on its black: `nightText` 9.00:1 and
+`nightTextDim` 5.69:1.
 
 **Results.** These are the lowest ratios. The full report is written to
 `core/designsystem/build/reports/contrast/contrast.md` on every test run.
@@ -134,7 +136,7 @@ Where it is tightest:
 
 ## 4. Typography
 
-One family for Arabic and Latin: **IBM Plex Sans Arabic** (SIL OFL 1.1), in Light, Regular, Medium
+One family for the interface, Arabic and Latin: **IBM Plex Sans Arabic** (SIL OFL 1.1), in Light, Regular, Medium
 and SemiBold, bundled offline. Arabic needs about 1.45× line height. Numbers use tabular figures,
 so the clock and countdowns don't shift.
 
@@ -150,6 +152,16 @@ so the clock and countdowns don't shift.
 | `label` | 12 / 16 | Medium | App labels |
 | `caption` | 11 / 15 | Regular | Footnotes |
 | `number` | 22 / 28 | Medium, tnum | Prayer times, counters |
+| `quran` | 25 / 54 | Amiri Quran | The Quran reader's text |
+| `quranHeading` | 30 / 56 | Amiri Quran | Surah names and the Basmala heading in the reader |
+| `dhikr` | 21 / 44 | Amiri Quran | Adhkar and tasbih phrases |
+| `nightClock` | 96 / 104 | Light, tnum, −0.03 em | The night screen's clock: large and thin, so it lights few pixels |
+
+**The Quran's own typeface.** The Quran and the adhkar are set in **Amiri Quran** (SIL OFL 1.1),
+made for the Mushaf: it draws the Uthmani script's marks and the end-of-ayah ornament (U+06DD) with
+the ayah number inside it. The generous line height leaves room for the marks above and below. The
+reader's text size goes from 80 % to 175 % (its text-size control), on top of the system font
+size.
 
 Numerals: Western (0123) by default, or Eastern Arabic (٠١٢٣) in Settings → Appearance. Every
 number in NOOR goes through `NoorFormat`/`Numerals`, so the choice applies everywhere.

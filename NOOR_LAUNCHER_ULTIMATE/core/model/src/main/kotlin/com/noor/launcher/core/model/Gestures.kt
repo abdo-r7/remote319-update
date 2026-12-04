@@ -83,13 +83,13 @@ sealed interface GestureAction {
         /**
          * The actions this version can carry out, in the order the gesture settings offer them
          * (plus [LaunchApp] for any app). The others belong to features of later phases — Control
-         * Center, Islamic Center, Qibla, flashlight, night screen — and are offered once they exist,
-         * so no gesture ever leads to something that isn't there.
+         * Center and the flashlight — and are offered once they exist, so no gesture ever leads to
+         * something that isn't there.
          */
         val offered: List<GestureAction> by lazy {
             listOf(
                 None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings, LockScreen,
-                HomeCustomization, PageOverview, OpenNoorSettings,
+                HomeCustomization, PageOverview, OpenNoorSettings, OpenIslamicCenter, OpenQibla, OpenNightScreen,
             )
         }
 

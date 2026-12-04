@@ -1,5 +1,15 @@
 package com.noor.launcher.core.data.di
 
+import com.noor.launcher.core.data.islamic.AdhkarRepository
+import com.noor.launcher.core.data.islamic.AndroidIslamicAssets
+import com.noor.launcher.core.data.islamic.AssetAdhkarRepository
+import com.noor.launcher.core.data.islamic.AssetQuranRepository
+import com.noor.launcher.core.data.islamic.IslamicAssets
+import com.noor.launcher.core.data.islamic.QuranRepository
+import com.noor.launcher.core.data.islamic.RoomTasbihRepository
+import com.noor.launcher.core.data.islamic.TasbihRepository
+import com.noor.launcher.core.data.prayer.AlarmPrayerAlertScheduler
+import com.noor.launcher.core.data.prayer.PrayerAlertScheduler
 import com.noor.launcher.core.data.apps.AndroidIconRepository
 import com.noor.launcher.core.data.apps.AppCategoryOverrides
 import com.noor.launcher.core.data.apps.AppsRepository
@@ -55,6 +65,11 @@ interface DataBindingsModule {
     @Binds fun appActions(impl: LauncherAppActions): AppActions
     @Binds fun packagePresence(impl: PackageManagerPresence): PackagePresence
     @Binds fun gestureService(impl: AccessibilityGestureService): GestureService
+    @Binds fun islamicAssets(impl: AndroidIslamicAssets): IslamicAssets
+    @Binds fun quran(impl: AssetQuranRepository): QuranRepository
+    @Binds fun adhkar(impl: AssetAdhkarRepository): AdhkarRepository
+    @Binds fun tasbih(impl: RoomTasbihRepository): TasbihRepository
+    @Binds fun prayerAlerts(impl: AlarmPrayerAlertScheduler): PrayerAlertScheduler
 }
 
 @Module

@@ -117,6 +117,7 @@ fun AppLibraryRoute(
     onClose: () -> Unit,
     onOpenSettings: (destination: String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenIslamic: (destination: String) -> Unit = {},
     viewModel: AppLibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -177,6 +178,11 @@ fun AppLibraryRoute(
             is SearchTarget.NoorSettings -> {
                 viewModel.recordQuery()
                 onOpenSettings(target.destination)
+                onClose()
+            }
+            is SearchTarget.NoorIslamic -> {
+                viewModel.recordQuery()
+                onOpenIslamic(target.destination)
                 onClose()
             }
             is SearchTarget.Copy -> {

@@ -5,6 +5,7 @@ import android.app.LocaleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
 import android.provider.Settings
@@ -108,7 +109,10 @@ import java.util.Locale
 import kotlin.math.abs
 
 /** Pages of the settings flow. Names are stable: they are saved across process death. */
-enum class SettingsPage { Main, Appearance, Home, Gestures, GestureAction, GestureApp, Search, Prayer, Method, Location, CityPicker, ManualLocation, Privacy, Performance, About }
+enum class SettingsPage {
+    Main, Appearance, Home, Gestures, GestureAction, GestureApp, Search, Prayer, Method, Location, CityPicker, ManualLocation,
+    Privacy, Performance, About, PrayerAlerts, Licenses, LicenseText,
+}
 
 /** Stable ids of the pages that can be opened directly: from the home screen and from search. */
 object SettingsDestinations {
@@ -123,6 +127,8 @@ object SettingsDestinations {
     const val PRIVACY = "privacy"
     const val PERFORMANCE = "performance"
     const val ABOUT = "about"
+    const val PRAYER_ALERTS = "prayer_alerts"
+    const val LICENSES = "licenses"
 
     private val pages = mapOf(
         MAIN to SettingsPage.Main,
@@ -136,6 +142,8 @@ object SettingsDestinations {
         PRIVACY to SettingsPage.Privacy,
         PERFORMANCE to SettingsPage.Performance,
         ABOUT to SettingsPage.About,
+        PRAYER_ALERTS to SettingsPage.PrayerAlerts,
+        LICENSES to SettingsPage.Licenses,
     )
 
     fun fromId(id: String?): SettingsPage = pages[id] ?: SettingsPage.Main
@@ -158,6 +166,8 @@ fun SettingsRoute(
     var gestureName by rememberSaveable { mutableStateOf(HomeGesture.SWIPE_UP.name) }
     val gesture = HomeGesture.valueOf(gestureName)
     var showServiceSheet by rememberSaveable { mutableStateOf(false) }
+    // The licence shown on the LicenseText page.
+    var licenseFile by rememberSaveable { mutableStateOf(SettingsLicenses.entries.first().file) }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onFinish() }
     BackHandler(onBack = pop)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshSystemState() }
@@ -195,7 +205,11 @@ fun SettingsRoute(
 
     Box(Modifier.fillMaxSize().background(Noor.colors.background)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            val title = if (page == SettingsPage.GestureAction) stringResource(gesture.nameRes()) else stringResource(page.titleRes())
+            val title = when (page) {
+                SettingsPage.GestureAction -> stringResource(gesture.nameRes())
+                SettingsPage.LicenseText -> stringResource(SettingsLicenses.byFile(licenseFile).title)
+                else -> stringResource(page.titleRes())
+            }
             NoorTopBar(title, onBack = pop, backLabel = stringResource(R.string.settings_back))
             val update = viewModel::update
             when (page) {
@@ -261,7 +275,13 @@ fun SettingsRoute(
                 SettingsPage.ManualLocation -> ManualLocationPage(state, viewModel::saveManual)
                 SettingsPage.Privacy -> PrivacyPage(state, update, viewModel::clearUsage, viewModel::clearSearchHistory, viewModel::unhide)
                 SettingsPage.Performance -> PerformancePage(state.settings, update)
-                SettingsPage.About -> AboutPage(appVersion)
+                SettingsPage.About -> AboutPage(appVersion, push)
+                SettingsPage.PrayerAlerts -> PrayerAlertsPage(onOpenLocation = { push(SettingsPage.Location) })
+                SettingsPage.Licenses -> LicensesPage { file ->
+                    licenseFile = file
+                    push(SettingsPage.LicenseText)
+                }
+                SettingsPage.LicenseText -> LicenseTextPage(licenseFile)
             }
         }
     }
@@ -298,6 +318,10 @@ private fun SettingsPage.titleRes(): Int = when (this) {
     SettingsPage.Privacy -> R.string.settings_privacy
     SettingsPage.Performance -> R.string.settings_performance
     SettingsPage.About -> R.string.settings_about
+    SettingsPage.PrayerAlerts -> R.string.settings_prayer_alerts
+    SettingsPage.Licenses -> R.string.settings_licenses
+    // Titled with the licence's own name.
+    SettingsPage.LicenseText -> R.string.settings_licenses
 }
 
 @Composable
@@ -496,6 +520,12 @@ private fun PrayerList(
                     stringResource(R.string.prayer_method_auto, if (arabic) state.recommendedMethod.arabicLabel else state.recommendedMethod.englishLabel)
                 } else if (arabic) method.arabicLabel else method.englishLabel,
                 onClick = { push(SettingsPage.Method) },
+            )
+            GroupDivider()
+            NavigationRow(
+                stringResource(R.string.settings_prayer_alerts), icon = NoorIcons.Bell, iconTint = Noor.colors.islamic,
+                value = stringResource(if (p.alerts.masterEnabled) R.string.prayer_alerts_on else R.string.prayer_alerts_off),
+                onClick = { push(SettingsPage.PrayerAlerts) },
             )
         }
     }
@@ -744,6 +774,11 @@ private fun SearchPage(
             )
             GroupDivider()
             ToggleRow(
+                stringResource(R.string.search_source_islamic), se.islamic, { v -> set { it.copy(islamic = v) } },
+                subtitle = stringResource(R.string.search_source_islamic_sub), icon = NoorIcons.Quran, iconTint = Noor.colors.islamic,
+            )
+            GroupDivider()
+            ToggleRow(
                 stringResource(R.string.search_source_shortcuts), se.shortcuts, { v -> set { it.copy(shortcuts = v) } },
                 subtitle = stringResource(if (state.isDefaultHome) R.string.search_source_shortcuts_sub else R.string.search_source_shortcuts_needs_home),
                 icon = NoorIcons.Bolt,
@@ -885,7 +920,7 @@ private fun PerformancePage(settings: NoorSettings, update: ((NoorSettings) -> N
 }
 
 @Composable
-private fun AboutPage(version: String) = SettingsList {
+private fun AboutPage(version: String, push: (SettingsPage) -> Unit) = SettingsList {
     item {
         Column(
             Modifier.fillMaxWidth().padding(NoorSpacing.xl),
@@ -905,7 +940,23 @@ private fun AboutPage(version: String) = SettingsList {
     item { Paragraph(stringResource(R.string.about_privacy)) }
     item { SectionHeader(stringResource(R.string.about_sources)) }
     item { Paragraph(stringResource(R.string.about_sources_text)) }
+    item {
+        val context = LocalContext.current
+        GlassGroup(Modifier.padding(top = NoorSpacing.md)) {
+            NavigationRow(stringResource(R.string.about_licenses), icon = NoorIcons.Document, onClick = { push(SettingsPage.Licenses) })
+            GroupDivider()
+            // Tanzil's terms ask for a link, so readers can follow updates to the text.
+            NavigationRow(
+                stringResource(R.string.about_tanzil),
+                subtitle = stringResource(R.string.about_tanzil_sub),
+                icon = NoorIcons.Globe,
+                onClick = { context.startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(TANZIL_URL))) },
+            )
+        }
+    }
 }
+
+private const val TANZIL_URL = "https://tanzil.net"
 
 @Composable
 private fun Paragraph(text: String) {

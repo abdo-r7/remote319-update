@@ -39,6 +39,11 @@ object NoorPalette {
     /** Third text level on light surfaces. */
     val SlateTextSoft = Color(0xFF5B6B82)
 
+    /** The night screen: true black (an AMOLED pixel showing it is off) and a dim amber. */
+    val Night = Color(0xFF000000)
+    val NightAmber = Color(0xFFC9A46A)
+    val NightAmberDim = Color(0xFF9C8156)
+
     /** Destructive actions only (uninstall, delete). */
     val Danger = Color(0xFFFF5A6E)
     val DangerDeep = Color(0xFFC81E35)
@@ -71,6 +76,10 @@ data class NoorColors(
     val onDanger: Color,
     val scrim: Color,
     val divider: Color,
+    /** The night screen, the same in both themes (ContrastTest measures it). */
+    val night: Color = NoorPalette.Night,
+    val nightText: Color = NoorPalette.NightAmber,
+    val nightTextDim: Color = NoorPalette.NightAmberDim,
 )
 
 fun noorDarkColors(islamic: Color = NoorPalette.SacredGold, islamicDeep: Color = NoorPalette.SacredGoldDeep) = NoorColors(

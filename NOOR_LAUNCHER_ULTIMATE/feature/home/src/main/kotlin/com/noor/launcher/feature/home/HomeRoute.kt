@@ -47,6 +47,12 @@ object HomeDestinations {
     const val SETTINGS_LOCATION = "prayer_location"
     const val SETTINGS_APPEARANCE = "appearance"
     const val SETTINGS_GESTURES = "gestures"
+
+    /** Pages of the Islamic Center (its IslamicDestinations; checked by the app's DestinationsTest). */
+    const val ISLAMIC_HUB = "hub"
+    const val ISLAMIC_PRAYERS = "prayers"
+    const val ISLAMIC_QIBLA = "qibla"
+    const val ISLAMIC_NIGHT = "night"
 }
 
 /**
@@ -59,6 +65,7 @@ fun HomeRoute(
     onOpenLibrary: () -> Unit,
     onOpenSearch: (initialQuery: String?) -> Unit,
     onOpenSettings: (destination: String?) -> Unit,
+    onOpenIslamic: (destination: String) -> Unit,
     modifier: Modifier = Modifier,
     homeResetSignal: Int = 0,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -78,6 +85,7 @@ fun HomeRoute(
     val openLibrary by rememberUpdatedState(onOpenLibrary)
     val openSearch by rememberUpdatedState(onOpenSearch)
     val openSettings by rememberUpdatedState(onOpenSettings)
+    val openIslamic by rememberUpdatedState(onOpenIslamic)
 
     // Any Home press closes NOOR's own sheets and menus, like a system launcher.
     LaunchedEffect(homeResetSignal) {
@@ -157,9 +165,12 @@ fun HomeRoute(
                     GestureAction.HomeCustomization -> showCustomize = true
                     GestureAction.PageOverview -> overview = true
                     GestureAction.OpenNoorSettings -> openSettings(null)
+                    GestureAction.OpenIslamicCenter -> openIslamic(HomeDestinations.ISLAMIC_HUB)
+                    GestureAction.OpenQibla -> openIslamic(HomeDestinations.ISLAMIC_QIBLA)
+                    GestureAction.OpenNightScreen -> openIslamic(HomeDestinations.ISLAMIC_NIGHT)
                     is GestureAction.LaunchApp -> viewModel.launchFromGesture(action.app)
                     // Not offered in this version (see GestureAction.offered).
-                    else -> Unit
+                    GestureAction.OpenControlCenter, GestureAction.ToggleFlashlight -> Unit
                 }
             },
             onPrayerCardClick = { showPrayerSheet = true },
@@ -221,7 +232,12 @@ fun HomeRoute(
         }
     }
     if (showPrayerSheet) {
-        PrayerSheet(state, onEdit = { showPrayerSheet = false; onOpenSettings(HomeDestinations.SETTINGS_PRAYER) }, onDismiss = { showPrayerSheet = false })
+        PrayerSheet(
+            state,
+            onOpenCenter = { showPrayerSheet = false; onOpenIslamic(HomeDestinations.ISLAMIC_PRAYERS) },
+            onEdit = { showPrayerSheet = false; onOpenSettings(HomeDestinations.SETTINGS_PRAYER) },
+            onDismiss = { showPrayerSheet = false },
+        )
     }
     serviceNeeded?.let { action ->
         GestureServiceSheet(

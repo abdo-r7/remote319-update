@@ -9,8 +9,25 @@ data class NoorSettings(
     val privacy: PrivacySettings = PrivacySettings(),
     val performance: PerformanceSettings = PerformanceSettings(),
     val search: SearchSettings = SearchSettings(),
+    val islamic: IslamicSettings = IslamicSettings(),
     val onboardingCompleted: Boolean = false,
 )
+
+/** Preferences of the Islamic Center (Phase 5). */
+data class IslamicSettings(
+    /** Quran and adhkar text size, in percent of the default. */
+    val quranTextScale: Int = 100,
+    /** The tasbih phrase last counted (its id). */
+    val tasbihPhrase: String = "subhanallah",
+    /** A light tick on every tasbih count (a stronger one ends a round either way). */
+    val tasbihHaptics: Boolean = true,
+    /** The night screen lowers this window's brightness while it shows. */
+    val nightDimScreen: Boolean = true,
+) {
+    companion object {
+        val textScales: List<Int> = listOf(80, 90, 100, 115, 130, 150, 175)
+    }
+}
 
 enum class ThemeMode { DARK, LIGHT, SYSTEM }
 
@@ -88,6 +105,8 @@ data class SearchSettings(
     val files: Boolean = false,
     /** Folders the user picked for file search, as document-tree URIs. */
     val fileFolders: List<String> = emptyList(),
+    /** The bundled Quran text, adhkar chapters and the Islamic Center's tools. */
+    val islamic: Boolean = true,
 )
 
 enum class RefreshRateMode {

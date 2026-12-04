@@ -46,6 +46,7 @@ import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
 import com.noor.launcher.core.designsystem.component.NoorIconButton
+import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
@@ -152,7 +153,7 @@ internal fun FolderSheet(
  * after Isha — with the method, the place and a way to change them.
  */
 @Composable
-internal fun PrayerSheet(state: HomeUiState, onEdit: () -> Unit, onDismiss: () -> Unit) {
+internal fun PrayerSheet(state: HomeUiState, onOpenCenter: () -> Unit, onEdit: () -> Unit, onDismiss: () -> Unit) {
     val prayer = state.prayer
     val appearance = LocalAppearance.current
     val arabic = isArabicUi()
@@ -213,12 +214,23 @@ internal fun PrayerSheet(state: HomeUiState, onEdit: () -> Unit, onDismiss: () -
                 modifier = Modifier.padding(horizontal = NoorSpacing.xl),
             )
         }
-        NoorSecondaryButton(
-            stringResource(R.string.home_prayer_sheet_edit),
-            onEdit,
-            icon = NoorIcons.Settings,
-            modifier = Modifier.padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.md),
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        ) {
+            NoorPrimaryButton(
+                stringResource(R.string.home_prayer_sheet_center),
+                onOpenCenter,
+                icon = NoorIcons.Mosque,
+                modifier = Modifier.weight(1f),
+            )
+            NoorSecondaryButton(
+                stringResource(R.string.home_prayer_sheet_edit),
+                onEdit,
+                icon = NoorIcons.Settings,
+                modifier = Modifier.weight(1f),
+            )
+        }
         Spacer(Modifier.height(NoorSpacing.lg))
     }
 }

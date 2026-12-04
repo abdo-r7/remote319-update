@@ -14,12 +14,16 @@ enum class SearchSource(val limit: Int) {
     CALCULATOR(1),
     SHORTCUTS(6),
     SETTINGS(6),
+    ISLAMIC(6),
     CONTACTS(5),
     FILES(6),
 }
 
 /** What a result's icon shows. The UI layer maps each to one of NOOR's icons. */
-enum class SearchGlyph { SETTINGS, APPEARANCE, HOME, GESTURE, PRAYER, LOCATION, PRIVACY, PERFORMANCE, ABOUT, SEARCH, CALCULATOR, SHORTCUT, CONTACT, DOCUMENT, IMAGE, MEDIA, FOLDER }
+enum class SearchGlyph {
+    SETTINGS, APPEARANCE, HOME, GESTURE, PRAYER, LOCATION, PRIVACY, PERFORMANCE, ABOUT, SEARCH, CALCULATOR, SHORTCUT, CONTACT,
+    DOCUMENT, IMAGE, MEDIA, FOLDER, QURAN, ADHKAR, TASBIH, QIBLA, CALENDAR, NIGHT,
+}
 
 /** What opening a result does. */
 sealed interface SearchTarget {
@@ -28,6 +32,9 @@ sealed interface SearchTarget {
 
     /** One of NOOR's own settings pages, by its stable destination id. */
     data class NoorSettings(val destination: String) : SearchTarget
+
+    /** A page of NOOR's Islamic Center, by its destination id (an ayah, an adhkar chapter, a tool). */
+    data class NoorIslamic(val destination: String) : SearchTarget
 
     /** An app shortcut, started by the launcher. */
     data class Shortcut(val shortcut: AppShortcut) : SearchTarget

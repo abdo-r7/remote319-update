@@ -51,6 +51,9 @@ interface AppsRepository {
     fun reload()
 }
 
+/** NOOR's home screen activity: never an app in its own App Library. */
+const val HOME_ACTIVITY = "com.noor.launcher.HomeActivity"
+
 @Singleton
 class LauncherAppsRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -144,8 +147,9 @@ class LauncherAppsRepository @Inject constructor(
 
     private fun toEntry(info: LauncherActivityInfo, user: UserHandle): Pair<LauncherApp, LauncherActivityInfo>? {
         val component = info.componentName
-        // Never list NOOR's own home activity in its App Library.
-        if (component.packageName == context.packageName) return null
+        // Never list NOOR's own home activity in its App Library; its other icons (the Islamic
+        // Center) are apps like any other.
+        if (component.packageName == context.packageName && component.className == HOME_ACTIVITY) return null
         val serial = userManager?.getSerialNumberForUser(user) ?: return null
         val appInfo: ApplicationInfo = info.applicationInfo
         val label = info.label?.toString()?.trim().orEmpty().ifEmpty { component.packageName }

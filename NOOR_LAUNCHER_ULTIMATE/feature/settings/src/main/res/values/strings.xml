@@ -125,7 +125,7 @@
     <string name="about_privacy_title">الخصوصية</string>
     <string name="about_privacy">يعمل نور على جهازك. هذا الإصدار لا يطلب صلاحية الإنترنت، ولا يحتوي على إعلانات أو أدوات تحليل. سجل الاستخدام وسجل البحث محليّان ويمكنك إيقافهما أو مسحهما. يُستخدم الموقع لحساب مواقيت الصلاة فقط، ويُطلب عند ضغطك «استخدام موقعي».</string>
     <string name="about_sources">المصادر والتراخيص</string>
-    <string name="about_sources_text">مواقيت الصلاة: حساب فلكي على الجهاز بمكتبة Adhan (رخصة MIT).\nالتاريخ الهجري: تقويم أم القرى من مكتبة ICU المدمجة في أندرويد.\nالمدن والمناطق الزمنية: قاعدة IANA tzdata (ملكية عامة).\nالخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1).\nالمواقيت حسابية؛ اعتمد تقويم مسجدك عند الاختلاف.</string>
+    <string name="about_sources_text">القرآن الكريم: نص مشروع تنزيل (tanzil.net) بالرسم العثماني، كما هو دون أي تعديل (CC BY 3.0).\nالأذكار: كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني، وبجانب كل ذكر رقمه في الكتاب.\nمواقيت الصلاة: حساب فلكي على الجهاز بمكتبة Adhan (رخصة MIT).\nالتاريخ الهجري: تقويم أم القرى من مكتبة ICU المدمجة في أندرويد.\nالمدن والمناطق الزمنية: قاعدة IANA tzdata (ملكية عامة).\nالخطوط: IBM Plex Sans Arabic للواجهة، وأميري قرآن للقرآن والأذكار (رخصة SIL OFL 1.1).\nالمواقيت حسابية؛ اعتمد تقويم مسجدك عند الاختلاف.</string>
     <plurals name="offset_minutes_spoken">
         <item quantity="zero">بلا تعديل</item>
         <item quantity="one">%1$s دقيقة</item>
@@ -145,6 +145,8 @@
     <string name="search_source_settings_sub">إعدادات نور وإعدادات الهاتف، مثل «واي فاي»</string>
     <string name="search_source_calculator">الآلة الحاسبة</string>
     <string name="search_source_calculator_sub">اكتب عملية مثل ١٢×٨ فيظهر ناتجها</string>
+    <string name="search_source_islamic">القرآن والأذكار</string>
+    <string name="search_source_islamic_sub">آيات القرآن الكريم وأبواب حصن المسلم وأدوات المركز الإسلامي</string>
     <string name="search_source_shortcuts">اختصارات التطبيقات</string>
     <string name="search_source_shortcuts_sub">مثل «محادثة جديدة» من قائمة التطبيق</string>
     <string name="search_source_shortcuts_needs_home">تعمل حين يكون نور الشاشة الرئيسية، كما يشترط أندرويد</string>
@@ -201,4 +203,56 @@
     <string name="gestures_haptics_sub">عند كل إيماءة، وعند رفع أيقونة بالضغط المطوّل</string>
     <string name="gestures_system_note">تبقى إيماءات Android له دائمًا: الرجوع بالسحب من حافتي الشاشة، والشاشة الرئيسية من أسفلها، والإشعارات من أعلاها. ولا تُعدّ ثلاث أصابع إيماءةً في نور، لأن XOS يستعملها للقطة الشاشة.</string>
     <string name="gestures_list_separator">"، "</string>
+
+    <!-- Prayer alerts -->
+    <string name="settings_prayer_alerts">تنبيهات الصلاة</string>
+    <string name="prayer_alerts_on">مفعّلة</string>
+    <string name="prayer_alerts_off">متوقفة</string>
+    <string name="alerts_master">تنبيه عند دخول وقت الصلاة</string>
+    <string name="alerts_master_sub">إشعار بالصوت الذي تختاره، يُحسب على هاتفك دون إنترنت</string>
+    <string name="alerts_permission_denied">لن تصلك التنبيهات دون إذن الإشعارات</string>
+    <string name="alerts_blocked_title">الإشعارات متوقفة لنور</string>
+    <string name="alerts_blocked_message">اسمح لنور بالإشعارات من إعدادات أندرويد لتصلك التنبيهات</string>
+    <string name="alerts_needs_location">حدّد موقعك أولًا</string>
+    <string name="alerts_needs_location_sub">التنبيهات تتبع مواقيت مكانك، ولا تنبيه بوقت مُخمَّن</string>
+    <string name="alerts_prayers">الصلوات</string>
+    <string name="alerts_reminder">تذكير قبل الصلاة</string>
+    <string name="alerts_reminder_none">لا تذكير، عند دخول الوقت فقط</string>
+    <plurals name="alerts_reminder_minutes">
+        <item quantity="zero">عند دخول الوقت</item>
+        <item quantity="one">قبل دقيقة</item>
+        <item quantity="two">قبل دقيقتين</item>
+        <item quantity="few">قبل %1$s دقائق</item>
+        <item quantity="many">قبل %1$s دقيقة</item>
+        <item quantity="other">قبل %1$s دقيقة</item>
+    </plurals>
+    <string name="alerts_delivery">طريقة التنبيه</string>
+    <string name="alerts_exact">في الدقيقة نفسها</string>
+    <string name="alerts_exact_sub">مسموح لنور بضبط «المنبهات والتذكيرات»</string>
+    <string name="alerts_approximate">اسمح بالتنبيه في دقيقته</string>
+    <string name="alerts_approximate_sub">دون إذن «المنبهات والتذكيرات» يعدّه أندرويد تنبيهًا تقريبيًا: لا يأتي قبل وقته، لكنه قد يتأخر، خاصةً حين يكون الهاتف ساكنًا</string>
+    <string name="alerts_sound">صوت التنبيه</string>
+    <string name="alerts_sound_sub">يُختار من إعدادات إشعارات أندرويد</string>
+    <string name="alerts_test">إرسال تنبيه تجريبي</string>
+    <string name="alerts_next">التنبيه القادم: %1$s، %2$s</string>
+    <string name="alerts_next_reminder">تذكير %1$s</string>
+    <string name="alerts_next_none">لا تنبيه مضبوط الآن</string>
+    <string name="alerts_note">لا يعمل في الخلفية شيء: منبّه واحد للتنبيه القادم فقط. إن لم تصلك التنبيهات بعد إعادة تشغيل الهاتف، فاسمح لنور بالتشغيل التلقائي من إعدادات البطارية في هاتفك.</string>
+
+    <!-- Sources and licences -->
+    <string name="settings_licenses">المصادر والتراخيص</string>
+    <string name="about_licenses">نصوص التراخيص كاملة</string>
+    <string name="about_tanzil">موقع مشروع تنزيل</string>
+    <string name="about_tanzil_sub">tanzil.net، لمتابعة أي تحديث لنص القرآن الكريم</string>
+    <string name="license_tanzil">نص القرآن الكريم، مشروع تنزيل</string>
+    <string name="license_tanzil_sub">الرسم العثماني والإملائي 1.1 · CC BY 3.0 · دون أي تعديل</string>
+    <string name="license_hisn">حصن المسلم</string>
+    <string name="license_hisn_sub">سعيد بن علي بن وهف القحطاني · hisnmuslim.com</string>
+    <string name="license_amiri">خط أميري قرآن</string>
+    <string name="license_amiri_sub">خط القرآن والأذكار · SIL OFL 1.1</string>
+    <string name="license_plex">خط IBM Plex Sans Arabic</string>
+    <string name="license_plex_sub">خط الواجهة · SIL OFL 1.1</string>
+    <string name="license_adhan">مكتبة Adhan</string>
+    <string name="license_adhan_sub">حساب مواقيت الصلاة · MIT</string>
+    <string name="license_unavailable">تعذّرت قراءة النص</string>
 </resources>

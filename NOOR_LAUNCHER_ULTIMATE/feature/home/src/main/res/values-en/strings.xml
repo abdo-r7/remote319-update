@@ -22,6 +22,7 @@
     <string name="home_tomorrow">Tomorrow</string>
     <string name="home_prayer_sheet_method">Calculation method</string>
     <string name="home_prayer_sheet_edit">Prayer settings</string>
+    <string name="home_prayer_sheet_center">Islamic Center</string>
     <string name="home_customize_title">Customize Home</string>
     <string name="home_customize_wallpaper">Wallpaper</string>
     <string name="home_wallpaper_noor">NOOR live sky</string>

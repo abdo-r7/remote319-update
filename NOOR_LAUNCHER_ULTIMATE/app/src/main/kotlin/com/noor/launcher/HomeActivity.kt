@@ -38,6 +38,7 @@ import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.feature.appdrawer.AppLibraryRoute
 import com.noor.launcher.feature.home.HomeRoute
+import com.noor.launcher.islamic.IslamicActivity
 import com.noor.launcher.settings.SettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -86,6 +87,7 @@ class HomeActivity : ComponentActivity() {
                 instantReset = instantReset,
                 onLightSystemBars = ::setLightSystemBars,
                 onOpenSettings = { destination -> startActivity(SettingsActivity.intent(this, destination)) },
+                onOpenIslamic = { destination -> startActivity(IslamicActivity.intent(this, destination)) },
             )
         }
     }
@@ -133,6 +135,7 @@ private fun HomeActivity.NoorShell(
     instantReset: Boolean,
     onLightSystemBars: (Boolean) -> Unit,
     onOpenSettings: (String?) -> Unit,
+    onOpenIslamic: (String) -> Unit,
 ) {
     val dark = settings.isDarkTheme()
     var libraryOpen by rememberSaveable { mutableStateOf(false) }
@@ -170,6 +173,7 @@ private fun HomeActivity.NoorShell(
                         libraryOpen = true
                     },
                     onOpenSettings = onOpenSettings,
+                    onOpenIslamic = onOpenIslamic,
                 )
             }
             val motion = Noor.motion
@@ -186,6 +190,7 @@ private fun HomeActivity.NoorShell(
                         libraryOpen = false
                     },
                     onOpenSettings = { destination -> onOpenSettings(destination) },
+                    onOpenIslamic = onOpenIslamic,
                 )
             }
         }

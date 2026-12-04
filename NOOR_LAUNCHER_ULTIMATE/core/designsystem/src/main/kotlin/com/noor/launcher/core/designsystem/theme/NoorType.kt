@@ -20,6 +20,12 @@ val NoorFontFamily = FontFamily(
     Font(R.font.noor_plex_arabic_semibold, FontWeight.SemiBold),
 )
 
+/**
+ * Amiri Quran (SIL OFL 1.1), made for the Quran's script: the Uthmani marks, the end-of-ayah sign
+ * with its number inside, and pause marks. Used for the Quran and the adhkar only.
+ */
+val NoorQuranFontFamily = FontFamily(Font(R.font.noor_amiri_quran, FontWeight.Normal))
+
 private val Trim = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
@@ -44,6 +50,22 @@ data class NoorTypography(
     val label: TextStyle = style(12, 16, FontWeight.Medium),
     val caption: TextStyle = style(11, 15, FontWeight.Normal),
     val number: TextStyle = style(22, 28, FontWeight.Medium).copy(fontFeatureSettings = "tnum"),
+    /** The Quran: stacked marks need about twice the type size between lines. */
+    val quran: TextStyle = quranStyle(25, 54),
+    /** Surah names and the Bismillah heading. */
+    val quranHeading: TextStyle = quranStyle(30, 56),
+    /** Adhkar, and Quran search results. */
+    val dhikr: TextStyle = quranStyle(21, 44),
+    /** The night screen's clock: large and thin, so it lights few pixels. */
+    val nightClock: TextStyle = style(96, 104, FontWeight.Light, -0.03).copy(fontFeatureSettings = "tnum"),
+)
+
+private fun quranStyle(size: Int, line: Int) = TextStyle(
+    fontFamily = NoorQuranFontFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    lineHeightStyle = Trim,
 )
 
 val LocalNoorTypography = staticCompositionLocalOf { NoorTypography() }

@@ -1,10 +1,16 @@
 package com.noor.launcher
 
 import com.google.common.truth.Truth.assertWithMessage
+import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.feature.appdrawer.LibraryDestinations
 import com.noor.launcher.feature.home.HomeDestinations
+import com.noor.launcher.feature.islamic.IslamicDestinations
+import com.noor.launcher.feature.islamic.IslamicScreen
+import com.noor.launcher.feature.islamic.IslamicSettingsLinks
 import com.noor.launcher.feature.settings.SettingsDestinations
 import com.noor.launcher.feature.settings.SettingsPage
+import com.noor.launcher.islamic.IslamicActivity
 import org.junit.Test
 
 /** Features name settings pages by id, as they cannot see each other: every id must open its page. */
@@ -17,6 +23,25 @@ class DestinationsTest {
             HomeDestinations.SETTINGS_APPEARANCE to SettingsPage.Appearance,
             HomeDestinations.SETTINGS_GESTURES to SettingsPage.Gestures,
             LibraryDestinations.SEARCH_SETTINGS to SettingsPage.Search,
+            IslamicSettingsLinks.PRAYER to SettingsPage.Prayer,
+            IslamicSettingsLinks.LOCATION to SettingsPage.Location,
+            IslamicSettingsLinks.ALERTS to SettingsPage.PrayerAlerts,
         ).forEach { (id, page) -> assertWithMessage(id).that(SettingsDestinations.fromId(id)).isEqualTo(page) }
+    }
+
+    @Test
+    fun `every Islamic Center page the home opens exists`() {
+        mapOf(
+            HomeDestinations.ISLAMIC_HUB to IslamicScreen.Hub,
+            HomeDestinations.ISLAMIC_PRAYERS to IslamicScreen.Prayers,
+            HomeDestinations.ISLAMIC_QIBLA to IslamicScreen.Qibla,
+            HomeDestinations.ISLAMIC_NIGHT to IslamicScreen.Night,
+        ).forEach { (id, screen) -> assertWithMessage(id).that(IslamicDestinations.parse(id)).isEqualTo(screen) }
+    }
+
+    @Test
+    fun `screens named below the app are the real ones`() {
+        assertThat(NoorScreens.ISLAMIC_ACTIVITY).isEqualTo(IslamicActivity::class.java.name)
+        assertThat(IslamicDestinations.parse(NoorScreens.ISLAMIC_PRAYERS)).isEqualTo(IslamicScreen.Prayers)
     }
 }

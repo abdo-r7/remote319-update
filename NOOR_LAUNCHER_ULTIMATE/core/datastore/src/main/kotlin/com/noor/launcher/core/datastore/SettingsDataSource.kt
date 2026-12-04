@@ -24,6 +24,7 @@ import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.NumeralStyle
 import com.noor.launcher.core.model.PerformanceSettings
 import com.noor.launcher.core.model.Prayer
+import com.noor.launcher.core.model.IslamicSettings
 import com.noor.launcher.core.model.PrayerAlerts
 import com.noor.launcher.core.model.PrayerLocation
 import com.noor.launcher.core.model.PrayerMethod
@@ -131,6 +132,13 @@ class SettingsDataSource @Inject constructor(
                 contacts = p[K.searchContacts] ?: d.search.contacts,
                 files = p[K.searchFiles] ?: d.search.files,
                 fileFolders = p[K.searchFolders]?.sorted() ?: d.search.fileFolders,
+                islamic = p[K.searchIslamic] ?: d.search.islamic,
+            ),
+            islamic = IslamicSettings(
+                quranTextScale = (p[K.quranScale] ?: d.islamic.quranTextScale).coerceIn(IslamicSettings.textScales.first(), IslamicSettings.textScales.last()),
+                tasbihPhrase = p[K.tasbihPhrase] ?: d.islamic.tasbihPhrase,
+                tasbihHaptics = p[K.tasbihHaptics] ?: d.islamic.tasbihHaptics,
+                nightDimScreen = p[K.nightDim] ?: d.islamic.nightDimScreen,
             ),
             onboardingCompleted = p[K.onboarding] ?: false,
         )
@@ -226,6 +234,13 @@ class SettingsDataSource @Inject constructor(
             p[K.searchContacts] = contacts
             p[K.searchFiles] = files
             p[K.searchFolders] = fileFolders.toSet()
+            p[K.searchIslamic] = islamic
+        }
+        with(s.islamic) {
+            p[K.quranScale] = quranTextScale
+            p[K.tasbihPhrase] = tasbihPhrase
+            p[K.tasbihHaptics] = tasbihHaptics
+            p[K.nightDim] = nightDimScreen
         }
         p[K.onboarding] = s.onboardingCompleted
     }
@@ -307,6 +322,12 @@ class SettingsDataSource @Inject constructor(
         val searchContacts = booleanPreferencesKey("search.contacts")
         val searchFiles = booleanPreferencesKey("search.files")
         val searchFolders = stringSetPreferencesKey("search.file_folders")
+        val searchIslamic = booleanPreferencesKey("search.islamic")
+
+        val quranScale = intPreferencesKey("islamic.quran_text_scale")
+        val tasbihPhrase = stringPreferencesKey("islamic.tasbih_phrase")
+        val tasbihHaptics = booleanPreferencesKey("islamic.tasbih_haptics")
+        val nightDim = booleanPreferencesKey("islamic.night_dim")
 
         val onboarding = booleanPreferencesKey("onboarding.completed")
     }

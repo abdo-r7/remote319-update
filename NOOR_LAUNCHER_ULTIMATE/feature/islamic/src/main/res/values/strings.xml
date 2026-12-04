@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="islamic_center">المركز الإسلامي</string>
+    <string name="islamic_back">رجوع</string>
+    <string name="islamic_settings">الإعدادات</string>
+
+    <!-- Hub -->
+    <string name="hub_next_prayer">الصلاة القادمة</string>
+    <string name="hub_tomorrow">غدًا</string>
+    <string name="hub_location_title">حدّد موقعك</string>
+    <string name="hub_location_message">لتُحسب مواقيت الصلاة واتجاه القبلة لمكانك أنت</string>
+    <string name="hub_set_location">تحديد الموقع</string>
+    <string name="hub_unavailable">تعذّر حساب المواقيت لهذا الموقع. راجع إعدادات الصلاة.</string>
+    <string name="hub_continue_reading">تابع القراءة</string>
+    <string name="hub_start_reading">ابدأ القراءة</string>
+    <string name="hub_start_reading_sub">١١٤ سورة بالرسم العثماني</string>
+    <string name="hub_reading_position">سورة %1$s · الآية %2$s</string>
+    <string name="hub_sources">نص القرآن من مشروع تنزيل (tanzil.net) كما هو دون تعديل، والأذكار من كتاب «حصن المسلم». التفاصيل في الإعدادات ← حول.</string>
+
+    <!-- Tools -->
+    <string name="tool_quran">القرآن الكريم</string>
+    <string name="tool_quran_sub">قراءة وبحث وعلامات</string>
+    <string name="tool_adhkar">الأذكار</string>
+    <string name="tool_adhkar_sub">من حصن المسلم</string>
+    <string name="tool_tasbih">السبحة</string>
+    <string name="tool_tasbih_sub">عدّاد بلمسة</string>
+    <string name="tool_prayers">مواقيت الصلاة</string>
+    <string name="tool_prayers_sub">اليوم والأيام القادمة</string>
+    <string name="tool_qibla">القبلة</string>
+    <string name="tool_qibla_sub">بالبوصلة</string>
+    <string name="tool_calendar">التقويم الهجري</string>
+    <string name="tool_calendar_sub">الشهور والمناسبات</string>
+    <string name="tool_night">شاشة الليل</string>
+    <string name="tool_night_sub">ساعة هادئة للظلام، بلا ضوء مزعج</string>
+
+    <!-- Prayer times -->
+    <string name="prayers_today">اليوم</string>
+    <string name="prayers_tomorrow">غدًا</string>
+    <string name="prayers_yesterday">أمس</string>
+    <string name="prayers_previous_day">اليوم السابق</string>
+    <string name="prayers_next_day">اليوم التالي</string>
+    <string name="prayers_back_to_today">العودة إلى اليوم</string>
+    <string name="prayers_method">%1$s</string>
+    <string name="prayers_alerts">تنبيهات الصلاة</string>
+    <string name="prayers_alerts_on">مفعّلة</string>
+    <string name="prayers_alerts_off">متوقفة</string>
+    <string name="prayers_alert_for">تنبيه %1$s</string>
+    <string name="prayers_settings">إعدادات المواقيت</string>
+    <string name="prayers_settings_sub">طريقة الحساب والمذهب والتعديلات</string>
+    <string name="prayers_next">التالية</string>
+
+    <!-- Quran -->
+    <string name="quran_title">القرآن الكريم</string>
+    <string name="quran_search_hint">ابحث في القرآن بكلمات من الآية</string>
+    <string name="quran_search_short">اكتب ثلاثة أحرف على الأقل</string>
+    <string name="quran_search_none_title">لا توجد آيات بهذه الكلمات</string>
+    <string name="quran_search_none_message">جرّب كلمة أخرى؛ التشكيل والهمزات لا تلزم</string>
+    <string name="quran_results">النتائج</string>
+    <string name="quran_results_capped">أول %1$s نتيجة. أضف كلمة لتضييق البحث</string>
+    <string name="quran_clear_search">مسح البحث</string>
+    <string name="quran_tab_surahs">السور</string>
+    <string name="quran_tab_juz">الأجزاء</string>
+    <string name="quran_tab_bookmarks">العلامات</string>
+    <string name="quran_meccan">مكية</string>
+    <string name="quran_medinan">مدنية</string>
+    <string name="quran_surah_name">سورة %1$s</string>
+    <string name="quran_juz">الجزء %1$s</string>
+    <string name="quran_juz_starts">من سورة %1$s · الآية %2$s</string>
+    <string name="quran_page">الصفحة %1$s</string>
+    <string name="quran_no_bookmarks_title">لا علامات بعد</string>
+    <string name="quran_no_bookmarks_message">أثناء القراءة المس أي آية مطوّلًا لتضع عليها علامة</string>
+    <string name="quran_bookmark">وضع علامة</string>
+    <string name="quran_remove_bookmark">إزالة العلامة</string>
+    <string name="quran_copy">نسخ</string>
+    <string name="quran_share">مشاركة</string>
+    <string name="quran_copied">نُسخت الآية مع مرجعها</string>
+    <string name="quran_reference">[سورة %1$s: %2$s]</string>
+    <string name="quran_text_size">حجم الخط</string>
+    <string name="quran_text_smaller">تصغير الخط</string>
+    <string name="quran_text_larger">تكبير الخط</string>
+    <string name="quran_next_surah">التالية: %1$s</string>
+    <string name="quran_previous_surah">السابقة: %1$s</string>
+    <string name="quran_info">%1$s · %2$s · الجزء %3$s · الصفحة %4$s</string>
+    <string name="quran_source">نص القرآن الكريم: مشروع تنزيل (tanzil.net)، بالرسم العثماني، دون أي تعديل</string>
+    <string name="quran_ayah_description">الآية %1$s</string>
+    <string name="quran_bookmarked">عليها علامة</string>
+    <string name="quran_ayah_actions">المس للخيارات، والمس مطوّلًا لوضع علامة</string>
+    <plurals name="quran_ayah_count">
+        <item quantity="zero">%1$s آية</item>
+        <item quantity="one">آية واحدة</item>
+        <item quantity="two">آيتان</item>
+        <item quantity="few">%1$s آيات</item>
+        <item quantity="many">%1$s آية</item>
+        <item quantity="other">%1$s آية</item>
+    </plurals>
+
+    <!-- Adhkar -->
+    <string name="adhkar_title">الأذكار</string>
+    <string name="adhkar_search_hint">ابحث في أبواب الأذكار</string>
+    <string name="adhkar_daily">أذكار اليوم والليلة</string>
+    <string name="adhkar_all">كل الأبواب</string>
+    <string name="adhkar_none_title">لا أبواب بهذا الاسم</string>
+    <string name="adhkar_none_message">جرّب كلمة أخرى، مثل «النوم» أو «السفر»</string>
+    <string name="adhkar_reference">حصن المسلم · %1$s</string>
+    <string name="adhkar_remaining">المتبقي %1$s</string>
+    <string name="adhkar_done">تمّ</string>
+    <string name="adhkar_reset">إعادة العدّ</string>
+    <string name="adhkar_tap_hint">المس الذكر لتعدّ مراته</string>
+    <string name="adhkar_source">من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني، بترقيمه</string>
+
+    <!-- Tasbih -->
+    <string name="tasbih_title">السبحة</string>
+    <string name="tasbih_free">عدّ حر</string>
+    <string name="tasbih_target">الهدف</string>
+    <string name="tasbih_no_limit">بلا حد</string>
+    <string name="tasbih_total">المجموع %1$s</string>
+    <string name="tasbih_round_complete">اكتملت الدورة</string>
+    <string name="tasbih_reset">تصفير</string>
+    <string name="tasbih_reset_title">تصفير العدّاد؟</string>
+    <string name="tasbih_reset_message">يعود العدّ الحالي إلى الصفر، ويبقى المجموع كما هو.</string>
+    <string name="tasbih_cancel">إلغاء</string>
+    <string name="tasbih_tap">المس للعدّ</string>
+    <string name="tasbih_count_description">العدد %1$s</string>
+    <string name="tasbih_haptics">اهتزاز خفيف مع كل عدّة</string>
+    <string name="tasbih_of_target">من %1$s</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">التقويم الهجري</string>
+    <string name="calendar_previous">الشهر السابق</string>
+    <string name="calendar_next">الشهر التالي</string>
+    <string name="calendar_today">اليوم</string>
+    <string name="calendar_events">مناسبات هذا الشهر</string>
+    <string name="calendar_no_events">لا مناسبات ثابتة التاريخ في هذا الشهر</string>
+    <string name="calendar_note">تقويم أم القرى. قد يبدأ الشهر في بلدك بفارق يوم بحسب رؤية الهلال، ويمكنك تعديل التاريخ من إعدادات الصلاة.</string>
+    <string name="calendar_adjust">تعديل التاريخ الهجري</string>
+    <string name="calendar_day_description">%1$s، الموافق %2$s</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">القبلة</string>
+    <string name="qibla_bearing">%1$s° من الشمال</string>
+    <string name="qibla_distance">%1$s كم إلى مكة المكرمة</string>
+    <string name="qibla_aligned">أنت في اتجاه القبلة</string>
+    <string name="qibla_turn_right">استدر يمينًا %1$s°</string>
+    <string name="qibla_turn_left">استدر يسارًا %1$s°</string>
+    <string name="qibla_calibrate">البوصلة تحتاج معايرة: حرّك الهاتف في الهواء على شكل ٨، بعيدًا عن المعادن والمغناطيس</string>
+    <string name="qibla_hold_flat">أمسك الهاتف مستويًا كالطاولة</string>
+    <string name="qibla_no_sensor_title">لا بوصلة في هذا الهاتف</string>
+    <string name="qibla_no_sensor_message">القبلة من موقعك على %1$s° من الشمال الحقيقي. استعن بمعلَم تعرف اتجاهه.</string>
+    <string name="qibla_true_north">الاتجاه مصحَّح إلى الشمال الحقيقي</string>
+    <string name="qibla_kaaba">الكعبة المشرفة</string>
+    <string name="qibla_north">ش</string>
+    <string name="qibla_east">ق</string>
+    <string name="qibla_south">ج</string>
+    <string name="qibla_west">غ</string>
+    <string name="qibla_from">من %1$s</string>
+
+    <!-- Night screen -->
+    <string name="night_title">شاشة الليل</string>
+    <string name="night_leave">خروج</string>
+    <string name="night_dim">تعتيم الشاشة</string>
+    <string name="night_hint">المس الشاشة لإظهار الخيارات</string>
+
+    <!-- Search -->
+    <string name="search_ayah_subtitle">سورة %1$s · الآية %2$s</string>
+    <string name="search_adhkar_subtitle">الأذكار · حصن المسلم</string>
+    <string name="search_tool_subtitle">المركز الإسلامي</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon layer of the Islamic Center icon: the star with the crescent as a hole. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M54.00,31.00 L60.74,37.74 L70.26,37.74 L70.26,47.26 L77.00,54.00 L70.26,60.74 L70.26,70.26 L60.74,70.26 L54.00,77.00 L47.26,70.26 L37.74,70.26 L37.74,60.74 L31.00,54.00 L37.74,47.26 L37.74,37.74 L47.26,37.74 Z M54.13,44.50 A9.5,9.5 0 1,0 62.59,58.05 A8,8 0 1,1 54.13,44.50 Z" />
+</vector>

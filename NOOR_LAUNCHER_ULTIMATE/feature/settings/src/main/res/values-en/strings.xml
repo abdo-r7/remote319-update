@@ -125,7 +125,7 @@
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy">NOOR works on your phone. This version does not request internet access and contains no ads or analytics. Usage and search history are local and can be turned off or cleared. Location is used only for prayer times, and only when you tap “Use my location”.</string>
     <string name="about_sources">Sources &amp; licences</string>
-    <string name="about_sources_text">Prayer times: on-device astronomical calculation with the Adhan library (MIT licence).\nHijri date: Umm al-Qura calendar from Android’s built-in ICU.\nCities and time zones: IANA tzdata (public domain).\nTypeface: IBM Plex Sans Arabic (SIL OFL 1.1).\nTimes are calculated; follow your mosque’s timetable where they differ.</string>
+    <string name="about_sources_text">Quran: the Tanzil Project\'s text (tanzil.net) in Uthmani script, exactly as published (CC BY 3.0).\nAdhkar: the book Hisn al-Muslim by Sa\'id ibn Ali ibn Wahf al-Qahtani, each with its number in the book.\nPrayer times: on-device astronomical calculation with the Adhan library (MIT licence).\nHijri date: Umm al-Qura calendar from Android’s built-in ICU.\nCities and time zones: IANA tzdata (public domain).\nTypefaces: IBM Plex Sans Arabic for the interface, Amiri Quran for the Quran and adhkar (SIL OFL 1.1).\nTimes are calculated; follow your mosque’s timetable where they differ.</string>
     <plurals name="offset_minutes_spoken">
         <item quantity="one">%1$s minute</item>
         <item quantity="other">%1$s minutes</item>
@@ -141,6 +141,8 @@
     <string name="search_source_settings_sub">NOOR\'s and the phone\'s settings, such as “Wi‑Fi”</string>
     <string name="search_source_calculator">Calculator</string>
     <string name="search_source_calculator_sub">Type a sum such as 12×8 to see the result</string>
+    <string name="search_source_islamic">Quran and adhkar</string>
+    <string name="search_source_islamic_sub">Ayahs of the Quran, chapters of Hisn al-Muslim and the Islamic Center\'s tools</string>
     <string name="search_source_shortcuts">App shortcuts</string>
     <string name="search_source_shortcuts_sub">Such as “New chat” from an app\'s menu</string>
     <string name="search_source_shortcuts_needs_home">Works while NOOR is your home app, as Android requires</string>
@@ -197,4 +199,52 @@
     <string name="gestures_haptics_sub">A light tick for each gesture and when an icon is lifted</string>
     <string name="gestures_system_note">Android always keeps its own gestures: Back from the side edges, Home from the bottom and notifications from the top. Three fingers are never a NOOR gesture, as XOS uses them for screenshots.</string>
     <string name="gestures_list_separator">", "</string>
+
+    <!-- Prayer alerts -->
+    <string name="settings_prayer_alerts">Prayer alerts</string>
+    <string name="prayer_alerts_on">On</string>
+    <string name="prayer_alerts_off">Off</string>
+    <string name="alerts_master">Alert when a prayer begins</string>
+    <string name="alerts_master_sub">A notification with the sound you choose, worked out on your phone with no internet</string>
+    <string name="alerts_permission_denied">Alerts can\'t reach you without permission to notify</string>
+    <string name="alerts_blocked_title">Notifications are off for NOOR</string>
+    <string name="alerts_blocked_message">Allow NOOR to notify in Android\'s settings to get alerts</string>
+    <string name="alerts_needs_location">Set your location first</string>
+    <string name="alerts_needs_location_sub">Alerts follow the prayer times where you are; NOOR never alerts at a guessed time</string>
+    <string name="alerts_prayers">Prayers</string>
+    <string name="alerts_reminder">Reminder before the prayer</string>
+    <string name="alerts_reminder_none">No reminder, only when it begins</string>
+    <plurals name="alerts_reminder_minutes">
+        <item quantity="one">%1$s minute before</item>
+        <item quantity="other">%1$s minutes before</item>
+    </plurals>
+    <string name="alerts_delivery">Delivery</string>
+    <string name="alerts_exact">At the exact minute</string>
+    <string name="alerts_exact_sub">NOOR may set "Alarms &amp; reminders"</string>
+    <string name="alerts_approximate">Allow alerts at the exact minute</string>
+    <string name="alerts_approximate_sub">Without "Alarms &amp; reminders", Android treats alerts as approximate: never early, but they can come late, especially while the phone is idle</string>
+    <string name="alerts_sound">Alert sound</string>
+    <string name="alerts_sound_sub">Chosen in Android\'s notification settings</string>
+    <string name="alerts_test">Send a test alert</string>
+    <string name="alerts_next">Next alert: %1$s, %2$s</string>
+    <string name="alerts_next_reminder">%1$s reminder</string>
+    <string name="alerts_next_none">No alert is set right now</string>
+    <string name="alerts_note">Nothing runs in the background: one alarm, for the next alert only. If alerts stop after you restart the phone, allow NOOR to start automatically in your phone\'s battery settings.</string>
+
+    <!-- Sources and licences -->
+    <string name="settings_licenses">Sources and licences</string>
+    <string name="about_licenses">Full licence texts</string>
+    <string name="about_tanzil">Tanzil Project website</string>
+    <string name="about_tanzil_sub">tanzil.net, to follow any update to the Quran text</string>
+    <string name="license_tanzil">Quran text, Tanzil Project</string>
+    <string name="license_tanzil_sub">Uthmani and Simple Clean 1.1 · CC BY 3.0 · unaltered</string>
+    <string name="license_hisn">Hisn al-Muslim</string>
+    <string name="license_hisn_sub">Sa\'id ibn Ali ibn Wahf al-Qahtani · hisnmuslim.com</string>
+    <string name="license_amiri">Amiri Quran typeface</string>
+    <string name="license_amiri_sub">Typeface of the Quran and adhkar · SIL OFL 1.1</string>
+    <string name="license_plex">IBM Plex Sans Arabic typeface</string>
+    <string name="license_plex_sub">Interface typeface · SIL OFL 1.1</string>
+    <string name="license_adhan">Adhan library</string>
+    <string name="license_adhan_sub">Prayer-time calculation · MIT</string>
+    <string name="license_unavailable">The text could not be read</string>
 </resources>

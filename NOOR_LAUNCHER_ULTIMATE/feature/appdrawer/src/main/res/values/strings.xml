@@ -18,6 +18,7 @@
     <string name="search_section_settings">الإعدادات</string>
     <string name="search_section_contacts">جهات الاتصال</string>
     <string name="search_section_files">الملفات</string>
+    <string name="search_section_islamic">إسلاميات</string>
     <string name="search_copy_result">نسخ الناتج %1$s</string>
     <string name="search_copied">نُسخ الناتج %1$s</string>
     <string name="search_call">اتصال بـ %1$s</string>

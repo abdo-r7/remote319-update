@@ -92,6 +92,17 @@ class ContrastTest {
     }
 
     @Test
+    fun `the night screen's amber reaches 4_5 to 1 on black`() {
+        val failures = mutableListOf<String>()
+        for (scheme in schemes) {
+            val c = scheme.colors
+            check(scheme, "nightText", c.nightText, "night", Rgb.of(c.night), TEXT, failures)
+            check(scheme, "nightTextDim", c.nightTextDim, "night", Rgb.of(c.night), TEXT, failures)
+        }
+        assertWithMessage(failures.joinToString("\n")).that(failures).isEmpty()
+    }
+
+    @Test
     fun `labels on filled colours reach 4_5 to 1`() {
         val failures = mutableListOf<String>()
         for (scheme in schemes) {

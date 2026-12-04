@@ -2,4 +2,13 @@
 <resources>
     <string name="app_name">NOOR</string>
     <string name="settings_label">NOOR Settings</string>
+    <string name="islamic_center_label">Islamic Center</string>
+    <string name="shortcut_quran">Quran</string>
+    <string name="shortcut_quran_long">The Quran</string>
+    <string name="shortcut_qibla">Qibla</string>
+    <string name="shortcut_qibla_long">Qibla direction</string>
+    <string name="shortcut_tasbih">Tasbih</string>
+    <string name="shortcut_tasbih_long">Tasbih counter</string>
+    <string name="shortcut_adhkar">Morning adhkar</string>
+    <string name="shortcut_adhkar_long">Morning and evening adhkar</string>
 </resources>

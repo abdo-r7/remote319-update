@@ -44,11 +44,12 @@ fun GestureAction.labelRes(): Int = when (this) {
     GestureAction.PageOverview -> R.string.gesture_action_page_overview
     GestureAction.OpenNoorSettings -> R.string.gesture_action_noor_settings
     is GestureAction.LaunchApp -> R.string.gesture_action_launch_app
+    GestureAction.OpenIslamicCenter -> R.string.gesture_action_islamic_center
+    GestureAction.OpenQibla -> R.string.gesture_action_qibla
+    GestureAction.OpenNightScreen -> R.string.gesture_action_night_screen
     // These arrive with their features in later phases. Until then they are never offered, and a
     // stored one reads back as the gesture's default (SettingsDataSource), so none is ever shown.
-    GestureAction.OpenControlCenter, GestureAction.OpenIslamicCenter, GestureAction.OpenQibla,
-    GestureAction.ToggleFlashlight, GestureAction.OpenNightScreen,
-    -> R.string.gesture_action_none
+    GestureAction.OpenControlCenter, GestureAction.ToggleFlashlight -> R.string.gesture_action_none
 }
 
 /** How the settings and the home screen name a gesture's action; [appLabel] is null for an app that is gone. */

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shortcut icon: the Qibla, NOOR's own glyph in sacred gold on midnight navy. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF0B1E3A"
+        android:pathData="M24,0 a24,24 0 1,1 0,48 a24,24 0 1,1 0,-48 Z" />
+    <group
+        android:scaleX="1.1"
+        android:scaleY="1.1"
+        android:translateX="10.8"
+        android:translateY="10.8">
+        <path
+            android:pathData="M6.4,7.5 H17.6 A1.4,1.4 0 0 1 19,8.9 V19.1 A1.4,1.4 0 0 1 17.6,20.5 H6.4 A1.4,1.4 0 0 1 5,19.1 V8.9 A1.4,1.4 0 0 1 6.4,7.5 Z M5,11 L19,11 M13.8,14 H15.6 A0.6,0.6 0 0 1 16.2,14.6 V20.5 H13.2 V14.6 A0.6,0.6 0 0 1 13.8,14 Z M12,2.5 L14,5.2 M12,2.5 L10,5.2"
+            android:strokeColor="#FFE3B45F"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

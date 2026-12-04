@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shortcut icon: the tasbih, NOOR's own glyph in sacred gold on midnight navy. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF0B1E3A"
+        android:pathData="M24,0 a24,24 0 1,1 0,48 a24,24 0 1,1 0,-48 Z" />
+    <group
+        android:scaleX="1.1"
+        android:scaleY="1.1"
+        android:translateX="10.8"
+        android:translateY="10.8">
+        <path
+            android:pathData="M12,16.4 L12,21 M10.6,21 L13.4,21"
+            android:strokeColor="#FFE3B45F"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M12.41,3.82 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M15.28,5.47 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M16.93,8.34 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M16.93,11.66 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M15.28,14.53 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M12.41,16.18 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M9.09,16.18 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M6.22,14.53 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M4.57,11.66 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M4.57,8.34 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z M6.22,5.47 a1.25,1.25 0 1,1 2.50,0 a1.25,1.25 0 1,1 -2.50,0 Z"
+            android:fillColor="#FFE3B45F" />
+    </group>
+</vector>

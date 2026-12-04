@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shortcut icon: the Quran, NOOR's own glyph in sacred gold on midnight navy. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF0B1E3A"
+        android:pathData="M24,0 a24,24 0 1,1 0,48 a24,24 0 1,1 0,-48 Z" />
+    <group
+        android:scaleX="1.1"
+        android:scaleY="1.1"
+        android:translateX="10.8"
+        android:translateY="10.8">
+        <path
+            android:pathData="M12,6.5 C10,5 7,4.5 3.5,5 V18 C7,17.5 10,18 12,19.5 C14,18 17,17.5 20.5,18 V5 C17,4.5 14,5 12,6.5 Z M12,6.5 L12,19.5 M6,9 L9.5,9.6 M6,12 L9.5,12.6 M14.5,9.6 L18,9 M14.5,12.6 L18,12"
+            android:strokeColor="#FFE3B45F"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

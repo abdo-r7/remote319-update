@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_alert_channel_time">Prayer time</string>
+    <string name="prayer_alert_channel_time_desc">A notification when each prayer you chose in NOOR begins. Choose its sound here.</string>
+    <string name="prayer_alert_channel_reminder">Before the prayer</string>
+    <string name="prayer_alert_channel_reminder_desc">A reminder as long before a prayer as you chose in NOOR.</string>
+    <string name="prayer_alert_time_title">It\'s time for %1$s</string>
+    <plurals name="prayer_alert_reminder_title">
+        <item quantity="one">%2$s in %1$s minute</item>
+        <item quantity="other">%2$s in %1$s minutes</item>
+    </plurals>
+    <string name="prayer_alert_test_title">Test alert from NOOR</string>
+    <string name="prayer_alert_test_text">This is how a prayer alert looks. Next: %1$s, %2$s</string>
+    <string name="prayer_alert_test_text_no_location">This is how a prayer alert looks. Set your location to see the next prayer.</string>
+</resources>

@@ -135,6 +135,7 @@ private fun SearchSource.titleRes(): Int = when (this) {
     SearchSource.SETTINGS -> R.string.search_section_settings
     SearchSource.CONTACTS -> R.string.search_section_contacts
     SearchSource.FILES -> R.string.search_section_files
+    SearchSource.ISLAMIC -> R.string.search_section_islamic
 }
 
 @Composable
@@ -219,7 +220,7 @@ private fun ResultVisual(result: SearchResult, size: Dp) {
 
 @Composable
 private fun GlyphBadge(glyph: SearchGlyph, size: Dp) {
-    val tint = if (glyph == SearchGlyph.PRAYER) Noor.colors.islamic else Noor.colors.accentGlow
+    val tint = if (glyph.isIslamic) Noor.colors.islamic else Noor.colors.accentGlow
     Box(Modifier.size(size).clip(NoorShapes.pill).glass(Noor.colors, NoorShapes.pill), contentAlignment = Alignment.Center) {
         Icon(glyph.icon(), null, tint = tint, modifier = Modifier.size(size * 0.5f))
     }
@@ -243,7 +244,20 @@ internal fun SearchGlyph.icon(): ImageVector = when (this) {
     SearchGlyph.IMAGE -> NoorIcons.Image
     SearchGlyph.MEDIA -> NoorIcons.Play
     SearchGlyph.FOLDER -> NoorIcons.Folder
+    SearchGlyph.QURAN -> NoorIcons.Quran
+    SearchGlyph.ADHKAR -> NoorIcons.Hand
+    SearchGlyph.TASBIH -> NoorIcons.Tasbih
+    SearchGlyph.QIBLA -> NoorIcons.Qibla
+    SearchGlyph.CALENDAR -> NoorIcons.Calendar
+    SearchGlyph.NIGHT -> NoorIcons.Crescent
 }
+
+/** Glyphs drawn in NOOR's Islamic accent instead of the blue one. */
+private val SearchGlyph.isIslamic: Boolean
+    get() = when (this) {
+        SearchGlyph.PRAYER, SearchGlyph.QURAN, SearchGlyph.ADHKAR, SearchGlyph.TASBIH, SearchGlyph.QIBLA, SearchGlyph.CALENDAR, SearchGlyph.NIGHT -> true
+        else -> false
+    }
 
 @Composable
 private fun WebSearchRow(query: String, onWebSearch: (String) -> Unit) {

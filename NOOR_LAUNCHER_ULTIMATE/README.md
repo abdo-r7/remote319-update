@@ -3,13 +3,17 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha05 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
-و4 (Gesture Engine) مبنية ومختبرة آليًا (358 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ
-بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.0.0-alpha06 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+و4 (Gesture Engine) و5 (Islamic Center) مبنية ومختبرة آليًا (420 اختبارًا ناجحًا). الفحص على الهاتف
+الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
 |---|---|---|---|---|---|
 | ![اليوم](app/src/test/screenshots/home_today_morning_ar.png) | ![التطبيقات](app/src/test/screenshots/home_apps_page_ar.png) | ![الترتيب](app/src/test/screenshots/home_edit_mode_ar.png) | ![إدارة الصفحات](app/src/test/screenshots/home_page_overview_ar.png) | ![المكتبة](app/src/test/screenshots/library_categories_ar.png) | ![البحث](app/src/test/screenshots/library_search_sources_ar.png) |
+
+| المركز الإسلامي | المصحف | الأذكار | السبحة | القبلة | شاشة الليل |
+|---|---|---|---|---|---|
+| ![المركز الإسلامي](app/src/test/screenshots/islamic_hub_ar.png) | ![المصحف](app/src/test/screenshots/islamic_reader_ar.png) | ![الأذكار](app/src/test/screenshots/islamic_adhkar_chapter_ar.png) | ![السبحة](app/src/test/screenshots/islamic_tasbih_ar.png) | ![القبلة](app/src/test/screenshots/islamic_qibla_ar.png) | ![شاشة الليل](app/src/test/screenshots/islamic_night_ar.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -26,11 +30,15 @@
 - **الإيماءات:** ثماني إيماءات على الرئيسية، ولكل منها إجراء تختاره: المكتبة، أو البحث، أو التخصيص،
   أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
   اختيارية تشرح نفسها قبل أن تشغّلها. مصممة لتترك لأندرويد وXOS إيماءاتهما.
+- **المركز الإسلامي:** القرآن الكريم بنص مشروع تنزيل كما هو وخط Amiri Quran، مع البحث والعلامات
+  وموضع القراءة. وأذكار "حصن المسلم" برقم كل ذكر وعدّاد، والسبحة، والتقويم الهجري، وبوصلة القبلة،
+  وشاشة ليل هادئة. وتنبيهات الصلاة بموافقتك: منبّه واحد للتنبيه القادم، بلا خدمة في الخلفية. كل نص
+  ديني من مصدر مسمّى، ومحروس باختبار يفشل إن تغيّر بايت واحد ([المصادر](docs/ISLAMIC_SOURCES.md)).
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
 - **الإعدادات:** المظهر، والرئيسية، والإيماءات، والصلاة والموقع، والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
-- **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. ثلاث صلاحيات فقط، اثنتان منها (الموقع التقريبي
-  وجهات الاتصال) لا تُطلبان إلا عند استخدام ميزتهما، وخدمة الإيماءات مطفأة حتى تشغّلها
-  ([الأسباب](docs/PERMISSIONS.md)).
+- **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. الموقع التقريبي وجهات الاتصال والإشعارات لا
+  تُطلب إلا عند استخدام ميزتها، والمنبهات الدقيقة تمنحها أنت من إعدادات أندرويد إن شئت، وخدمة الإيماءات
+  مطفأة حتى تشغّلها ([الأسباب](docs/PERMISSIONS.md)).
 - **نظام تصميم محروس:** تباين نص مقيس (WCAG 2.2، ‏4.5:1 على كل سطح)، ولقطات بخط حتى 200%
   وبالإنجليزية، وكتالوج مكونات، واختبار يمنع أي لون أو خط أو حركة خارج الرموز ([DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)).
 
@@ -51,6 +59,7 @@
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | الألوان، والتباين، والخطوط، والمسافات، والحركة، والزجاج، والأيقونات، والكتالوج |
 | [FEATURES](docs/FEATURES.md) | كل ميزة وحالتها بصدق |
 | [PERMISSIONS](docs/PERMISSIONS.md) | الصلاحيات وأسبابها، وما لا يُطلب |
+| [ISLAMIC_SOURCES](docs/ISLAMIC_SOURCES.md) | مصدر كل نص ديني، وما تغيّر فيه، وكيف يُتحقق منه |
 | [IMPLEMENTATION_ROADMAP](docs/IMPLEMENTATION_ROADMAP.md) | المراحل 1–12 وبواباتها |
 | [BUILD_GUIDE](docs/BUILD_GUIDE.md) | البناء والتوقيع |
 | [TESTING](docs/TESTING.md) | الاختبارات وقائمة فحص الجهاز |
@@ -61,9 +70,11 @@
 
 ## المصادر والتراخيص
 
-مواقيت الصلاة: مكتبة [Adhan](https://github.com/batoulapps/adhan-java) (MIT). الخط: IBM Plex Sans
-Arabic (SIL OFL 1.1). المدن والمناطق الزمنية: IANA tzdata (ملكية عامة). التفاصيل في
-[third_party/README.md](third_party/README.md).
+مواقيت الصلاة: مكتبة [Adhan](https://github.com/batoulapps/adhan-java) (MIT). نص القرآن الكريم:
+[مشروع تنزيل](https://tanzil.net) (CC BY 3.0، دون تعديل). الأذكار: كتاب "حصن المسلم" لسعيد بن علي بن
+وهف القحطاني. الخطوط: IBM Plex Sans Arabic وAmiri Quran (SIL OFL 1.1). المدن والمناطق الزمنية: IANA
+tzdata (ملكية عامة). التفاصيل في [third_party/README.md](third_party/README.md) و
+[docs/ISLAMIC_SOURCES.md](docs/ISLAMIC_SOURCES.md).
 
 ---
 
@@ -73,9 +84,9 @@ Arabic (SIL OFL 1.1). المدن والمناطق الزمنية: IANA tzdata (�
 HOT 60 Pro (Android 15 / XOS 15).
 
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
-Room and DataStore, split into 14 modules. It has no internet permission, no ads and no analytics.
+Room and DataStore, split into 15 modules. It has no internet permission, no ads and no analytics.
 
-Version 1.0.0-alpha05 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha06 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -102,5 +113,14 @@ And Phase 4, Gesture Engine:
   locks the screen; it reads nothing on screen, and NOOR explains it before the user turns it on,
 - gestures that leave Android's and XOS's own gestures alone (status bar, Home, Back, three fingers).
 
-All 358 automated tests pass. On-device QA is pending. Start with
+And Phase 5, Islamic Center:
+- the Quran in the Tanzil Project's Uthmani text, bundled byte for byte with its licence, in the
+  Amiri Quran typeface, with search, bookmarks and reading position,
+- the adhkar of Hisn al-Muslim with each dhikr's number in the book, a tasbih counter, the Hijri
+  calendar, a Qibla compass corrected to true north, and a night screen,
+- prayer alerts the user turns on: one alarm for the next alert, no background service, exact only
+  with the user's "Alarms & reminders" permission and never early without it,
+- every licence readable inside the app.
+
+All 420 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

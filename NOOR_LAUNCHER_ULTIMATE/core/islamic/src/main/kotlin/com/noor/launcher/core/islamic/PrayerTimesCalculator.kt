@@ -17,6 +17,7 @@ import com.noor.launcher.core.model.PrayerMethod
 import com.noor.launcher.core.model.PrayerSettings
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.Date
 
 /**
@@ -46,7 +47,9 @@ class PrayerTimesCalculator(
         )
         val all = listOf(times.fajr, times.sunrise, times.dhuhr, times.asr, times.maghrib, times.isha)
         if (all.any { it == null }) return null
-        fun Date.zoned() = toInstant().atZone(zone)
+        // Adhan 1.2.1 leaves the current clock's milliseconds in its results; whole seconds make
+        // the same day compute to the same instants (alarms and tests rely on it).
+        fun Date.zoned() = toInstant().truncatedTo(ChronoUnit.SECONDS).atZone(zone)
         return PrayerDay(
             date = date,
             times = linkedMapOf(

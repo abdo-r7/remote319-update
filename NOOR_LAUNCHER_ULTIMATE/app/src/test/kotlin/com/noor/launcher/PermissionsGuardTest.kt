@@ -25,6 +25,10 @@ class PermissionsGuardTest {
             "android.permission.ACCESS_COARSE_LOCATION",
             "android.permission.READ_CONTACTS",
             "android.permission.REQUEST_DELETE_PACKAGES",
+            // Prayer alerts, which are off until the user turns them on.
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.SCHEDULE_EXACT_ALARM",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
             // Added by AndroidX Core; signature-protected, so only NOOR itself holds it.
             "com.noor.launcher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
         )
@@ -35,6 +39,11 @@ class PermissionsGuardTest {
             "android.permission.READ_MEDIA_IMAGES",
             "android.permission.ACCESS_BACKGROUND_LOCATION",
             "android.permission.QUERY_ALL_PACKAGES",
+            // Exact alarms are for alarm-clock and calendar apps; NOOR asks the user instead.
+            "android.permission.USE_EXACT_ALARM",
+            "android.permission.WAKE_LOCK",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.ACCESS_NOTIFICATION_POLICY",
         )
     }
 

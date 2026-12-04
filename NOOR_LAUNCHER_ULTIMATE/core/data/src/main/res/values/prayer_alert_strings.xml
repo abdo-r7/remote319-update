@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_alert_channel_time">دخول وقت الصلاة</string>
+    <string name="prayer_alert_channel_time_desc">إشعار عند دخول وقت كل صلاة اخترتها في نور. اختر صوته من هنا.</string>
+    <string name="prayer_alert_channel_reminder">تذكير قبل الصلاة</string>
+    <string name="prayer_alert_channel_reminder_desc">تذكير قبل الصلاة بالمدة التي اخترتها في نور.</string>
+    <string name="prayer_alert_time_title">حان وقت صلاة %1$s</string>
+    <plurals name="prayer_alert_reminder_title">
+        <item quantity="zero">صلاة %2$s الآن</item>
+        <item quantity="one">صلاة %2$s بعد دقيقة</item>
+        <item quantity="two">صلاة %2$s بعد دقيقتين</item>
+        <item quantity="few">صلاة %2$s بعد %1$s دقائق</item>
+        <item quantity="many">صلاة %2$s بعد %1$s دقيقة</item>
+        <item quantity="other">صلاة %2$s بعد %1$s دقيقة</item>
+    </plurals>
+    <string name="prayer_alert_test_title">تنبيه تجريبي من نور</string>
+    <string name="prayer_alert_test_text">هكذا يصلك تنبيه الصلاة. القادمة: %1$s، %2$s</string>
+    <string name="prayer_alert_test_text_no_location">هكذا يصلك تنبيه الصلاة. حدّد موقعك لتعرف الصلاة القادمة.</string>
+</resources>

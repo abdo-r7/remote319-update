@@ -424,6 +424,43 @@ object NoorIcons {
             }
         }
     }
+    val Share by lazy {
+        icon("Share") {
+            stroke {
+                line(12f, 3.5f, 12f, 14.5f); moveTo(8f, 7.5f); lineTo(12f, 3.5f); lineTo(16f, 7.5f)
+                moveTo(8.5f, 10.5f); horizontalLineTo(6.5f); arcToRelative(1.5f, 1.5f, 0f, false, false, -1.5f, 1.5f); verticalLineTo(19f)
+                arcToRelative(1.5f, 1.5f, 0f, false, false, 1.5f, 1.5f); horizontalLineTo(17.5f)
+                arcToRelative(1.5f, 1.5f, 0f, false, false, 1.5f, -1.5f); verticalLineTo(12f)
+                arcToRelative(1.5f, 1.5f, 0f, false, false, -1.5f, -1.5f); horizontalLineTo(15.5f)
+            }
+        }
+    }
+    val BookmarkFilled by lazy {
+        icon("BookmarkFilled") {
+            fill { moveTo(6.5f, 4f); horizontalLineTo(17.5f); verticalLineTo(20.5f); lineTo(12f, 16.5f); lineTo(6.5f, 20.5f); close() }
+            stroke { moveTo(6.5f, 4f); horizontalLineTo(17.5f); verticalLineTo(20.5f); lineTo(12f, 16.5f); lineTo(6.5f, 20.5f); close() }
+        }
+    }
+
+    /** Text size: a small and a large letter. */
+    val TextSize by lazy {
+        icon("TextSize") {
+            stroke {
+                moveTo(3f, 19f); lineTo(7f, 9.5f); lineTo(11f, 19f); line(4.6f, 15.5f, 9.4f, 15.5f)
+                moveTo(11.5f, 19f); lineTo(16.5f, 5f); lineTo(21.5f, 19f); line(13.6f, 14f, 19.4f, 14f)
+            }
+        }
+    }
+    val BellOff by lazy {
+        icon("BellOff") {
+            stroke {
+                moveTo(6f, 16.5f); verticalLineTo(11f); arcToRelative(6f, 6f, 0f, false, true, 12f, 0f); verticalLineTo(16.5f)
+                lineTo(19.5f, 18f); horizontalLineTo(4.5f); close()
+                moveTo(10f, 20.5f); arcToRelative(2f, 2f, 0f, false, false, 4f, 0f)
+                line(4f, 4f, 20f, 20f)
+            }
+        }
+    }
 }
 
 private class IconScope(private val builder: ImageVector.Builder) {

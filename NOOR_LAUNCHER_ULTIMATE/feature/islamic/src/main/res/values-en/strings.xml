@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="islamic_center">Islamic Center</string>
+    <string name="islamic_back">Back</string>
+    <string name="islamic_settings">Settings</string>
+
+    <!-- Hub -->
+    <string name="hub_next_prayer">Next prayer</string>
+    <string name="hub_tomorrow">Tomorrow</string>
+    <string name="hub_location_title">Set your location</string>
+    <string name="hub_location_message">So prayer times and the Qibla are worked out for where you are</string>
+    <string name="hub_set_location">Set location</string>
+    <string name="hub_unavailable">Prayer times can\'t be worked out for this location. Check the prayer settings.</string>
+    <string name="hub_continue_reading">Continue reading</string>
+    <string name="hub_start_reading">Start reading</string>
+    <string name="hub_start_reading_sub">114 surahs in the Uthmani script</string>
+    <string name="hub_reading_position">%1$s · Ayah %2$s</string>
+    <string name="hub_sources">The Quran text is from the Tanzil Project (tanzil.net), unaltered; the adhkar are from the book Hisn al-Muslim. Details in Settings → About.</string>
+
+    <!-- Tools -->
+    <string name="tool_quran">The Quran</string>
+    <string name="tool_quran_sub">Read, search and bookmark</string>
+    <string name="tool_adhkar">Adhkar</string>
+    <string name="tool_adhkar_sub">From Hisn al-Muslim</string>
+    <string name="tool_tasbih">Tasbih</string>
+    <string name="tool_tasbih_sub">Count with a tap</string>
+    <string name="tool_prayers">Prayer times</string>
+    <string name="tool_prayers_sub">Today and the days ahead</string>
+    <string name="tool_qibla">Qibla</string>
+    <string name="tool_qibla_sub">With the compass</string>
+    <string name="tool_calendar">Hijri calendar</string>
+    <string name="tool_calendar_sub">Months and occasions</string>
+    <string name="tool_night">Night screen</string>
+    <string name="tool_night_sub">A calm clock for the dark, without glare</string>
+
+    <!-- Prayer times -->
+    <string name="prayers_today">Today</string>
+    <string name="prayers_tomorrow">Tomorrow</string>
+    <string name="prayers_yesterday">Yesterday</string>
+    <string name="prayers_previous_day">Previous day</string>
+    <string name="prayers_next_day">Next day</string>
+    <string name="prayers_back_to_today">Back to today</string>
+    <string name="prayers_method">%1$s</string>
+    <string name="prayers_alerts">Prayer alerts</string>
+    <string name="prayers_alerts_on">On</string>
+    <string name="prayers_alerts_off">Off</string>
+    <string name="prayers_alert_for">%1$s alert</string>
+    <string name="prayers_settings">Prayer time settings</string>
+    <string name="prayers_settings_sub">Calculation method, Asr and adjustments</string>
+    <string name="prayers_next">Next</string>
+
+    <!-- Quran -->
+    <string name="quran_title">The Quran</string>
+    <string name="quran_search_hint">Search the Quran by words of an ayah</string>
+    <string name="quran_search_short">Type at least three letters</string>
+    <string name="quran_search_none_title">No ayahs with these words</string>
+    <string name="quran_search_none_message">Try another word; diacritics and hamza forms are not needed</string>
+    <string name="quran_results">Results</string>
+    <string name="quran_results_capped">The first %1$s results. Add a word to narrow the search</string>
+    <string name="quran_clear_search">Clear search</string>
+    <string name="quran_tab_surahs">Surahs</string>
+    <string name="quran_tab_juz">Juz</string>
+    <string name="quran_tab_bookmarks">Bookmarks</string>
+    <string name="quran_meccan">Meccan</string>
+    <string name="quran_medinan">Medinan</string>
+    <string name="quran_surah_name">%1$s</string>
+    <string name="quran_juz">Juz %1$s</string>
+    <string name="quran_juz_starts">From %1$s · ayah %2$s</string>
+    <string name="quran_page">Page %1$s</string>
+    <string name="quran_no_bookmarks_title">No bookmarks yet</string>
+    <string name="quran_no_bookmarks_message">While reading, touch and hold any ayah to bookmark it</string>
+    <string name="quran_bookmark">Bookmark</string>
+    <string name="quran_remove_bookmark">Remove bookmark</string>
+    <string name="quran_copy">Copy</string>
+    <string name="quran_share">Share</string>
+    <string name="quran_copied">Ayah copied with its reference</string>
+    <string name="quran_reference">[%1$s: %2$s]</string>
+    <string name="quran_text_size">Text size</string>
+    <string name="quran_text_smaller">Smaller text</string>
+    <string name="quran_text_larger">Larger text</string>
+    <string name="quran_next_surah">Next: %1$s</string>
+    <string name="quran_previous_surah">Previous: %1$s</string>
+    <string name="quran_info">%1$s · %2$s · Juz %3$s · Page %4$s</string>
+    <string name="quran_source">Quran text: Tanzil Project (tanzil.net), Uthmani script, unaltered</string>
+    <string name="quran_ayah_description">Ayah %1$s</string>
+    <string name="quran_bookmarked">Bookmarked</string>
+    <string name="quran_ayah_actions">Tap for options, touch and hold to bookmark</string>
+    <plurals name="quran_ayah_count">
+        <item quantity="one">%1$s ayah</item>
+        <item quantity="other">%1$s ayahs</item>
+    </plurals>
+
+    <!-- Adhkar -->
+    <string name="adhkar_title">Adhkar</string>
+    <string name="adhkar_search_hint">Search adhkar chapters</string>
+    <string name="adhkar_daily">Day and night</string>
+    <string name="adhkar_all">All chapters</string>
+    <string name="adhkar_none_title">No chapters by that name</string>
+    <string name="adhkar_none_message">Try another word, such as “sleep” or “travel”</string>
+    <string name="adhkar_reference">Hisn al-Muslim · %1$s</string>
+    <string name="adhkar_remaining">%1$s left</string>
+    <string name="adhkar_done">Done</string>
+    <string name="adhkar_reset">Reset counts</string>
+    <string name="adhkar_tap_hint">Tap a dhikr to count it</string>
+    <string name="adhkar_source">From the book Hisn al-Muslim by Sa\'id ibn Ali ibn Wahf al-Qahtani, with its numbering</string>
+
+    <!-- Tasbih -->
+    <string name="tasbih_title">Tasbih</string>
+    <string name="tasbih_free">Free count</string>
+    <string name="tasbih_target">Target</string>
+    <string name="tasbih_no_limit">No limit</string>
+    <string name="tasbih_total">Total %1$s</string>
+    <string name="tasbih_round_complete">Round complete</string>
+    <string name="tasbih_reset">Reset</string>
+    <string name="tasbih_reset_title">Reset the counter?</string>
+    <string name="tasbih_reset_message">The current count goes back to zero; the total is kept.</string>
+    <string name="tasbih_cancel">Cancel</string>
+    <string name="tasbih_tap">Tap to count</string>
+    <string name="tasbih_count_description">Count %1$s</string>
+    <string name="tasbih_haptics">A light tap with each count</string>
+    <string name="tasbih_of_target">of %1$s</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Hijri calendar</string>
+    <string name="calendar_previous">Previous month</string>
+    <string name="calendar_next">Next month</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_events">This month</string>
+    <string name="calendar_no_events">No fixed-date occasions this month</string>
+    <string name="calendar_note">Umm al-Qura calendar. Where you live the month may begin a day apart, by moon sighting; you can adjust the date in the prayer settings.</string>
+    <string name="calendar_adjust">Adjust the Hijri date</string>
+    <string name="calendar_day_description">%1$s, %2$s</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_bearing">%1$s° from north</string>
+    <string name="qibla_distance">%1$s km to Makkah</string>
+    <string name="qibla_aligned">You\'re facing the Qibla</string>
+    <string name="qibla_turn_right">Turn right %1$s°</string>
+    <string name="qibla_turn_left">Turn left %1$s°</string>
+    <string name="qibla_calibrate">The compass needs calibrating: move the phone in a figure 8, away from metal and magnets</string>
+    <string name="qibla_hold_flat">Hold the phone flat, like a table</string>
+    <string name="qibla_no_sensor_title">This phone has no compass</string>
+    <string name="qibla_no_sensor_message">From where you are the Qibla is %1$s° from true north. Use a landmark whose direction you know.</string>
+    <string name="qibla_true_north">Corrected to true north</string>
+    <string name="qibla_kaaba">The Kaaba</string>
+    <string name="qibla_north">N</string>
+    <string name="qibla_east">E</string>
+    <string name="qibla_south">S</string>
+    <string name="qibla_west">W</string>
+    <string name="qibla_from">From %1$s</string>
+
+    <!-- Night screen -->
+    <string name="night_title">Night screen</string>
+    <string name="night_leave">Leave</string>
+    <string name="night_dim">Dim the screen</string>
+    <string name="night_hint">Touch the screen to show options</string>
+
+    <!-- Search -->
+    <string name="search_ayah_subtitle">%1$s · Ayah %2$s</string>
+    <string name="search_adhkar_subtitle">Adhkar · Hisn al-Muslim</string>
+    <string name="search_tool_subtitle">Islamic Center</string>
+</resources>

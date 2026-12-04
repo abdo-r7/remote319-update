@@ -2,4 +2,13 @@
 <resources>
     <string name="app_name">نور</string>
     <string name="settings_label">إعدادات نور</string>
+    <string name="islamic_center_label">المركز الإسلامي</string>
+    <string name="shortcut_quran">القرآن</string>
+    <string name="shortcut_quran_long">القرآن الكريم</string>
+    <string name="shortcut_qibla">القبلة</string>
+    <string name="shortcut_qibla_long">اتجاه القبلة</string>
+    <string name="shortcut_tasbih">السبحة</string>
+    <string name="shortcut_tasbih_long">السبحة الإلكترونية</string>
+    <string name="shortcut_adhkar">أذكار الصباح</string>
+    <string name="shortcut_adhkar_long">أذكار الصباح والمساء</string>
 </resources>
