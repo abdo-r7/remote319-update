@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noor_now">Now</string>
+    <string name="noor_in_one">in %1$s</string>
+    <string name="noor_in_two">in %1$s %2$s</string>
+    <string name="noor_hijri_suffix">AH</string>
+    <string name="noor_gregorian_suffix">CE</string>
+    <plurals name="noor_hours">
+        <item quantity="one">%1$s hr</item>
+        <item quantity="other">%1$s hr</item>
+    </plurals>
+    <plurals name="noor_minutes">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+</resources>

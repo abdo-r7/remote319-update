@@ -1,0 +1,104 @@
+package com.noor.launcher.core.database.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/**
+ * One item on the launcher surface (dock, home page or inside a folder).
+ * `container`: "dock" | "page" | "folder"; `container_id`: page index or folder item id.
+ */
+@Entity(
+    tableName = "launcher_items",
+    indices = [Index(value = ["container", "container_id", "position"]), Index("app_key")],
+)
+data class LauncherItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val container: String,
+    @ColumnInfo(name = "container_id") val containerId: Long,
+    val position: Int,
+    /** "app" | "folder" */
+    val type: String,
+    @ColumnInfo(name = "app_key") val appKey: String? = null,
+    val title: String? = null,
+)
+
+/** Aggregated, on-device launch statistics (never leaves the device). */
+@Entity(tableName = "app_usage")
+data class AppUsageEntity(
+    @PrimaryKey @ColumnInfo(name = "app_key") val appKey: String,
+    @ColumnInfo(name = "launch_count") val launchCount: Int,
+    @ColumnInfo(name = "last_launched_at") val lastLaunchedAt: Long,
+)
+
+/** Individual launches, kept for a limited window to learn time-of-day habits. */
+@Entity(tableName = "launch_events", indices = [Index("timestamp"), Index("hour_of_day")])
+data class LaunchEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "app_key") val appKey: String,
+    val timestamp: Long,
+    @ColumnInfo(name = "hour_of_day") val hourOfDay: Int,
+    @ColumnInfo(name = "day_of_week") val dayOfWeek: Int,
+)
+
+@Entity(tableName = "hidden_apps")
+data class HiddenAppEntity(
+    @PrimaryKey @ColumnInfo(name = "app_key") val appKey: String,
+    @ColumnInfo(name = "hidden_at") val hiddenAt: Long,
+)
+
+@Entity(tableName = "locked_apps")
+data class LockedAppEntity(
+    @PrimaryKey @ColumnInfo(name = "app_key") val appKey: String,
+    @ColumnInfo(name = "locked_at") val lockedAt: Long,
+)
+
+/** User corrections to automatic categorisation, per package. */
+@Entity(tableName = "app_overrides")
+data class AppOverrideEntity(
+    @PrimaryKey @ColumnInfo(name = "package_name") val packageName: String,
+    val category: String?,
+)
+
+@Entity(tableName = "search_history")
+data class SearchHistoryEntity(
+    @PrimaryKey val query: String,
+    @ColumnInfo(name = "last_used_at") val lastUsedAt: Long,
+    @ColumnInfo(name = "use_count") val useCount: Int,
+)
+
+/** Where the reader stopped in the Quran (single row, id = 0). */
+@Entity(tableName = "quran_progress")
+data class QuranProgressEntity(
+    @PrimaryKey val id: Int = 0,
+    val surah: Int,
+    val ayah: Int,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+@Entity(tableName = "quran_bookmarks", indices = [Index(value = ["surah", "ayah"], unique = true)])
+data class QuranBookmarkEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val surah: Int,
+    val ayah: Int,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
+@Entity(tableName = "tasbih_counters")
+data class TasbihCounterEntity(
+    @PrimaryKey val id: String,
+    val count: Int,
+    val target: Int,
+    @ColumnInfo(name = "total_count") val totalCount: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+@Entity(tableName = "tasks", indices = [Index("done")])
+data class TaskEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val done: Boolean,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "due_at") val dueAt: Long? = null,
+)

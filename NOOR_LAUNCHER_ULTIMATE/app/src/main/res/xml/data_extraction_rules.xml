@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. Cloud backup keeps only NOOR's settings (appearance, prayer location and
+     method, privacy choices). The database (home layout, launch history, search history,
+     hidden apps) never leaves the phone through cloud backup. A direct phone-to-phone transfer
+     started by the user copies everything. See docs/BACKUP_RESTORE.md. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="datastore/noor_settings.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="datastore/" />
+        <include domain="database" path="noor.db" />
+    </device-transfer>
+</data-extraction-rules>

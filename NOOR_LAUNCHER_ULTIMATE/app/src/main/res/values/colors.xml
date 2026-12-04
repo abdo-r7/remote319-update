@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors NoorPalette.MidnightNavy; used before Compose draws the first frame. -->
+    <color name="noor_window">#FF071426</color>
+</resources>

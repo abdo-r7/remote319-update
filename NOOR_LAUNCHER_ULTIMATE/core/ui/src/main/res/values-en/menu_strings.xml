@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_remove_from_home">Remove from Home</string>
+    <string name="menu_remove_from_dock">Remove from dock</string>
+    <string name="menu_remove_from_folder">Move out of folder</string>
+    <string name="menu_add_to_home">Add to Home</string>
+    <string name="menu_add_to_dock">Add to dock</string>
+    <string name="menu_app_info">App info</string>
+    <string name="menu_uninstall">Uninstall</string>
+    <string name="menu_hide">Hide from NOOR</string>
+    <string name="menu_options">Options</string>
+    <string name="event_dock_full">The dock is full (4 apps). Remove one first.</string>
+    <string name="event_launch_failed">Couldn\'t open %1$s</string>
+    <string name="event_added_home">%1$s added to Home</string>
+    <string name="event_added_dock">%1$s added to the dock</string>
+    <string name="event_hidden">%1$s is hidden. Show it again in Settings → Privacy.</string>
+</resources>

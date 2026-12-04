@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_back">رجوع</string>
+    <string name="section_general">عام</string>
+    <string name="section_system">النظام</string>
+    <string name="settings_default_home_title">الشاشة الرئيسية الافتراضية</string>
+    <string name="settings_default_home_on">نور هو واجهتك الرئيسية</string>
+    <string name="settings_default_home_off">اضغط لجعل نور واجهتك الرئيسية</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_home">الشاشة الرئيسية</string>
+    <string name="settings_prayer">مواقيت الصلاة والتقويم</string>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_performance">الأداء والبطارية</string>
+    <string name="settings_about">حول نور</string>
+    <string name="stepper_decrease">إنقاص %1$s</string>
+    <string name="stepper_increase">زيادة %1$s</string>
+
+    <!-- Appearance -->
+    <string name="appearance_theme">السمة</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_system">حسب النظام</string>
+    <string name="appearance_wallpaper">الخلفية</string>
+    <string name="wallpaper_noor">سماء نور الحيّة</string>
+    <string name="wallpaper_system">خلفية النظام</string>
+    <string name="appearance_animated_wallpaper">تلألؤ النجوم</string>
+    <string name="appearance_animated_wallpaper_sub">حركة خفيفة ليلًا فقط، تتوقف عند تقليل الحركة أو توفير الطاقة</string>
+    <string name="appearance_icons">الأيقونات</string>
+    <string name="shape_squircle">نور</string>
+    <string name="shape_circle">دائرة</string>
+    <string name="shape_rounded_square">مربع</string>
+    <string name="shape_teardrop">قطرة</string>
+    <string name="shape_system">الأصلي</string>
+    <string name="appearance_icon_size">حجم الأيقونات</string>
+    <string name="appearance_labels">إظهار أسماء التطبيقات</string>
+    <string name="appearance_numbers_time">الأرقام والوقت</string>
+    <string name="numerals_western">أرقام عربية (123)</string>
+    <string name="numerals_eastern">أرقام هندية (١٢٣)</string>
+    <string name="clock_system">الساعة حسب النظام</string>
+    <string name="clock_24">نظام 24 ساعة</string>
+    <string name="clock_12">نظام 12 ساعة</string>
+    <string name="appearance_accent">لون الرموز الإسلامية</string>
+    <string name="accent_gold">ذهبي</string>
+    <string name="accent_cyan">سماوي</string>
+    <string name="appearance_language">لغة نور</string>
+    <string name="language_system">حسب لغة النظام</string>
+
+    <!-- Home -->
+    <string name="home_layout">التخطيط</string>
+    <string name="home_columns">عدد الأعمدة</string>
+    <string name="home_search_bar">شريط البحث</string>
+    <string name="home_prayer_card">بطاقة الصلاة</string>
+    <string name="home_adaptive">الشاشة التكيّفية</string>
+    <string name="home_suggestions">اقتراحات حسب الوقت</string>
+    <string name="home_suggestions_sub">تُحسب على جهازك من أوقات فتحك للتطبيقات، وتتطلب تفعيل «سجل الاستخدام» في الخصوصية</string>
+
+    <!-- Prayer -->
+    <string name="prayer_location">الموقع</string>
+    <string name="prayer_location_none">لم يُحدَّد بعد</string>
+    <string name="prayer_method">طريقة الحساب</string>
+    <string name="prayer_method_auto">تلقائي — %1$s</string>
+    <string name="prayer_method_auto_sub">تُختار حسب المنطقة الزمنية لموقعك</string>
+    <string name="prayer_madhab">حساب وقت العصر</string>
+    <string name="prayer_high_latitude">خطوط العرض العليا</string>
+    <string name="prayer_hijri_adjust">التاريخ الهجري (أم القرى)</string>
+    <string name="prayer_hijri_adjust_sub">تعديل بالأيام حسب الرؤية المحلية</string>
+    <string name="prayer_offsets">مطابقة مسجدك (دقائق)</string>
+    <string name="prayer_engine_note">تُحسب المواقيت فلكيًا على جهازك دون إنترنت وفق معاملات الجهة المختارة. قد تختلف بدقائق عن تقويم مسجدك؛ استخدم التعديل بالدقائق لمطابقته.</string>
+
+    <!-- Location -->
+    <string name="location_title">الموقع</string>
+    <string name="location_current">الموقع المستخدم للمواقيت</string>
+    <string name="location_here">موقعي الحالي</string>
+    <string name="location_use_gps">استخدام موقعي</string>
+    <string name="location_use_gps_sub">تحديد تقريبي لمرة واحدة عند الضغط فقط، بلا تتبع في الخلفية</string>
+    <string name="location_locating">جارٍ التحديد…</string>
+    <string name="location_choose_city">اختيار مدينة</string>
+    <string name="location_manual">إدخال الإحداثيات يدويًا</string>
+    <string name="location_open_settings">إعدادات الموقع في النظام</string>
+    <string name="location_search_city">ابحث عن مدينة أو دولة</string>
+    <string name="location_source_note">القائمة من قاعدة IANA للمناطق الزمنية (مدينة رئيسية لكل منطقة). إن لم تجد مدينتك فاختر الأقرب أو أدخل الإحداثيات.</string>
+    <string name="location_name">الاسم (اختياري)</string>
+    <string name="location_latitude">خط العرض (−90 إلى 90)</string>
+    <string name="location_longitude">خط الطول (−180 إلى 180)</string>
+    <string name="location_zone">المنطقة الزمنية (مثل Africa/Cairo)</string>
+    <string name="location_save">حفظ الموقع</string>
+    <string name="location_saved">تم حفظ الموقع: %1$s</string>
+    <string name="location_permission_denied">لم يُمنح إذن الموقع. يمكنك اختيار مدينة أو إدخال الإحداثيات.</string>
+    <string name="location_disabled">خدمة الموقع متوقفة. فعّلها من إعدادات النظام أو اختر مدينة.</string>
+    <string name="location_unavailable">تعذّر تحديد الموقع الآن. جرّب في مكان مفتوح أو اختر مدينة.</string>
+    <string name="location_invalid">قيم غير صالحة. تحقّق من الإحداثيات والمنطقة الزمنية.</string>
+
+    <!-- Privacy -->
+    <string name="privacy_on_device">بيانات تبقى على جهازك</string>
+    <string name="privacy_usage">سجل الاستخدام للاقتراحات</string>
+    <string name="privacy_usage_sub">يحفظ على هذا الجهاز فقط عدد مرات فتح كل تطبيق من نور، وأوقات الفتح لآخر 28 يومًا</string>
+    <string name="privacy_clear_usage">مسح سجل الاستخدام</string>
+    <string name="privacy_search_history">حفظ سجل البحث</string>
+    <string name="privacy_clear_search">مسح سجل البحث</string>
+    <string name="privacy_cleared">تم المسح</string>
+    <string name="privacy_hidden_apps">التطبيقات المخفية</string>
+    <string name="privacy_hidden_note">الإخفاء يزيل التطبيق من واجهة نور فقط؛ يبقى مثبّتًا ويمكن فتحه من إعدادات النظام. الإخفاء ليس حماية.</string>
+    <string name="privacy_no_hidden">لا توجد تطبيقات مخفية</string>
+    <string name="privacy_no_hidden_body">اضغط مطولًا على أي تطبيق واختر «إخفاء من نور».</string>
+    <string name="privacy_unhide">إظهار</string>
+
+    <!-- Performance -->
+    <string name="performance_refresh">معدل تحديث الشاشة</string>
+    <string name="refresh_system">حسب النظام</string>
+    <string name="refresh_system_sub">يترك XOS يختار المعدل المناسب</string>
+    <string name="refresh_smooth">سلس</string>
+    <string name="refresh_smooth_sub">يطلب أعلى معدل تدعمه الشاشة (حتى 144 هرتز) أثناء ظهور نور</string>
+    <string name="refresh_battery">موفّر للبطارية</string>
+    <string name="refresh_battery_sub">يطلب 60 هرتز أثناء ظهور نور</string>
+    <string name="performance_motion">الحركة</string>
+    <string name="performance_reduce_motion">تقليل الحركة</string>
+    <string name="performance_reduce_motion_sub">انتقالات فورية بدل الحركات. تُفعَّل تلقائيًا في وضع توفير الطاقة أو عند إيقاف الحركات في النظام.</string>
+    <string name="performance_note">لا ينظّف نور الذاكرة ولا يغلق التطبيقات قسرًا: أندرويد يدير الذاكرة بكفاءة، والإغلاق القسري يزيد استهلاك البطارية. لا يشغّل نور أي خدمة دائمة في الخلفية.</string>
+
+    <!-- About -->
+    <string name="about_name">لانشر نور</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_device">مُصمَّم لهاتف Infinix HOT 60 Pro · Android 15 / XOS 15</string>
+    <string name="about_privacy_title">الخصوصية</string>
+    <string name="about_privacy">يعمل نور على جهازك. هذا الإصدار لا يطلب صلاحية الإنترنت، ولا يحتوي على إعلانات أو أدوات تحليل. سجل الاستخدام وسجل البحث محليّان ويمكنك إيقافهما أو مسحهما. يُستخدم الموقع لحساب مواقيت الصلاة فقط، ويُطلب عند ضغطك «استخدام موقعي».</string>
+    <string name="about_sources">المصادر والتراخيص</string>
+    <string name="about_sources_text">مواقيت الصلاة: حساب فلكي على الجهاز بمكتبة Adhan (رخصة MIT).\nالتاريخ الهجري: تقويم أم القرى من مكتبة ICU المدمجة في أندرويد.\nالمدن والمناطق الزمنية: قاعدة IANA tzdata (ملكية عامة).\nالخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1).\nالمواقيت حسابية؛ اعتمد تقويم مسجدك عند الاختلاف.</string>
+    <plurals name="offset_minutes_spoken">
+        <item quantity="zero">بلا تعديل</item>
+        <item quantity="one">%1$s دقيقة</item>
+        <item quantity="two">%1$s دقيقتان</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
+</resources>

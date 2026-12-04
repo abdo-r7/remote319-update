@@ -1,0 +1,588 @@
+package com.noor.launcher.feature.appdrawer
+
+import android.app.SearchManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noor.launcher.core.designsystem.component.EmptyState
+import com.noor.launcher.core.designsystem.component.NoorIconButton
+import com.noor.launcher.core.designsystem.component.glass
+import com.noor.launcher.core.designsystem.icon.NoorIcons
+import com.noor.launcher.core.designsystem.theme.Noor
+import com.noor.launcher.core.designsystem.theme.NoorShapes
+import com.noor.launcher.core.designsystem.theme.NoorSizes
+import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.model.AppCategory
+import com.noor.launcher.core.model.LauncherApp
+import com.noor.launcher.core.ui.AppActionsSheet
+import com.noor.launcher.core.ui.AppIcon
+import com.noor.launcher.core.ui.AppTile
+import com.noor.launcher.core.ui.R as UiR
+import com.noor.launcher.core.ui.SheetAction
+import com.noor.launcher.core.ui.isArabicUi
+import com.noor.launcher.core.ui.launchOptions
+import com.noor.launcher.core.ui.toAndroidRect
+
+/**
+ * The App Library overlay. [searchRequest] > 0 opens it focused on search (optionally with
+ * [initialQuery], e.g. from voice input).
+ */
+@Composable
+fun AppLibraryRoute(
+    searchRequest: Int,
+    initialQuery: String?,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AppLibraryViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val view = LocalView.current
+    var menuApp by remember { mutableStateOf<LauncherApp?>(null) }
+    var text by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
+
+    LaunchedEffect(text) { viewModel.onQueryChange(text) }
+    DisposableEffect(viewModel) { onDispose { viewModel.reset() } }
+    BackHandler {
+        when {
+            state.expandedCategory != null -> viewModel.expand(null)
+            text.isNotEmpty() -> text = ""
+            else -> onClose()
+        }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.libraryEvents.collect { event ->
+            val message = when (event) {
+                LibraryEvent.DockFull -> context.getString(UiR.string.event_dock_full)
+                is LibraryEvent.LaunchFailed -> context.getString(UiR.string.event_launch_failed, event.label)
+                is LibraryEvent.AddedToHome -> context.getString(UiR.string.event_added_home, event.label)
+                is LibraryEvent.AddedToDock -> context.getString(UiR.string.event_added_dock, event.label)
+                is LibraryEvent.Hidden -> context.getString(UiR.string.event_hidden, event.label)
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val launch: (LauncherApp, Rect?) -> Unit = { app, bounds ->
+        viewModel.launch(app, bounds?.toAndroidRect(), launchOptions(view, bounds))
+        onClose()
+    }
+
+    AppLibraryScreen(
+        state = state,
+        text = text,
+        onTextChange = { text = it },
+        searchRequest = searchRequest,
+        onLaunch = launch,
+        onLongPress = { menuApp = it },
+        onModeChange = viewModel::setMode,
+        onExpand = viewModel::expand,
+        onGo = {
+            if (viewModel.launchTopResult(launchOptions(view, null))) onClose() else viewModel.recordQuery()
+        },
+        onWebSearch = { q ->
+            viewModel.recordQuery()
+            if (context.startSafely(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q))) onClose()
+        },
+        onDeleteHistory = viewModel::deleteHistory,
+        onClose = onClose,
+        modifier = modifier,
+    )
+
+    menuApp?.let { app ->
+        val actions = buildList {
+            add(SheetAction(stringResource(UiR.string.menu_add_to_home), NoorIcons.Plus) { viewModel.addToHome(app) })
+            add(SheetAction(stringResource(UiR.string.menu_add_to_dock), NoorIcons.Plus) { viewModel.addToDock(app) })
+            add(SheetAction(stringResource(UiR.string.menu_app_info), NoorIcons.Info) { viewModel.openAppInfo(app) })
+            add(SheetAction(stringResource(UiR.string.menu_hide), NoorIcons.EyeOff) { viewModel.hide(app) })
+            if (viewModel.canUninstall(app)) {
+                add(SheetAction(stringResource(UiR.string.menu_uninstall), NoorIcons.Trash, destructive = true) {
+                    viewModel.uninstallIntent(app)?.let(context::startSafely)
+                })
+            }
+        }
+        AppActionsSheet(app, actions, onDismiss = { menuApp = null })
+    }
+}
+
+@Composable
+fun AppLibraryScreen(
+    state: AppLibraryUiState,
+    text: String,
+    onTextChange: (String) -> Unit,
+    searchRequest: Int,
+    onLaunch: (LauncherApp, Rect?) -> Unit,
+    onLongPress: (LauncherApp) -> Unit,
+    onModeChange: (LibraryMode) -> Unit,
+    onExpand: (AppCategory?) -> Unit,
+    onGo: () -> Unit,
+    onWebSearch: (String) -> Unit,
+    onDeleteHistory: (String) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = remember { FocusRequester() }
+    val closeNow by rememberUpdatedState(onClose)
+    val thresholdPx = with(LocalDensity.current) { 96.dp.toPx() }
+    val pullToClose = remember(thresholdPx) {
+        object : NestedScrollConnection {
+            var pulled = 0f
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                    pulled += available.y
+                    if (pulled > thresholdPx) { pulled = 0f; closeNow() }
+                } else if (consumed.y != 0f) {
+                    pulled = 0f
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                pulled = 0f
+                return androidx.compose.ui.unit.Velocity.Zero
+            }
+        }
+    }
+    LaunchedEffect(searchRequest) {
+        if (searchRequest > 0) {
+            runCatching { focus.requestFocus() }
+            keyboard?.show()
+        }
+    }
+
+    // Opaque: the home page must not ghost through the app grid while it scrolls.
+    val backdrop = Brush.verticalGradient(listOf(Noor.colors.backgroundTop, Noor.colors.background))
+    Box(modifier.fillMaxSize().background(backdrop)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        var total = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { total = 0f },
+                            onDragEnd = { if (total > thresholdPx) closeNow() },
+                            onVerticalDrag = { _, dy -> total += dy },
+                        )
+                    }
+                    .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SearchField(text, onTextChange, onGo, focus, Modifier.weight(1f))
+                Spacer(Modifier.width(NoorSpacing.sm))
+                NoorIconButton(NoorIcons.ChevronDown, stringResource(R.string.library_close), glass = true, onClick = onClose)
+            }
+            when {
+                text.isNotBlank() -> SearchResults(state, text, onLaunch, onLongPress, onWebSearch, pullToClose)
+                state.expandedCategory != null -> CategoryDetail(state, state.expandedCategory, onLaunch, onLongPress, onBack = { onExpand(null) }, pullToClose)
+                else -> {
+                    if (state.history.isNotEmpty()) HistoryChips(state.history, onPick = onTextChange, onDelete = onDeleteHistory)
+                    ModeToggle(state.mode, onModeChange)
+                    when (state.mode) {
+                        LibraryMode.CATEGORIES -> CategoriesGrid(state, onLaunch, onLongPress, onExpand, pullToClose)
+                        LibraryMode.ALPHABETICAL -> LettersGrid(state, onLaunch, onLongPress, pullToClose)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchField(text: String, onTextChange: (String) -> Unit, onGo: () -> Unit, focus: FocusRequester, modifier: Modifier) {
+    val colors = Noor.colors
+    val hint = stringResource(R.string.library_search_hint)
+    BasicTextField(
+        value = text,
+        onValueChange = onTextChange,
+        singleLine = true,
+        textStyle = Noor.type.body.copy(color = colors.textPrimary),
+        cursorBrush = SolidColor(colors.accentGlow),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+        keyboardActions = KeyboardActions(onGo = { onGo() }),
+        modifier = modifier
+            .height(NoorSizes.searchBarHeight)
+            .focusRequester(focus)
+            .semantics { contentDescription = hint },
+        decorationBox = { inner ->
+            Row(
+                Modifier.fillMaxSize().glass(colors, NoorShapes.pill).padding(horizontal = NoorSpacing.lg),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(NoorIcons.Search, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(NoorSpacing.md))
+                Box(Modifier.weight(1f)) {
+                    if (text.isEmpty()) Text(hint, style = Noor.type.body, color = colors.textSecondary)
+                    inner()
+                }
+                if (text.isNotEmpty()) {
+                    val clear = stringResource(R.string.library_clear)
+                    Box(
+                        Modifier.size(36.dp).clip(NoorShapes.pill).clickable(role = Role.Button, onClickLabel = clear) { onTextChange("") },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(NoorIcons.Close, clear, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun ModeToggle(mode: LibraryMode, onModeChange: (LibraryMode) -> Unit) {
+    Row(
+        Modifier
+            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.xs)
+            .fillMaxWidth()
+            .glass(Noor.colors, NoorShapes.pill)
+            .padding(4.dp),
+    ) {
+        LibraryMode.entries.forEach { m ->
+            val selected = m == mode
+            val label = stringResource(if (m == LibraryMode.CATEGORIES) R.string.library_categories else R.string.library_alphabetical)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(NoorShapes.pill)
+                    .background(if (selected) Noor.colors.accent else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable(role = Role.Tab, onClickLabel = label) { onModeChange(m) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = Noor.type.label, color = if (selected) Noor.colors.onAccent else Noor.colors.textSecondary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryChips(history: List<String>, onPick: (String) -> Unit, onDelete: (String) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = NoorSpacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+        modifier = Modifier.padding(vertical = NoorSpacing.xs),
+    ) {
+        items(history, key = { it }) { entry ->
+            Row(
+                Modifier.glass(Noor.colors, NoorShapes.pill).clickable { onPick(entry) }.padding(start = NoorSpacing.md, end = NoorSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(NoorIcons.Clock, null, tint = Noor.colors.textTertiary, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(NoorSpacing.xs))
+                Text(entry, style = Noor.type.bodySmall, color = Noor.colors.textPrimary)
+                val remove = stringResource(R.string.library_history_remove, entry)
+                Box(
+                    Modifier.size(32.dp).clip(NoorShapes.pill).clickable(role = Role.Button, onClickLabel = remove) { onDelete(entry) },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(NoorIcons.Close, remove, tint = Noor.colors.textTertiary, modifier = Modifier.size(14.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecentsRow(state: AppLibraryUiState, onLaunch: (LauncherApp, Rect?) -> Unit, onLongPress: (LauncherApp) -> Unit) {
+    Column {
+        GroupTitle(stringResource(R.string.library_recent))
+        LazyRow(contentPadding = PaddingValues(horizontal = NoorSpacing.sm)) {
+            items(state.recents, key = { it.key.flatten() }) { app ->
+                AppTile(
+                    appKey = app.key, label = app.label, iconSize = 52.dp, showLabel = state.showLabels,
+                    longClickLabel = stringResource(UiR.string.menu_options),
+                    onClick = { b -> onLaunch(app, b) }, onLongClick = { onLongPress(app) },
+                    modifier = Modifier.width(84.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = Noor.type.label,
+        color = Noor.colors.textSecondary,
+        modifier = modifier.padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.sm).semantics { heading() },
+    )
+}
+
+@Composable
+private fun CategoriesGrid(
+    state: AppLibraryUiState,
+    onLaunch: (LauncherApp, Rect?) -> Unit,
+    onLongPress: (LauncherApp) -> Unit,
+    onExpand: (AppCategory) -> Unit,
+    nested: NestedScrollConnection,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        contentPadding = PaddingValues(NoorSpacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        modifier = Modifier.fillMaxSize().nestedScroll(nested),
+    ) {
+        if (state.recents.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "recents") { RecentsRow(state, onLaunch, onLongPress) }
+        }
+        items(state.categories, key = { it.category.name }) { group ->
+            CategoryCard(group, state, onLaunch, onLongPress) { onExpand(group.category) }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CategoryCard(
+    group: CategoryGroup,
+    state: AppLibraryUiState,
+    onLaunch: (LauncherApp, Rect?) -> Unit,
+    onLongPress: (LauncherApp) -> Unit,
+    onExpand: () -> Unit,
+) {
+    val arabic = isArabicUi()
+    val title = if (arabic) group.category.arabicLabel else group.category.englishLabel
+    Column(Modifier.glass(Noor.colors, NoorShapes.large).padding(NoorSpacing.md)) {
+        Text(
+            title, style = Noor.type.label, color = Noor.colors.textPrimary, maxLines = 1,
+            modifier = Modifier.clip(NoorShapes.small).clickable(onClickLabel = title, onClick = onExpand).padding(bottom = NoorSpacing.sm).semantics { heading() },
+        )
+        // Always a 2 × 2 grid, so every card in a row has the same height.
+        val cells: List<Any?> = if (group.apps.size > 4) {
+            group.apps.take(3) + MoreCell
+        } else {
+            group.apps + List(4 - group.apps.size) { null }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+            cells.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                    pair.forEach { cell ->
+                        Box(Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {
+                            when (cell) {
+                                is LauncherApp -> AppTile(
+                                    appKey = cell.key, label = cell.label, iconSize = 56.dp, showLabel = false,
+                                    badge = cell.key in state.newApps,
+                                    longClickLabel = stringResource(UiR.string.menu_options),
+                                    onClick = { b -> onLaunch(cell, b) }, onLongClick = { onLongPress(cell) },
+                                )
+                                MoreCell -> MoreCluster(group.apps.drop(3), onExpand)
+                                else -> Unit // empty slot
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The fourth cell of a category with more than four apps: a mini-grid that opens the category. */
+private object MoreCell
+
+@Composable
+private fun MoreCluster(apps: List<LauncherApp>, onExpand: () -> Unit) {
+    val label = stringResource(R.string.library_show_all, apps.size + 3)
+    Box(
+        Modifier.size(56.dp).clip(NoorShapes.medium).background(Noor.colors.glass)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onExpand)
+            .semantics { contentDescription = label }
+            .padding(6.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            apps.take(4).chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { pair.forEach { AppIcon(it.key, 20.dp) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryDetail(
+    state: AppLibraryUiState,
+    category: AppCategory,
+    onLaunch: (LauncherApp, Rect?) -> Unit,
+    onLongPress: (LauncherApp) -> Unit,
+    onBack: () -> Unit,
+    nested: NestedScrollConnection,
+) {
+    val apps = state.categories.firstOrNull { it.category == category }?.apps.orEmpty()
+    val title = if (isArabicUi()) category.arabicLabel else category.englishLabel
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = NoorSpacing.sm)) {
+        NoorIconButton(NoorIcons.Back, stringResource(R.string.library_back), onClick = onBack)
+        Text(title, style = Noor.type.title, color = Noor.colors.textPrimary, modifier = Modifier.semantics { heading() })
+    }
+    AppsGrid(apps, state, onLaunch, onLongPress, nested)
+}
+
+@Composable
+private fun AppsGrid(
+    apps: List<LauncherApp>,
+    state: AppLibraryUiState,
+    onLaunch: (LauncherApp, Rect?) -> Unit,
+    onLongPress: (LauncherApp) -> Unit,
+    nested: NestedScrollConnection,
+    footer: (@Composable () -> Unit)? = null,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(state.columns),
+        contentPadding = PaddingValues(horizontal = NoorSpacing.sm, vertical = NoorSpacing.md),
+        modifier = Modifier.fillMaxSize().nestedScroll(nested),
+    ) {
+        items(apps, key = { it.key.flatten() }) { app ->
+            AppTile(
+                appKey = app.key, label = app.label, iconSize = NoorSizes.appIcon, showLabel = state.showLabels,
+                badge = app.key in state.newApps,
+                longClickLabel = stringResource(UiR.string.menu_options),
+                onClick = { b -> onLaunch(app, b) }, onLongClick = { onLongPress(app) },
+            )
+        }
+        if (footer != null) item(span = { GridItemSpan(maxLineSpan) }, key = "footer") { footer() }
+    }
+}
+
+@Composable
+private fun LettersGrid(
+    state: AppLibraryUiState,
+    onLaunch: (LauncherApp, Rect?) -> Unit,
+    onLongPress: (LauncherApp) -> Unit,
+    nested: NestedScrollConnection,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(state.columns),
+        contentPadding = PaddingValues(horizontal = NoorSpacing.sm, vertical = NoorSpacing.md),
+        modifier = Modifier.fillMaxSize().nestedScroll(nested),
+    ) {
+        state.letters.forEach { group ->
+            item(span = { GridItemSpan(maxLineSpan) }, key = "h_${group.letter}") {
+                Text(
+                    group.letter,
+                    style = Noor.type.titleSmall,
+                    color = Noor.colors.accentGlow,
+                    modifier = Modifier.padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm).semantics { heading() },
+                )
+            }
+            items(group.apps, key = { it.key.flatten() }) { app ->
+                AppTile(
+                    appKey = app.key, label = app.label, iconSize = NoorSizes.appIcon, showLabel = state.showLabels,
+                    badge = app.key in state.newApps,
+                    longClickLabel = stringResource(UiR.string.menu_options),
+                    onClick = { b -> onLaunch(app, b) }, onLongClick = { onLongPress(app) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchResults(
+    state: AppLibraryUiState,
+    query: String,
+    onLaunch: (LauncherApp, Rect?) -> Unit,
+    onLongPress: (LauncherApp) -> Unit,
+    onWebSearch: (String) -> Unit,
+    nested: NestedScrollConnection,
+) {
+    val web: @Composable () -> Unit = {
+        Row(
+            Modifier
+                .padding(NoorSpacing.md)
+                .fillMaxWidth()
+                .glass(Noor.colors, NoorShapes.large)
+                .clickable(role = Role.Button) { onWebSearch(query) }
+                .padding(NoorSpacing.lg),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(NoorIcons.Globe, null, tint = Noor.colors.accentGlow, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(NoorSpacing.md))
+            Text(stringResource(R.string.library_search_web, query), style = Noor.type.body, color = Noor.colors.textPrimary)
+        }
+    }
+    if (state.results.isEmpty()) {
+        Column(Modifier.fillMaxWidth()) {
+            EmptyState(stringResource(R.string.library_no_results_title), stringResource(R.string.library_no_results_body), Modifier.align(Alignment.CenterHorizontally))
+            web()
+        }
+    } else {
+        AppsGrid(state.results, state, onLaunch, onLongPress, nested, footer = web)
+    }
+}
+
+internal fun Context.startSafely(intent: Intent): Boolean = try {
+    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+} catch (e: ActivityNotFoundException) {
+    false
+} catch (e: SecurityException) {
+    false
+}

@@ -1,0 +1,77 @@
+package com.noor.launcher.core.datastore
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.AsrMadhab
+import com.noor.launcher.core.model.GestureAction
+import com.noor.launcher.core.model.IconShape
+import com.noor.launcher.core.model.LocationSource
+import com.noor.launcher.core.model.NoorSettings
+import com.noor.launcher.core.model.NumeralStyle
+import com.noor.launcher.core.model.Prayer
+import com.noor.launcher.core.model.PrayerLocation
+import com.noor.launcher.core.model.PrayerMethod
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+class SettingsDataSourceTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private fun TestScope.source(file: File = tmp.newFile("s.preferences_pb").also { it.delete() }) =
+        SettingsDataSource(
+            PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file }),
+        )
+
+    @Test
+    fun `fresh install exposes defaults without a prayer location`() = runTest(UnconfinedTestDispatcher()) {
+        val settings = source().settings.first()
+        assertThat(settings).isEqualTo(NoorSettings())
+        assertThat(settings.prayer.location).isNull()
+    }
+
+    @Test
+    fun `every section round-trips`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        val target = AppKey("com.example", "com.example.Main", 0)
+        ds.update {
+            it.copy(
+                appearance = it.appearance.copy(iconShape = IconShape.CIRCLE, numerals = NumeralStyle.EASTERN_ARABIC, use24HourClock = true),
+                gestures = it.gestures.copy(doubleTap = GestureAction.LaunchApp(target)),
+                prayer = it.prayer.copy(
+                    location = PrayerLocation("القاهرة", 30.0444, 31.2357, "Africa/Cairo", LocationSource.CITY_LIST),
+                    method = PrayerMethod.EGYPTIAN,
+                    madhab = AsrMadhab.HANAFI,
+                    hijriAdjustmentDays = -1,
+                    alerts = it.prayer.alerts.copy(enabled = setOf(Prayer.FAJR), masterEnabled = true),
+                ),
+                onboardingCompleted = true,
+            )
+        }
+        val s = ds.settings.first()
+        assertThat(s.appearance.iconShape).isEqualTo(IconShape.CIRCLE)
+        assertThat(s.appearance.numerals).isEqualTo(NumeralStyle.EASTERN_ARABIC)
+        assertThat(s.appearance.use24HourClock).isTrue()
+        assertThat(s.gestures.doubleTap).isEqualTo(GestureAction.LaunchApp(target))
+        assertThat(s.prayer.location?.zoneId).isEqualTo("Africa/Cairo")
+        assertThat(s.prayer.method).isEqualTo(PrayerMethod.EGYPTIAN)
+        assertThat(s.prayer.madhab).isEqualTo(AsrMadhab.HANAFI)
+        assertThat(s.prayer.hijriAdjustmentDays).isEqualTo(-1)
+        assertThat(s.prayer.alerts.enabled).containsExactly(Prayer.FAJR)
+        assertThat(s.onboardingCompleted).isTrue()
+    }
+
+    @Test
+    fun `clearing the location removes it`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        ds.update { it.copy(prayer = it.prayer.copy(location = PrayerLocation("x", 1.0, 2.0, "UTC", LocationSource.MANUAL))) }
+        ds.update { it.copy(prayer = it.prayer.copy(location = null)) }
+        assertThat(ds.settings.first().prayer.location).isNull()
+    }
+}

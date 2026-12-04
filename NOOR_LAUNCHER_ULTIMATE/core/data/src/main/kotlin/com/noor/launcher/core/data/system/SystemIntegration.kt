@@ -1,0 +1,146 @@
+package com.noor.launcher.core.data.system
+
+import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.LauncherApps
+import android.content.pm.PackageManager
+import android.graphics.Rect
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import android.provider.Settings
+import android.provider.Telephony
+import android.telecom.TelecomManager
+import com.noor.launcher.core.common.di.ApplicationScope
+import com.noor.launcher.core.data.apps.AppsRepository
+import com.noor.launcher.core.data.settings.SettingsRepository
+import com.noor.launcher.core.data.usage.UsageRepository
+import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.LauncherApp
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Default-launcher status, through the official RoleManager API (Android 10+). */
+interface DefaultHomeManager {
+    fun isDefaultHome(): Boolean
+
+    /** The system "default home app" dialog, or `null` if the role is unavailable or already held. */
+    fun requestRoleIntent(): Intent?
+
+    /** Fallback when the dialog was dismissed with "don't ask again". */
+    fun homeSettingsIntent(): Intent
+}
+
+@Singleton
+class RoleDefaultHomeManager @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) : DefaultHomeManager {
+    private val roleManager: RoleManager? = context.getSystemService(RoleManager::class.java)
+
+    override fun isDefaultHome(): Boolean =
+        roleManager?.let { it.isRoleAvailable(RoleManager.ROLE_HOME) && it.isRoleHeld(RoleManager.ROLE_HOME) } ?: false
+
+    override fun requestRoleIntent(): Intent? = roleManager
+        ?.takeIf { it.isRoleAvailable(RoleManager.ROLE_HOME) && !it.isRoleHeld(RoleManager.ROLE_HOME) }
+        ?.createRequestRoleIntent(RoleManager.ROLE_HOME)
+
+    override fun homeSettingsIntent(): Intent = Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+}
+
+/** The user's current default apps, used once to fill the first-run dock. */
+interface DefaultAppsResolver {
+    /** Dock order from the NOOR design: phone, messages, (App Library), browser, camera. */
+    fun dockPackages(): List<String>
+}
+
+@Singleton
+class PackageManagerDefaultAppsResolver @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) : DefaultAppsResolver {
+
+    private fun dialerPackage(): String? =
+        runCatching { context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull()
+            ?: resolve(Intent(Intent.ACTION_DIAL))
+
+    private fun smsPackage(): String? =
+        runCatching { Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()
+            ?: resolve(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")))
+
+    private fun browserPackage(): String? =
+        resolve(Intent(Intent.ACTION_VIEW, Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE))
+
+    private fun cameraPackage(): String? =
+        resolve(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) ?: resolve(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
+
+    override fun dockPackages(): List<String> =
+        listOfNotNull(dialerPackage(), smsPackage(), browserPackage(), cameraPackage()).distinct()
+
+    private fun resolve(intent: Intent): String? {
+        val pm = context.packageManager
+        val defaultPkg = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+        // "android" is the chooser (no default chosen): fall back to the first handler.
+        if (defaultPkg != null && defaultPkg != "android") return defaultPkg
+        return pm.queryIntentActivities(intent, 0).firstOrNull()?.activityInfo?.packageName
+    }
+}
+
+/** Launching apps and opening their system pages. */
+interface AppActions {
+    /** Starts the app's main activity; [options] carries the launch animation. */
+    fun launch(key: AppKey, sourceBounds: Rect? = null, options: Bundle? = null): Boolean
+    fun openAppInfo(key: AppKey, sourceBounds: Rect? = null): Boolean
+    fun canUninstall(app: LauncherApp): Boolean
+
+    /** System uninstall confirmation (needs REQUEST_DELETE_PACKAGES, a normal permission). */
+    fun uninstallIntent(key: AppKey): Intent?
+}
+
+@Singleton
+class LauncherAppActions @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val apps: AppsRepository,
+    private val usage: UsageRepository,
+    private val settings: SettingsRepository,
+    @param:ApplicationScope private val scope: CoroutineScope,
+) : AppActions {
+    private val launcherApps: LauncherApps? = context.getSystemService(LauncherApps::class.java)
+
+    override fun launch(key: AppKey, sourceBounds: Rect?, options: Bundle?): Boolean {
+        val user = apps.userHandle(key.userSerial) ?: return false
+        val component = ComponentName(key.packageName, key.className)
+        return try {
+            launcherApps?.startMainActivity(component, user, sourceBounds, options) ?: return false
+            scope.launch {
+                if (settings.settings.first().privacy.recordUsageForSuggestions) usage.recordLaunch(key)
+            }
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+
+    override fun openAppInfo(key: AppKey, sourceBounds: Rect?): Boolean {
+        val user = apps.userHandle(key.userSerial) ?: return false
+        return runCatching {
+            launcherApps?.startAppDetailsActivity(ComponentName(key.packageName, key.className), user, sourceBounds, null)
+        }.isSuccess
+    }
+
+    override fun canUninstall(app: LauncherApp): Boolean = !app.isSystemApp
+
+    override fun uninstallIntent(key: AppKey): Intent? {
+        val user = apps.userHandle(key.userSerial) ?: return null
+        return Intent(Intent.ACTION_DELETE, Uri.fromParts("package", key.packageName, null))
+            .putExtra(Intent.EXTRA_USER, user)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+}

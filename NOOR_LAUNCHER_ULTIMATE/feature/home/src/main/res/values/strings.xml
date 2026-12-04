@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_search_hint">بحث ذكي…</string>
+    <string name="home_voice_search">بحث صوتي</string>
+    <string name="home_app_library">مكتبة التطبيقات</string>
+    <string name="home_open_clock">فتح المنبّه والساعة</string>
+    <string name="home_open_calendar">فتح التقويم</string>
+    <string name="home_next_prayer">الصلاة القادمة</string>
+    <string name="home_prayer_times">مواقيت الصلاة</string>
+    <string name="home_set_location_body">حدّد موقعك ليحسب نور مواقيت الصلاة بدقة، على جهازك ودون اتصال بالإنترنت.</string>
+    <string name="home_set_location_action">تحديد الموقع</string>
+    <string name="home_prayer_unavailable">تعذّر حساب المواقيت لهذا الموقع اليوم. اختر قاعدة خطوط العرض العليا من الإعدادات.</string>
+    <string name="home_current_location">موقعك الحالي</string>
+    <string name="home_suggested">مقترحة الآن</string>
+    <string name="home_welcome_title">أهلًا بك في نور</string>
+    <string name="home_welcome_body">اسحب للأعلى لفتح مكتبة التطبيقات، وللأسفل للبحث، واضغط مطولًا على أي مساحة فارغة لتخصيص الشاشة.</string>
+    <string name="home_make_default">اجعل نور الشاشة الرئيسية</string>
+    <string name="home_got_it">حسنًا</string>
+    <string name="home_folder_untitled">مجلد</string>
+    <string name="home_prayer_sheet_title">مواقيت اليوم</string>
+    <string name="home_prayer_sheet_title_tomorrow">مواقيت الغد</string>
+    <string name="home_tomorrow">غدًا</string>
+    <string name="home_prayer_sheet_method">طريقة الحساب</string>
+    <string name="home_prayer_sheet_edit">إعدادات الصلاة</string>
+    <string name="home_customize_title">تخصيص الشاشة الرئيسية</string>
+    <string name="home_customize_wallpaper">الخلفية</string>
+    <string name="home_wallpaper_noor">خلفية نور الحيّة</string>
+    <string name="home_wallpaper_system">خلفية النظام</string>
+    <string name="home_customize_icon_shape">شكل الأيقونات</string>
+    <string name="home_customize_columns">عدد الأعمدة</string>
+    <string name="home_customize_labels">إظهار أسماء التطبيقات</string>
+    <string name="home_customize_search_bar">شريط البحث في الأعلى</string>
+    <string name="home_customize_all_settings">كل الإعدادات</string>
+    <string name="shape_squircle">نور</string>
+    <string name="shape_circle">دائرة</string>
+    <string name="shape_rounded_square">مربع</string>
+    <string name="shape_teardrop">قطرة</string>
+    <string name="shape_system">الأصلي</string>
+</resources>

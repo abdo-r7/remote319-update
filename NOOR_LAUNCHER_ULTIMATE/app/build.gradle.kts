@@ -1,36 +1,97 @@
+import java.util.Properties
+
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.noor.android.application)
+    alias(libs.plugins.noor.android.compose)
+    alias(libs.plugins.noor.android.hilt)
+    alias(libs.plugins.roborazzi)
 }
+
+/**
+ * Release signing is read from `keystore.properties` (git-ignored) or from environment
+ * variables, never from source. Without them `assembleRelease` produces an *unsigned* APK.
+ * See docs/BUILD_GUIDE.md.
+ */
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+fun signingValue(key: String, env: String): String? =
+    keystoreProperties.getProperty(key) ?: providers.environmentVariable(env).orNull
+
+val releaseStoreFile: String? = signingValue("storeFile", "NOOR_KEYSTORE_FILE")
 
 android {
     namespace = "com.noor.launcher"
-    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.noor.launcher"
-        minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-alpha"
+        versionCode = 10_002
+        versionName = "1.0.0-alpha02"
+        vectorDrawables.useSupportLibrary = false
     }
 
-    buildFeatures { compose = true }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+    androidResources {
+        // Arabic is the default (values/), English is values-en/.
+        localeFilters += setOf("ar", "en")
+        generateLocaleConfig = true
     }
-    kotlinOptions { jvmTarget = "17" }
+
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "NOOR_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "NOOR_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "NOOR_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
-    implementation("androidx.activity:activity-compose:1.10.0")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation(project(":core:common"))
+    implementation(project(":core:model"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:data"))
+    implementation(project(":core:islamic"))
+    implementation(project(":feature:home"))
+    implementation(project(":feature:appdrawer"))
+    implementation(project(":feature:settings"))
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.profileinstaller)
+
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.compiler)
 }

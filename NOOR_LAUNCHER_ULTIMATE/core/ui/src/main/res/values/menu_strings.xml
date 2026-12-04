@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_remove_from_home">إزالة من الشاشة الرئيسية</string>
+    <string name="menu_remove_from_dock">إزالة من الشريط</string>
+    <string name="menu_remove_from_folder">إخراج من المجلد</string>
+    <string name="menu_add_to_home">إضافة إلى الشاشة الرئيسية</string>
+    <string name="menu_add_to_dock">إضافة إلى الشريط</string>
+    <string name="menu_app_info">معلومات التطبيق</string>
+    <string name="menu_uninstall">إلغاء التثبيت</string>
+    <string name="menu_hide">إخفاء من نور</string>
+    <string name="menu_options">خيارات</string>
+    <string name="event_dock_full">الشريط ممتلئ بأربعة تطبيقات. أزل تطبيقًا منه أولًا.</string>
+    <string name="event_launch_failed">تعذّر فتح %1$s</string>
+    <string name="event_added_home">أُضيف %1$s إلى الشاشة الرئيسية</string>
+    <string name="event_added_dock">أُضيف %1$s إلى الشريط</string>
+    <string name="event_hidden">أُخفي %1$s. يمكنك إظهاره من الإعدادات ← الخصوصية.</string>
+</resources>

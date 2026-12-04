@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_search_hint">Smart search…</string>
+    <string name="home_voice_search">Voice search</string>
+    <string name="home_app_library">App Library</string>
+    <string name="home_open_clock">Open clock and alarms</string>
+    <string name="home_open_calendar">Open calendar</string>
+    <string name="home_next_prayer">Next prayer</string>
+    <string name="home_prayer_times">Prayer times</string>
+    <string name="home_set_location_body">Set your location so NOOR can calculate prayer times accurately, on your phone and fully offline.</string>
+    <string name="home_set_location_action">Set location</string>
+    <string name="home_prayer_unavailable">Prayer times can\'t be calculated for this place today. Choose a high-latitude rule in Settings.</string>
+    <string name="home_current_location">Your location</string>
+    <string name="home_suggested">Suggested now</string>
+    <string name="home_welcome_title">Welcome to NOOR</string>
+    <string name="home_welcome_body">Swipe up for the App Library, down to search, and long-press any empty space to customize.</string>
+    <string name="home_make_default">Make NOOR your home screen</string>
+    <string name="home_got_it">Got it</string>
+    <string name="home_folder_untitled">Folder</string>
+    <string name="home_prayer_sheet_title">Today\'s prayer times</string>
+    <string name="home_prayer_sheet_title_tomorrow">Tomorrow\'s prayer times</string>
+    <string name="home_tomorrow">Tomorrow</string>
+    <string name="home_prayer_sheet_method">Calculation method</string>
+    <string name="home_prayer_sheet_edit">Prayer settings</string>
+    <string name="home_customize_title">Customize Home</string>
+    <string name="home_customize_wallpaper">Wallpaper</string>
+    <string name="home_wallpaper_noor">NOOR live sky</string>
+    <string name="home_wallpaper_system">System wallpaper</string>
+    <string name="home_customize_icon_shape">Icon shape</string>
+    <string name="home_customize_columns">Columns</string>
+    <string name="home_customize_labels">Show app names</string>
+    <string name="home_customize_search_bar">Search bar at the top</string>
+    <string name="home_customize_all_settings">All settings</string>
+    <string name="shape_squircle">NOOR</string>
+    <string name="shape_circle">Circle</string>
+    <string name="shape_rounded_square">Square</string>
+    <string name="shape_teardrop">Teardrop</string>
+    <string name="shape_system">Original</string>
+</resources>

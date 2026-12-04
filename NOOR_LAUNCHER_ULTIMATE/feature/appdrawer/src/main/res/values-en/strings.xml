@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Search your apps…</string>
+    <string name="library_clear">Clear search</string>
+    <string name="library_close">Close App Library</string>
+    <string name="library_categories">Categories</string>
+    <string name="library_alphabetical">A – Z</string>
+    <string name="library_recent">Recently used</string>
+    <string name="library_show_all">Show all (%1$d)</string>
+    <string name="library_back">Back</string>
+    <string name="library_search_web">Search the web for “%1$s”</string>
+    <string name="library_no_results_title">No matching apps</string>
+    <string name="library_no_results_body">Try another name or search the web.</string>
+    <string name="library_history_remove">Remove “%1$s” from history</string>
+</resources>

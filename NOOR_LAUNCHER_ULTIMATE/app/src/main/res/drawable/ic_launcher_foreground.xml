@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The NOOR mark: the Arabic letter نون drawn as a crescent bowl, its dot an eight-pointed star.
+     Kept inside the 66dp safe zone of the 108dp adaptive-icon canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M35.03,49 A21,21 0,1 0,72.97 49 A19,19 0,1 1,35.03 49 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54" android:startY="49"
+                android:endX="54" android:endY="79"
+                android:startColor="#FFF3D492"
+                android:endColor="#FFB9852E" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFE3B45F"
+        android:pathData="M54.00,33.00 L55.90,34.90 L58.60,34.90 L58.60,37.60 L60.50,39.50 L58.60,41.40 L58.60,44.10 L55.90,44.10 L54.00,46.00 L52.10,44.10 L49.40,44.10 L49.40,41.40 L47.50,39.50 L49.40,37.60 L49.40,34.90 L52.10,34.90 Z" />
+</vector>

@@ -1,0 +1,93 @@
+package com.noor.launcher.core.model
+
+/** Complete, immutable NOOR configuration. Persisted by `core:datastore`. */
+data class NoorSettings(
+    val appearance: AppearanceSettings = AppearanceSettings(),
+    val home: HomeSettings = HomeSettings(),
+    val gestures: GestureSettings = GestureSettings(),
+    val prayer: PrayerSettings = PrayerSettings(),
+    val privacy: PrivacySettings = PrivacySettings(),
+    val performance: PerformanceSettings = PerformanceSettings(),
+    val onboardingCompleted: Boolean = false,
+)
+
+enum class ThemeMode { DARK, LIGHT, SYSTEM }
+
+enum class WallpaperMode {
+    /** NOOR's own dynamic scene (time-of-day sky, real moon phase). */
+    NOOR_DYNAMIC,
+
+    /** The user's system wallpaper shows through the launcher window. */
+    SYSTEM,
+}
+
+enum class IconShape { SQUIRCLE, CIRCLE, ROUNDED_SQUARE, TEARDROP, SYSTEM_DEFAULT }
+
+enum class NumeralStyle {
+    /** 0123456789 */
+    WESTERN,
+
+    /** ٠١٢٣٤٥٦٧٨٩ */
+    EASTERN_ARABIC,
+}
+
+/** Accent used for sacred/Islamic glyphs only. */
+enum class IslamicAccent {
+    /** From the NOOR Design Book (page 1 mockup). */
+    SACRED_GOLD,
+
+    /** The brief's Neon Cyan, for a fully blue interface. */
+    NEON_CYAN,
+}
+
+enum class AppLanguage { SYSTEM, ARABIC, ENGLISH }
+
+data class AppearanceSettings(
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val wallpaperMode: WallpaperMode = WallpaperMode.NOOR_DYNAMIC,
+    val animatedWallpaper: Boolean = false,
+    val iconShape: IconShape = IconShape.SQUIRCLE,
+    val iconScalePercent: Int = 100,
+    val showLabels: Boolean = true,
+    val numerals: NumeralStyle = NumeralStyle.WESTERN,
+    /** null = follow the system 12/24-hour setting. */
+    val use24HourClock: Boolean? = null,
+    val islamicAccent: IslamicAccent = IslamicAccent.SACRED_GOLD,
+    val language: AppLanguage = AppLanguage.SYSTEM,
+)
+
+data class HomeSettings(
+    val gridColumns: Int = 4,
+    val showSearchBar: Boolean = true,
+    val showPrayerCard: Boolean = true,
+    val showIslamicShortcuts: Boolean = true,
+    /** Adaptive Home: local, on-device suggestions from NOOR's own launch history. */
+    val smartSuggestions: Boolean = true,
+    val smartToolsPanel: Boolean = true,
+    val aiPanel: Boolean = true,
+    /** Set once the first-run dock has been filled, so an emptied layout is never re-seeded. */
+    val layoutSeeded: Boolean = false,
+)
+
+data class PrivacySettings(
+    val recordUsageForSuggestions: Boolean = true,
+    val keepSearchHistory: Boolean = true,
+    val requireAuthForHiddenApps: Boolean = true,
+)
+
+enum class RefreshRateMode {
+    /** Leave the display mode entirely to XOS / Android. */
+    SYSTEM,
+
+    /** Ask for the highest refresh rate while NOOR is in front (up to 144 Hz on the Hot 60 Pro). */
+    SMOOTH,
+
+    /** Ask for 60 Hz while NOOR is in front. */
+    BATTERY,
+}
+
+data class PerformanceSettings(
+    val refreshRateMode: RefreshRateMode = RefreshRateMode.SYSTEM,
+    /** Reduce motion beyond the system setting (also forced on in Battery Saver). */
+    val reduceMotion: Boolean = false,
+)

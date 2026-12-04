@@ -1,0 +1,284 @@
+package com.noor.launcher.core.datastore
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.noor.launcher.core.model.AppLanguage
+import com.noor.launcher.core.model.AppearanceSettings
+import com.noor.launcher.core.model.AsrMadhab
+import com.noor.launcher.core.model.CustomAngles
+import com.noor.launcher.core.model.GestureAction
+import com.noor.launcher.core.model.GestureSettings
+import com.noor.launcher.core.model.HighLatitudeMode
+import com.noor.launcher.core.model.HomeSettings
+import com.noor.launcher.core.model.IconShape
+import com.noor.launcher.core.model.IslamicAccent
+import com.noor.launcher.core.model.LocationSource
+import com.noor.launcher.core.model.NoorSettings
+import com.noor.launcher.core.model.NumeralStyle
+import com.noor.launcher.core.model.PerformanceSettings
+import com.noor.launcher.core.model.Prayer
+import com.noor.launcher.core.model.PrayerAlerts
+import com.noor.launcher.core.model.PrayerLocation
+import com.noor.launcher.core.model.PrayerMethod
+import com.noor.launcher.core.model.PrayerOffsets
+import com.noor.launcher.core.model.PrayerSettings
+import com.noor.launcher.core.model.PrivacySettings
+import com.noor.launcher.core.model.RefreshRateMode
+import com.noor.launcher.core.model.ThemeMode
+import com.noor.launcher.core.model.WallpaperMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Persists [NoorSettings] in Preferences DataStore. Every value has a typed key; unknown enum
+ * names (e.g. after a rename) fall back to the default instead of crashing.
+ */
+@Singleton
+class SettingsDataSource @Inject constructor(
+    private val dataStore: DataStore<Preferences>,
+) {
+    val settings: Flow<NoorSettings> = dataStore.data.map(::read).distinctUntilChanged()
+
+    suspend fun update(transform: (NoorSettings) -> NoorSettings) {
+        dataStore.edit { prefs ->
+            val updated = transform(read(prefs))
+            write(prefs, updated)
+        }
+    }
+
+    internal fun read(p: Preferences): NoorSettings {
+        val d = NoorSettings()
+        return NoorSettings(
+            appearance = AppearanceSettings(
+                themeMode = p.enum(K.themeMode, d.appearance.themeMode),
+                wallpaperMode = p.enum(K.wallpaperMode, d.appearance.wallpaperMode),
+                animatedWallpaper = p[K.animatedWallpaper] ?: d.appearance.animatedWallpaper,
+                iconShape = p.enum(K.iconShape, d.appearance.iconShape),
+                iconScalePercent = (p[K.iconScale] ?: d.appearance.iconScalePercent).coerceIn(70, 130),
+                showLabels = p[K.showLabels] ?: d.appearance.showLabels,
+                numerals = p.enum(K.numerals, d.appearance.numerals),
+                use24HourClock = p[K.clock24].let { if (it == null || it == CLOCK_SYSTEM) null else it == CLOCK_24 },
+                islamicAccent = p.enum(K.islamicAccent, d.appearance.islamicAccent),
+                language = p.enum(K.language, d.appearance.language),
+            ),
+            home = HomeSettings(
+                gridColumns = (p[K.gridColumns] ?: d.home.gridColumns).coerceIn(3, 6),
+                showSearchBar = p[K.showSearchBar] ?: d.home.showSearchBar,
+                showPrayerCard = p[K.showPrayerCard] ?: d.home.showPrayerCard,
+                showIslamicShortcuts = p[K.showIslamicShortcuts] ?: d.home.showIslamicShortcuts,
+                smartSuggestions = p[K.smartSuggestions] ?: d.home.smartSuggestions,
+                smartToolsPanel = p[K.smartToolsPanel] ?: d.home.smartToolsPanel,
+                aiPanel = p[K.aiPanel] ?: d.home.aiPanel,
+                layoutSeeded = p[K.layoutSeeded] ?: false,
+            ),
+            gestures = GestureSettings(
+                swipeUp = p.action(K.gSwipeUp, d.gestures.swipeUp),
+                swipeDown = p.action(K.gSwipeDown, d.gestures.swipeDown),
+                twoFingerSwipeDown = p.action(K.gTwoFinger, d.gestures.twoFingerSwipeDown),
+                doubleTap = p.action(K.gDoubleTap, d.gestures.doubleTap),
+                longPress = p.action(K.gLongPress, d.gestures.longPress),
+                pinchIn = p.action(K.gPinch, d.gestures.pinchIn),
+                haptics = p[K.haptics] ?: d.gestures.haptics,
+            ),
+            prayer = PrayerSettings(
+                location = readLocation(p),
+                method = p[K.method]?.let { name -> PrayerMethod.entries.firstOrNull { it.name == name } },
+                madhab = p.enum(K.madhab, d.prayer.madhab),
+                highLatitudeMode = p.enum(K.highLatitude, d.prayer.highLatitudeMode),
+                offsets = PrayerOffsets(
+                    fajr = p[K.offFajr] ?: 0, sunrise = p[K.offSunrise] ?: 0, dhuhr = p[K.offDhuhr] ?: 0,
+                    asr = p[K.offAsr] ?: 0, maghrib = p[K.offMaghrib] ?: 0, isha = p[K.offIsha] ?: 0,
+                ),
+                customAngles = CustomAngles(
+                    fajrAngle = p[K.customFajr] ?: d.prayer.customAngles.fajrAngle,
+                    ishaAngle = p[K.customIsha] ?: d.prayer.customAngles.ishaAngle,
+                    ishaIntervalMinutes = p[K.customIshaInterval] ?: d.prayer.customAngles.ishaIntervalMinutes,
+                ),
+                hijriAdjustmentDays = (p[K.hijriAdjust] ?: 0).coerceIn(-2, 2),
+                alerts = PrayerAlerts(
+                    enabled = p[K.alertPrayers]?.mapNotNull { n -> Prayer.entries.firstOrNull { it.name == n } }?.toSet()
+                        ?: d.prayer.alerts.enabled,
+                    reminderMinutesBefore = (p[K.alertReminder] ?: 0).coerceIn(0, 60),
+                    masterEnabled = p[K.alertsMaster] ?: d.prayer.alerts.masterEnabled,
+                ),
+            ),
+            privacy = PrivacySettings(
+                recordUsageForSuggestions = p[K.recordUsage] ?: d.privacy.recordUsageForSuggestions,
+                keepSearchHistory = p[K.keepSearchHistory] ?: d.privacy.keepSearchHistory,
+                requireAuthForHiddenApps = p[K.authHidden] ?: d.privacy.requireAuthForHiddenApps,
+            ),
+            performance = PerformanceSettings(
+                refreshRateMode = p.enum(K.refreshRate, d.performance.refreshRateMode),
+                reduceMotion = p[K.reduceMotion] ?: d.performance.reduceMotion,
+            ),
+            onboardingCompleted = p[K.onboarding] ?: false,
+        )
+    }
+
+    private fun readLocation(p: Preferences): PrayerLocation? {
+        val lat = p[K.locLat] ?: return null
+        val lon = p[K.locLon] ?: return null
+        val zone = p[K.locZone] ?: return null
+        return runCatching {
+            PrayerLocation(
+                name = p[K.locName].orEmpty(),
+                latitude = lat,
+                longitude = lon,
+                zoneId = zone,
+                source = p.enum(K.locSource, LocationSource.MANUAL),
+            )
+        }.getOrNull()
+    }
+
+    internal fun write(p: MutablePreferences, s: NoorSettings) {
+        with(s.appearance) {
+            p[K.themeMode] = themeMode.name
+            p[K.wallpaperMode] = wallpaperMode.name
+            p[K.animatedWallpaper] = animatedWallpaper
+            p[K.iconShape] = iconShape.name
+            p[K.iconScale] = iconScalePercent
+            p[K.showLabels] = showLabels
+            p[K.numerals] = numerals.name
+            p[K.clock24] = when (use24HourClock) { null -> CLOCK_SYSTEM; true -> CLOCK_24; false -> CLOCK_12 }
+            p[K.islamicAccent] = islamicAccent.name
+            p[K.language] = language.name
+        }
+        with(s.home) {
+            p[K.gridColumns] = gridColumns
+            p[K.showSearchBar] = showSearchBar
+            p[K.showPrayerCard] = showPrayerCard
+            p[K.showIslamicShortcuts] = showIslamicShortcuts
+            p[K.smartSuggestions] = smartSuggestions
+            p[K.smartToolsPanel] = smartToolsPanel
+            p[K.aiPanel] = aiPanel
+            p[K.layoutSeeded] = layoutSeeded
+        }
+        with(s.gestures) {
+            p[K.gSwipeUp] = swipeUp.id
+            p[K.gSwipeDown] = swipeDown.id
+            p[K.gTwoFinger] = twoFingerSwipeDown.id
+            p[K.gDoubleTap] = doubleTap.id
+            p[K.gLongPress] = longPress.id
+            p[K.gPinch] = pinchIn.id
+            p[K.haptics] = haptics
+        }
+        with(s.prayer) {
+            val loc = location
+            if (loc == null) {
+                listOf(K.locName, K.locZone, K.locSource).forEach { p.remove(it) }
+                p.remove(K.locLat); p.remove(K.locLon)
+            } else {
+                p[K.locName] = loc.name
+                p[K.locLat] = loc.latitude
+                p[K.locLon] = loc.longitude
+                p[K.locZone] = loc.zoneId
+                p[K.locSource] = loc.source.name
+            }
+            if (method == null) p.remove(K.method) else p[K.method] = method!!.name
+            p[K.madhab] = madhab.name
+            p[K.highLatitude] = highLatitudeMode.name
+            p[K.offFajr] = offsets.fajr; p[K.offSunrise] = offsets.sunrise; p[K.offDhuhr] = offsets.dhuhr
+            p[K.offAsr] = offsets.asr; p[K.offMaghrib] = offsets.maghrib; p[K.offIsha] = offsets.isha
+            p[K.customFajr] = customAngles.fajrAngle
+            p[K.customIsha] = customAngles.ishaAngle
+            p[K.customIshaInterval] = customAngles.ishaIntervalMinutes
+            p[K.hijriAdjust] = hijriAdjustmentDays
+            p[K.alertPrayers] = alerts.enabled.map { it.name }.toSet()
+            p[K.alertReminder] = alerts.reminderMinutesBefore
+            p[K.alertsMaster] = alerts.masterEnabled
+        }
+        with(s.privacy) {
+            p[K.recordUsage] = recordUsageForSuggestions
+            p[K.keepSearchHistory] = keepSearchHistory
+            p[K.authHidden] = requireAuthForHiddenApps
+        }
+        with(s.performance) {
+            p[K.refreshRate] = refreshRateMode.name
+            p[K.reduceMotion] = reduceMotion
+        }
+        p[K.onboarding] = s.onboardingCompleted
+    }
+
+    private inline fun <reified E : Enum<E>> Preferences.enum(key: Preferences.Key<String>, default: E): E =
+        this[key]?.let { name -> enumValues<E>().firstOrNull { it.name == name } } ?: default
+
+    private fun Preferences.action(key: Preferences.Key<String>, default: GestureAction): GestureAction =
+        GestureAction.fromId(this[key]) ?: default
+
+    private object K {
+        val themeMode = stringPreferencesKey("appearance.theme")
+        val wallpaperMode = stringPreferencesKey("appearance.wallpaper")
+        val animatedWallpaper = booleanPreferencesKey("appearance.wallpaper_animated")
+        val iconShape = stringPreferencesKey("appearance.icon_shape")
+        val iconScale = intPreferencesKey("appearance.icon_scale")
+        val showLabels = booleanPreferencesKey("appearance.labels")
+        val numerals = stringPreferencesKey("appearance.numerals")
+        val clock24 = stringPreferencesKey("appearance.clock_24h")
+        val islamicAccent = stringPreferencesKey("appearance.islamic_accent")
+        val language = stringPreferencesKey("appearance.language")
+
+        val gridColumns = intPreferencesKey("home.grid_columns")
+        val showSearchBar = booleanPreferencesKey("home.search_bar")
+        val showPrayerCard = booleanPreferencesKey("home.prayer_card")
+        val showIslamicShortcuts = booleanPreferencesKey("home.islamic_shortcuts")
+        val smartSuggestions = booleanPreferencesKey("home.smart_suggestions")
+        val smartToolsPanel = booleanPreferencesKey("home.smart_tools")
+        val aiPanel = booleanPreferencesKey("home.ai_panel")
+        val layoutSeeded = booleanPreferencesKey("home.layout_seeded")
+
+        val gSwipeUp = stringPreferencesKey("gesture.swipe_up")
+        val gSwipeDown = stringPreferencesKey("gesture.swipe_down")
+        val gTwoFinger = stringPreferencesKey("gesture.two_finger_down")
+        val gDoubleTap = stringPreferencesKey("gesture.double_tap")
+        val gLongPress = stringPreferencesKey("gesture.long_press")
+        val gPinch = stringPreferencesKey("gesture.pinch")
+        val haptics = booleanPreferencesKey("gesture.haptics")
+
+        val locName = stringPreferencesKey("prayer.location.name")
+        val locLat = doublePreferencesKey("prayer.location.lat")
+        val locLon = doublePreferencesKey("prayer.location.lon")
+        val locZone = stringPreferencesKey("prayer.location.zone")
+        val locSource = stringPreferencesKey("prayer.location.source")
+        val method = stringPreferencesKey("prayer.method")
+        val madhab = stringPreferencesKey("prayer.madhab")
+        val highLatitude = stringPreferencesKey("prayer.high_latitude")
+        val offFajr = intPreferencesKey("prayer.offset.fajr")
+        val offSunrise = intPreferencesKey("prayer.offset.sunrise")
+        val offDhuhr = intPreferencesKey("prayer.offset.dhuhr")
+        val offAsr = intPreferencesKey("prayer.offset.asr")
+        val offMaghrib = intPreferencesKey("prayer.offset.maghrib")
+        val offIsha = intPreferencesKey("prayer.offset.isha")
+        val customFajr = doublePreferencesKey("prayer.custom.fajr_angle")
+        val customIsha = doublePreferencesKey("prayer.custom.isha_angle")
+        val customIshaInterval = intPreferencesKey("prayer.custom.isha_interval")
+        val hijriAdjust = intPreferencesKey("prayer.hijri_adjustment")
+        val alertPrayers = stringSetPreferencesKey("prayer.alerts.prayers")
+        val alertReminder = intPreferencesKey("prayer.alerts.reminder_minutes")
+        val alertsMaster = booleanPreferencesKey("prayer.alerts.enabled")
+
+        val recordUsage = booleanPreferencesKey("privacy.record_usage")
+        val keepSearchHistory = booleanPreferencesKey("privacy.search_history")
+        val authHidden = booleanPreferencesKey("privacy.auth_hidden_apps")
+
+        val refreshRate = stringPreferencesKey("performance.refresh_rate")
+        val reduceMotion = booleanPreferencesKey("performance.reduce_motion")
+
+        val onboarding = booleanPreferencesKey("onboarding.completed")
+    }
+
+    private companion object {
+        const val CLOCK_SYSTEM = "system"
+        const val CLOCK_24 = "24"
+        const val CLOCK_12 = "12"
+    }
+}

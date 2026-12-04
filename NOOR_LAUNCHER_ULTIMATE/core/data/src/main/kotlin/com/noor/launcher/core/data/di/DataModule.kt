@@ -1,0 +1,61 @@
+package com.noor.launcher.core.data.di
+
+import com.noor.launcher.core.data.apps.AndroidIconRepository
+import com.noor.launcher.core.data.apps.AppsRepository
+import com.noor.launcher.core.data.apps.HiddenAppsRepository
+import com.noor.launcher.core.data.apps.IconRepository
+import com.noor.launcher.core.data.apps.LauncherAppsRepository
+import com.noor.launcher.core.data.apps.PackageManagerPresence
+import com.noor.launcher.core.data.apps.PackagePresence
+import com.noor.launcher.core.data.apps.RoomHiddenAppsRepository
+import com.noor.launcher.core.data.home.HomeLayoutRepository
+import com.noor.launcher.core.data.home.RoomHomeLayoutRepository
+import com.noor.launcher.core.data.prayer.IcuHijriConverter
+import com.noor.launcher.core.data.search.RoomSearchHistoryRepository
+import com.noor.launcher.core.data.search.SearchHistoryRepository
+import com.noor.launcher.core.data.settings.DataStoreSettingsRepository
+import com.noor.launcher.core.data.settings.SettingsRepository
+import com.noor.launcher.core.data.usage.RoomUsageRepository
+import com.noor.launcher.core.data.usage.UsageRepository
+import com.noor.launcher.core.data.system.AppActions
+import com.noor.launcher.core.data.system.DefaultAppsResolver
+import com.noor.launcher.core.data.system.DefaultHomeManager
+import com.noor.launcher.core.data.system.LauncherAppActions
+import com.noor.launcher.core.data.system.PackageManagerDefaultAppsResolver
+import com.noor.launcher.core.data.system.RoleDefaultHomeManager
+import com.noor.launcher.core.islamic.HijriConverter
+import com.noor.launcher.core.islamic.PrayerTimesCalculator
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+interface DataBindingsModule {
+    @Binds fun apps(impl: LauncherAppsRepository): AppsRepository
+    @Binds fun icons(impl: AndroidIconRepository): IconRepository
+    @Binds fun layout(impl: RoomHomeLayoutRepository): HomeLayoutRepository
+    @Binds fun usage(impl: RoomUsageRepository): UsageRepository
+    @Binds fun settings(impl: DataStoreSettingsRepository): SettingsRepository
+    @Binds fun hidden(impl: RoomHiddenAppsRepository): HiddenAppsRepository
+    @Binds fun searchHistory(impl: RoomSearchHistoryRepository): SearchHistoryRepository
+    @Binds fun defaultHome(impl: RoleDefaultHomeManager): DefaultHomeManager
+    @Binds fun defaultApps(impl: PackageManagerDefaultAppsResolver): DefaultAppsResolver
+    @Binds fun appActions(impl: LauncherAppActions): AppActions
+    @Binds fun packagePresence(impl: PackageManagerPresence): PackagePresence
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object IslamicEngineModule {
+    @Provides
+    @Singleton
+    fun hijriConverter(): HijriConverter = IcuHijriConverter()
+
+    @Provides
+    @Singleton
+    fun prayerTimesCalculator(hijri: HijriConverter): PrayerTimesCalculator = PrayerTimesCalculator(hijri)
+}

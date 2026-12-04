@@ -1,0 +1,45 @@
+package com.noor.launcher
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.noor.launcher.core.data.apps.IconRepository
+import com.noor.launcher.core.designsystem.theme.NoorTheme
+import com.noor.launcher.core.model.NoorSettings
+import com.noor.launcher.core.model.ThemeMode
+import com.noor.launcher.core.ui.LocalAppearance
+import com.noor.launcher.core.ui.LocalIconRepository
+
+/** Whether the NOOR theme is dark for these settings. */
+@Composable
+internal fun NoorSettings.isDarkTheme(): Boolean = when (appearance.themeMode) {
+    ThemeMode.DARK -> true
+    ThemeMode.LIGHT -> false
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+}
+
+/**
+ * App-wide theme: NOOR tokens from the user's settings plus the shared composition locals
+ * (icon renderer, appearance). [reduceMotion] already includes Battery Saver and the system
+ * "remove animations" setting.
+ */
+@Composable
+internal fun NoorAppTheme(
+    settings: NoorSettings,
+    icons: IconRepository,
+    reduceMotion: Boolean,
+    darkTheme: Boolean = settings.isDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(
+        LocalIconRepository provides icons,
+        LocalAppearance provides settings.appearance,
+    ) {
+        NoorTheme(
+            darkTheme = darkTheme,
+            islamicAccent = settings.appearance.islamicAccent,
+            reduceMotion = reduceMotion,
+            content = content,
+        )
+    }
+}
