@@ -14,45 +14,43 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.Text
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import com.noor.launcher.core.designsystem.component.NavigationRow
-import com.noor.launcher.core.designsystem.component.NoorIconButton
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
+import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
-import com.noor.launcher.core.designsystem.theme.ContinuousRoundedShape
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
@@ -62,16 +60,15 @@ import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.Prayer
 import com.noor.launcher.core.model.WallpaperMode
 import com.noor.launcher.core.ui.AppTile
-import com.noor.launcher.core.ui.displayName
+import com.noor.launcher.core.ui.IconMaskShape
 import com.noor.launcher.core.ui.LocalAppearance
 import com.noor.launcher.core.ui.NoorBottomSheet
 import com.noor.launcher.core.ui.NoorFormat
 import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.currentLocale
+import com.noor.launcher.core.ui.displayName
 import com.noor.launcher.core.ui.isArabicUi
 import com.noor.launcher.core.ui.use24HourClock
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 @Composable
 internal fun FolderSheet(
@@ -322,13 +319,8 @@ private fun ShapeChoice(shape: IconShape, selected: Boolean, onClick: () -> Unit
             IconShape.SYSTEM_DEFAULT -> R.string.shape_system
         },
     )
-    val preview: Shape = when (shape) {
-        IconShape.SQUIRCLE -> ContinuousRoundedShape(16.dp, 1f)
-        IconShape.CIRCLE -> CircleShape
-        IconShape.ROUNDED_SQUARE -> RoundedCornerShape(11.dp)
-        IconShape.TEARDROP -> RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 6.dp, bottomStart = 22.dp)
-        IconShape.SYSTEM_DEFAULT -> RoundedCornerShape(8.dp)
-    }
+    // The exact mask the icons get, so the choice looks like the result.
+    val preview = IconMaskShape(shape)
     Column(
         Modifier.clip(NoorShapes.medium).selectable(selected, role = Role.RadioButton, onClick = onClick).padding(NoorSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -1,14 +1,9 @@
 package com.noor.launcher.feature.home
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntOffsetAsState
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,6 +37,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -94,11 +90,17 @@ import com.noor.launcher.core.data.home.HomeLayoutRepository
 import com.noor.launcher.core.designsystem.component.PageIndicator
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
+import com.noor.launcher.core.designsystem.theme.LocalNoorColors
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSizes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.designsystem.wallpaper.LocalOnPhotoWallpaper
 import com.noor.launcher.core.designsystem.wallpaper.NoorDynamicWallpaper
+import com.noor.launcher.core.designsystem.wallpaper.SystemWallpaperScrim
+import com.noor.launcher.core.designsystem.wallpaper.forPhotoWallpaper
+import com.noor.launcher.core.designsystem.wallpaper.onWallpaper
+import com.noor.launcher.core.designsystem.wallpaper.secondaryOnWallpaper
 import com.noor.launcher.core.model.AppCategory
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.WallpaperMode
@@ -107,8 +109,8 @@ import com.noor.launcher.core.ui.AppTile
 import com.noor.launcher.core.ui.LocalHapticsEnabled
 import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.isArabicUi
-import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 
 /** Where an icon was long-pressed: decides which actions its menu offers. */
 enum class HomeSurface { Page, Dock, Folder, Suggestion }
@@ -163,6 +165,28 @@ fun HomeScreen(
     edit: HomeEditCallbacks = HomeEditCallbacks.None,
     initialPage: Int = 0,
 ) {
+    // On the user's own photo: solid cards and shadowed text (see WallpaperLegibility.kt).
+    // NOOR's sky has measured contrast and needs neither.
+    val onPhoto = state.settings.appearance.wallpaperMode == WallpaperMode.SYSTEM
+    val colors = Noor.colors
+    CompositionLocalProvider(
+        LocalOnPhotoWallpaper provides onPhoto,
+        LocalNoorColors provides if (onPhoto) colors.forPhotoWallpaper() else colors,
+    ) {
+        HomeScreenContent(state, callbacks, homePressSignal, modifier, editing, edit, initialPage)
+    }
+}
+
+@Composable
+private fun HomeScreenContent(
+    state: HomeUiState,
+    callbacks: HomeCallbacks,
+    homePressSignal: Int,
+    modifier: Modifier,
+    editing: Boolean,
+    edit: HomeEditCallbacks,
+    initialPage: Int,
+) {
     val appearance = state.settings.appearance
     val iconSize = NoorSizes.appIcon * (appearance.iconScalePercent / 100f)
     val current by rememberUpdatedState(callbacks)
@@ -216,8 +240,7 @@ fun HomeScreen(
                 animated = appearance.animatedWallpaper && !Noor.motion.reduced,
             )
         } else {
-            // Keeps text legible over any photo the user picked as system wallpaper.
-            Box(Modifier.fillMaxSize().background(Noor.colors.scrim.copy(alpha = 0.18f)))
+            SystemWallpaperScrim()
         }
         Column(
             Modifier
@@ -251,7 +274,10 @@ fun HomeScreen(
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val columns = state.settings.home.gridColumns
-                val cellHeight = iconSize + if (appearance.showLabels) 44.dp else 24.dp
+                // A tile is 6 dp padding, the icon, 6 dp gap and one label line, plus breathing
+                // room. The label line follows the text size, so large text gets fewer, taller rows.
+                val labelLine = with(density) { Noor.type.label.lineHeight.toDp() }
+                val cellHeight = iconSize + if (appearance.showLabels) 28.dp + labelLine else 24.dp
                 val dockArea = NoorSizes.dockHeight + NoorSpacing.sm
                 val indicatorArea = 6.dp + NoorSpacing.sm * 2
                 val gridHeight = maxHeight - dockArea - indicatorArea
@@ -291,9 +317,11 @@ fun HomeScreen(
                         folderTitle = { a, b -> folderTitle(a, b, arabic) },
                     )
                 }
+                // Page turns use the motion tokens, so Reduce Motion and Battery Saver make them instant.
+                val pageTurnMotion = Noor.motion.gentleSpring<Float>()
                 LaunchedEffect(homePressSignal) {
                     // A Home press while arranging only ends edit mode (handled by the caller).
-                    if (homePressSignal > 0 && !isEditing && pagerState.currentPage != 0) pagerState.animateScrollToPage(0)
+                    if (homePressSignal > 0 && !isEditing && pagerState.currentPage != 0) pagerState.animateScrollToPage(0, animationSpec = pageTurnMotion)
                 }
                 // The preview follows the finger after a short rest, so items don't shuffle while passing over.
                 LaunchedEffect(drag.candidate) {
@@ -314,7 +342,7 @@ fun HomeScreen(
                     while (true) {
                         val target = pagerState.currentPage + step
                         if (target < 1 || target >= pagerState.pageCount) break
-                        pagerState.animateScrollToPage(target)
+                        pagerState.animateScrollToPage(target, animationSpec = pageTurnMotion)
                         drag.updateCandidate()
                         delay(EDGE_REPEAT_MS)
                     }
@@ -392,7 +420,7 @@ private fun haloPulse(active: Boolean): State<Float> {
     return transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1400), RepeatMode.Reverse),
+        animationSpec = Noor.motion.pulse(),
         label = "haloPulse",
     )
 }
@@ -408,8 +436,8 @@ private fun EditBar(onDone: () -> Unit) {
     ) {
         Text(
             stringResource(R.string.home_edit_hint),
-            style = Noor.type.bodySmall,
-            color = Noor.colors.textSecondary,
+            style = Noor.type.bodySmall.onWallpaper(),
+            color = Noor.colors.secondaryOnWallpaper(),
             modifier = Modifier.weight(1f).padding(end = NoorSpacing.md),
         )
         val done = stringResource(R.string.home_edit_done)
@@ -506,8 +534,8 @@ private fun AppGridPage(
             if (entries.isEmpty()) {
                 Text(
                     stringResource(R.string.home_edit_new_page),
-                    style = Noor.type.bodySmall,
-                    color = Noor.colors.textSecondary,
+                    style = Noor.type.bodySmall.onWallpaper(),
+                    color = Noor.colors.secondaryOnWallpaper(),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = NoorSpacing.xxl),
                 )
@@ -520,7 +548,7 @@ private fun AppGridPage(
                 }
                 val animated by animateIntOffsetAsState(
                     target,
-                    if (reduceMotion) spring(stiffness = Spring.StiffnessHigh) else spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+                    Noor.motion.settle(),
                     label = "cell",
                 )
                 Box(
@@ -576,7 +604,7 @@ private fun GridTile(
 ) {
     val held = drag.itemId == entry.itemId
     val mergeTarget = (drag.shown as? DropTarget.Merge)?.targetId == entry.itemId
-    val scale by animateFloatAsState(if (mergeTarget) 1.14f else 1f, spring(stiffness = Spring.StiffnessMedium), label = "mergeScale")
+    val scale by animateFloatAsState(if (mergeTarget) 1.14f else 1f, Noor.motion.responsive(), label = "mergeScale")
     val glow = Noor.colors.accentGlow
     val earlier = stringResource(R.string.home_move_earlier)
     val later = stringResource(R.string.home_move_later)
@@ -670,7 +698,7 @@ private fun FolderTile(folder: HomeEntry.Folder, iconSize: Dp, showLabels: Boole
         if (showLabels) {
             Text(
                 title,
-                style = Noor.type.label,
+                style = Noor.type.label.onWallpaper(),
                 color = Noor.colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -732,7 +760,7 @@ private fun Dock(
         dock.forEachIndexed { index, entry ->
             key(entry.itemId) {
                 val target = slotOffset(if (index < split) index else index + 1)
-                val animated by animateIntOffsetAsState(target, spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow), label = "dock")
+                val animated by animateIntOffsetAsState(target, Noor.motion.settle(), label = "dock")
                 Box(
                     Modifier.offset { if (reduceMotion) target else animated }.size(slotWidth, NoorSizes.dockHeight),
                     contentAlignment = Alignment.Center,
@@ -742,7 +770,7 @@ private fun Dock(
             }
         }
         val library = slotOffset(split)
-        val animatedLibrary by animateIntOffsetAsState(library, spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow), label = "library")
+        val animatedLibrary by animateIntOffsetAsState(library, Noor.motion.settle(), label = "library")
         Box(
             Modifier.offset { if (reduceMotion) library else animatedLibrary }.size(slotWidth, NoorSizes.dockHeight),
             contentAlignment = Alignment.Center,
@@ -770,7 +798,7 @@ private fun Dock(
 private fun DragOverlay(drag: HomeDragController, entries: Map<Long, HomeEntry>, iconSize: Dp) {
     val entry = drag.itemId?.let(entries::get) ?: return
     val mergeHover = drag.shown is DropTarget.Merge
-    val lift by animateFloatAsState(if (mergeHover) 0.88f else 1.1f, spring(stiffness = Spring.StiffnessMedium), label = "lift")
+    val lift by animateFloatAsState(if (mergeHover) 0.88f else 1.1f, Noor.motion.responsive(), label = "lift")
     val width = with(LocalDensity.current) { drag.tileSize.width.toDp() }
     val icon = if (drag.surface == HomeSurface.Dock) NoorSizes.dockIcon else iconSize
     Layout(

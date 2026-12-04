@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,14 +35,16 @@ import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.designsystem.wallpaper.onWallpaper
+import com.noor.launcher.core.designsystem.wallpaper.secondaryOnWallpaper
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.Prayer
 import com.noor.launcher.core.ui.AppTile
-import com.noor.launcher.core.ui.displayName
 import com.noor.launcher.core.ui.LocalAppearance
 import com.noor.launcher.core.ui.NoorFormat
 import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.currentLocale
+import com.noor.launcher.core.ui.displayName
 import com.noor.launcher.core.ui.isArabicUi
 import com.noor.launcher.core.ui.remainingText
 import com.noor.launcher.core.ui.use24HourClock
@@ -48,8 +52,14 @@ import com.noor.launcher.core.ui.use24HourClock
 /** Page 1: time, both calendars, the next prayer and on-device suggestions. */
 @Composable
 internal fun TodayPage(state: HomeUiState, callbacks: HomeCallbacks, iconSize: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+    val scroll = rememberScrollState()
     Column(
-        modifier.fillMaxSize().padding(horizontal = NoorSpacing.screen),
+        modifier
+            .fillMaxSize()
+            // Scrolls only when the content is taller than the page (very large text or display
+            // size). Otherwise it never takes a touch, so swipe up/down still open library/search.
+            .verticalScroll(scroll, enabled = scroll.maxValue > 0)
+            .padding(horizontal = NoorSpacing.screen),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(NoorSpacing.lg))
@@ -91,12 +101,12 @@ private fun ClockBlock(state: HomeUiState, callbacks: HomeCallbacks) {
                 .padding(horizontal = NoorSpacing.md),
             verticalAlignment = Alignment.Bottom,
         ) {
-            Text(clock, style = Noor.type.clock, color = Noor.colors.textPrimary)
+            Text(clock, style = Noor.type.clock.onWallpaper(), color = Noor.colors.textPrimary)
             if (!is24) {
                 Text(
                     NoorFormat.dayPeriod(now, locale),
-                    style = Noor.type.titleSmall,
-                    color = Noor.colors.textSecondary,
+                    style = Noor.type.titleSmall.onWallpaper(),
+                    color = Noor.colors.secondaryOnWallpaper(),
                     modifier = Modifier.padding(start = NoorSpacing.xs, bottom = NoorSpacing.lg),
                 )
             }
@@ -106,8 +116,8 @@ private fun ClockBlock(state: HomeUiState, callbacks: HomeCallbacks) {
                 .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.xs),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(hijriLine, style = Noor.type.titleSmall, color = Noor.colors.textPrimary, textAlign = TextAlign.Center)
-            Text(gregorianLine, style = Noor.type.bodySmall, color = Noor.colors.textSecondary, textAlign = TextAlign.Center)
+            Text(hijriLine, style = Noor.type.titleSmall.onWallpaper(), color = Noor.colors.textPrimary, textAlign = TextAlign.Center)
+            Text(gregorianLine, style = Noor.type.bodySmall.onWallpaper(), color = Noor.colors.secondaryOnWallpaper(), textAlign = TextAlign.Center)
         }
     }
 }
@@ -153,7 +163,7 @@ private fun ReadyPrayerCard(state: PrayerState.Ready, onClick: () -> Unit, modif
     Column(
         modifier
             .fillMaxWidth()
-            .glass(colors, NoorShapes.large, tint = colors.islamic)
+            .glass(colors, NoorShapes.large, islamicTint = true)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(NoorSpacing.lg),

@@ -7,7 +7,8 @@ import androidx.compose.ui.graphics.Color
 /**
  * Raw NOOR palette. The five brand colours come from the Master Brief; Sacred Gold is taken from
  * the Design Book mockups (icon, prayer card) and is used for Islamic glyphs only.
- * Nothing outside this file may declare a colour literal (enforced by review, see DESIGN_SYSTEM.md).
+ * Outside core:designsystem no code may declare a colour literal or read this palette
+ * (DesignTokenGuardTest). Inside it, only the sky (`SkyPalette`) has colours of its own.
  */
 object NoorPalette {
     val MidnightNavy = Color(0xFF071426)
@@ -21,13 +22,26 @@ object NoorPalette {
 
     // Derived tones (same hues, different lightness) for depth and the light theme.
     val NavyDeep = Color(0xFF040B16)
+    val NavyTop = Color(0xFF0B1E3A)
     val NavyRaised = Color(0xFF0D2140)
     val NavySheet = Color(0xFF0B1B33)
     val SlateText = Color(0xFF4E5F78)
     val PearlDeep = Color(0xFFE4ECF8)
 
+    // Derived tones that exist for contrast (WCAG 2.2, checked by ContrastTest). Each keeps its
+    // source hue; only the lightness moves, just enough to reach 4.5:1.
+    /** Electric Blue, deeper: Pearl text on it and it as text on Pearl both reach 4.5:1. */
+    val ElectricBlueDeep = Color(0xFF0060E6)
+    /** Sacred Gold for text and icons on light surfaces. */
+    val SacredGoldInk = Color(0xFF876122)
+    /** Third text level on dark surfaces, including glass over the brightest sky. */
+    val SecondaryTextDim = Color(0xFF9AABC2)
+    /** Third text level on light surfaces. */
+    val SlateTextSoft = Color(0xFF5B6B82)
+
     /** Destructive actions only (uninstall, delete). */
     val Danger = Color(0xFFFF5A6E)
+    val DangerDeep = Color(0xFFC81E35)
 }
 
 /** Semantic colours. Components read these, never [NoorPalette] directly. */
@@ -53,6 +67,8 @@ data class NoorColors(
     val islamic: Color,
     val islamicDeep: Color,
     val danger: Color,
+    /** Text and icons on a [danger] fill. */
+    val onDanger: Color,
     val scrim: Color,
     val divider: Color,
 )
@@ -60,28 +76,29 @@ data class NoorColors(
 fun noorDarkColors(islamic: Color = NoorPalette.SacredGold, islamicDeep: Color = NoorPalette.SacredGoldDeep) = NoorColors(
     isDark = true,
     background = NoorPalette.MidnightNavy,
-    backgroundTop = Color(0xFF0B1E3A),
+    backgroundTop = NoorPalette.NavyTop,
     backgroundBottom = NoorPalette.NavyDeep,
     sheet = NoorPalette.NavySheet,
-    glassBody = NoorPalette.NavyRaised.copy(alpha = 0.58f),
+    glassBody = NoorPalette.NavyRaised.copy(alpha = 0.72f),
     glass = NoorPalette.PearlWhite.copy(alpha = 0.08f),
     glassStrong = NoorPalette.PearlWhite.copy(alpha = 0.13f),
     glassBorderTop = NoorPalette.PearlWhite.copy(alpha = 0.22f),
     glassBorderBottom = NoorPalette.PearlWhite.copy(alpha = 0.05f),
     textPrimary = NoorPalette.PearlWhite,
     textSecondary = NoorPalette.SecondaryText,
-    textTertiary = NoorPalette.SecondaryText.copy(alpha = 0.72f),
-    accent = NoorPalette.ElectricBlue,
+    textTertiary = NoorPalette.SecondaryTextDim,
+    accent = NoorPalette.ElectricBlueDeep,
     onAccent = NoorPalette.PearlWhite,
     accentGlow = NoorPalette.NeonCyan,
     islamic = islamic,
     islamicDeep = islamicDeep,
     danger = NoorPalette.Danger,
+    onDanger = NoorPalette.MidnightNavy,
     scrim = NoorPalette.NavyDeep.copy(alpha = 0.72f),
     divider = NoorPalette.PearlWhite.copy(alpha = 0.08f),
 )
 
-fun noorLightColors(islamic: Color = NoorPalette.SacredGoldDeep, islamicDeep: Color = NoorPalette.SacredGoldDeep) = NoorColors(
+fun noorLightColors(islamic: Color = NoorPalette.SacredGoldInk, islamicDeep: Color = NoorPalette.SacredGoldDeep) = NoorColors(
     isDark = false,
     background = NoorPalette.PearlWhite,
     backgroundTop = NoorPalette.PearlWhite,
@@ -94,13 +111,14 @@ fun noorLightColors(islamic: Color = NoorPalette.SacredGoldDeep, islamicDeep: Co
     glassBorderBottom = NoorPalette.MidnightNavy.copy(alpha = 0.08f),
     textPrimary = NoorPalette.MidnightNavy,
     textSecondary = NoorPalette.SlateText,
-    textTertiary = NoorPalette.SlateText.copy(alpha = 0.8f),
-    accent = NoorPalette.ElectricBlue,
+    textTertiary = NoorPalette.SlateTextSoft,
+    accent = NoorPalette.ElectricBlueDeep,
     onAccent = NoorPalette.PearlWhite,
-    accentGlow = NoorPalette.ElectricBlue,
+    accentGlow = NoorPalette.ElectricBlueDeep,
     islamic = islamic,
     islamicDeep = islamicDeep,
-    danger = Color(0xFFD7263D),
+    danger = NoorPalette.DangerDeep,
+    onDanger = NoorPalette.PearlWhite,
     scrim = NoorPalette.MidnightNavy.copy(alpha = 0.45f),
     divider = NoorPalette.MidnightNavy.copy(alpha = 0.08f),
 )

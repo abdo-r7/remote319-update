@@ -97,7 +97,7 @@ fun NoorBottomSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         containerColor = Noor.colors.sheet,
         contentColor = Noor.colors.textPrimary,
         scrimColor = Noor.colors.scrim,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = NoorShapes.sheet,
     ) {
         Column(Modifier.navigationBarsPadding()) { content() }
     }

@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.designsystem.icon.NoorIcons
@@ -133,11 +135,15 @@ private fun RowIcon(icon: ImageVector?, tint: Color) {
 }
 
 @Composable
-private fun RowTexts(title: String, subtitle: String?, modifier: Modifier) {
+private fun RowTexts(title: String, subtitle: String?, modifier: Modifier, enabled: Boolean = true) {
+    // A disabled row reads as disabled: both lines drop to the third text level, which still
+    // meets 4.5:1, so the explanation in the subtitle stays readable.
+    val titleColor = if (enabled) Noor.colors.textPrimary else Noor.colors.textTertiary
+    val subtitleColor = if (enabled) Noor.colors.textSecondary else Noor.colors.textTertiary
     Column(modifier) {
-        Text(title, style = Noor.type.body, color = Noor.colors.textPrimary)
+        Text(title, style = Noor.type.body, color = titleColor)
         if (!subtitle.isNullOrEmpty()) {
-            Text(subtitle, style = Noor.type.bodySmall, color = Noor.colors.textSecondary)
+            Text(subtitle, style = Noor.type.bodySmall, color = subtitleColor)
         }
     }
 }
@@ -168,6 +174,8 @@ fun NavigationRow(
                 value, style = Noor.type.bodySmall, color = Noor.colors.textSecondary, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp).padding(horizontal = NoorSpacing.sm),
             )
+        } else {
+            Spacer(Modifier.width(NoorSpacing.sm))
         }
         Icon(NoorIcons.Forward, contentDescription = null, tint = Noor.colors.textTertiary, modifier = Modifier.size(NoorSizes.iconSmall))
     }
@@ -192,8 +200,10 @@ fun ToggleRow(
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowIcon(icon, iconTint)
-        RowTexts(title, subtitle, Modifier.weight(1f))
+        RowIcon(icon, if (enabled) iconTint else Noor.colors.textTertiary)
+        RowTexts(title, subtitle, Modifier.weight(1f), enabled)
+        // A long subtitle must not run into the switch.
+        Spacer(Modifier.width(NoorSpacing.md))
         Switch(
             checked = checked,
             onCheckedChange = null,
@@ -203,7 +213,9 @@ fun ToggleRow(
                 checkedTrackColor = Noor.colors.accent,
                 uncheckedThumbColor = Noor.colors.textSecondary,
                 uncheckedTrackColor = Noor.colors.glassStrong,
-                uncheckedBorderColor = Noor.colors.glassBorderTop,
+                // The outline shows where the switch is when it is off (white-on-white in the
+                // light theme otherwise). textTertiary meets 4.5:1 on glass, above the 3:1 needed.
+                uncheckedBorderColor = Noor.colors.textTertiary,
             ),
         )
     }
@@ -228,6 +240,7 @@ fun ChoiceRow(
     ) {
         RowTexts(title, subtitle, Modifier.weight(1f))
         if (selected) {
+            Spacer(Modifier.width(NoorSpacing.sm))
             Icon(NoorIcons.Check, contentDescription = null, tint = Noor.colors.accentGlow, modifier = Modifier.size(NoorSizes.icon))
         }
     }
@@ -253,6 +266,8 @@ fun NoorPrimaryButton(
     enabled: Boolean = true,
 ) {
     val container by animateColorAsState(if (enabled) Noor.colors.accent else Noor.colors.glassStrong, Noor.motion.quick(), label = "btn")
+    // Disabled: the label stays readable on the empty glass pill instead of vanishing into it.
+    val content = if (enabled) Noor.colors.onAccent else Noor.colors.textTertiary
     Row(
         modifier
             .heightIn(min = 52.dp)
@@ -264,10 +279,10 @@ fun NoorPrimaryButton(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Noor.colors.onAccent, modifier = Modifier.size(NoorSizes.iconSmall + 2.dp))
+            Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(NoorSizes.iconSmall + 2.dp))
             Spacer(Modifier.width(NoorSpacing.sm))
         }
-        Text(text, style = Noor.type.titleSmall, color = Noor.colors.onAccent)
+        Text(text, style = Noor.type.titleSmall, color = content)
     }
 }
 
@@ -296,6 +311,9 @@ fun NoorSecondaryButton(
     }
 }
 
+/** Other pages' dots: 3:1 against the sky and the skyline behind them (ContrastTest). */
+internal const val PAGE_DOT_IDLE_ALPHA = 0.5f
+
 /** Dots under the home pages; the current page grows into a pill. */
 @Composable
 fun PageIndicator(pageCount: Int, currentPage: Int, modifier: Modifier = Modifier) {
@@ -308,7 +326,7 @@ fun PageIndicator(pageCount: Int, currentPage: Int, modifier: Modifier = Modifie
                 Modifier
                     .size(width = width, height = 6.dp)
                     .clip(NoorShapes.pill)
-                    .background(if (selected) Noor.colors.textPrimary else Noor.colors.textPrimary.copy(alpha = 0.35f)),
+                    .background(if (selected) Noor.colors.textPrimary else Noor.colors.textPrimary.copy(alpha = PAGE_DOT_IDLE_ALPHA)),
             )
         }
     }
@@ -329,8 +347,10 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
     ) {
         Icon(icon, contentDescription = null, tint = Noor.colors.islamic, modifier = Modifier.size(40.dp))
-        Text(title, style = Noor.type.titleSmall, color = Noor.colors.textPrimary)
-        Text(message, style = Noor.type.bodySmall, color = Noor.colors.textSecondary)
+        // Centred like the column, with balanced lines: a wrapped message would otherwise hang to
+        // the start edge, or leave one word alone on its last line.
+        Text(title, style = Noor.type.titleSmall.copy(lineBreak = LineBreak.Heading), color = Noor.colors.textPrimary, textAlign = TextAlign.Center)
+        Text(message, style = Noor.type.bodySmall.copy(lineBreak = LineBreak.Heading), color = Noor.colors.textSecondary, textAlign = TextAlign.Center)
         action?.invoke()
     }
 }

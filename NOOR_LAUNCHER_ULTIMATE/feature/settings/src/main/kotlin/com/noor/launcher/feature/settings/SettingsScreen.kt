@@ -1,7 +1,5 @@
 package com.noor.launcher.feature.settings
 
-import kotlin.math.abs
-import androidx.compose.ui.res.pluralStringResource
 import android.Manifest
 import android.app.LocaleManager
 import android.content.ActivityNotFoundException
@@ -52,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,6 +62,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noor.launcher.core.common.text.Numerals
 import com.noor.launcher.core.data.location.City
 import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.EmptyState
@@ -92,13 +92,13 @@ import com.noor.launcher.core.model.RefreshRateMode
 import com.noor.launcher.core.model.ThemeMode
 import com.noor.launcher.core.model.WallpaperMode
 import com.noor.launcher.core.ui.AppIcon
-import com.noor.launcher.core.ui.displayName
 import com.noor.launcher.core.ui.NoorFormat
 import com.noor.launcher.core.ui.currentLocale
+import com.noor.launcher.core.ui.displayName
 import com.noor.launcher.core.ui.isArabicUi
-import com.noor.launcher.core.common.text.Numerals
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.math.abs
 
 /** Pages of the settings flow. Names are stable: they are saved across process death. */
 enum class SettingsPage { Main, Appearance, Home, Prayer, Method, Location, CityPicker, ManualLocation, Privacy, Performance, About }
@@ -486,7 +486,7 @@ private fun LocationPage(state: SettingsUiState, onUseGps: () -> Unit, onOpenLoc
     val numerals = state.settings.appearance.numerals
     item {
         Column(
-            Modifier.padding(NoorSpacing.lg).fillMaxWidth().glass(Noor.colors, NoorShapes.large, tint = Noor.colors.islamic).padding(NoorSpacing.lg),
+            Modifier.padding(NoorSpacing.lg).fillMaxWidth().glass(Noor.colors, NoorShapes.large, islamicTint = true).padding(NoorSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
         ) {
             Text(stringResource(R.string.location_current), style = Noor.type.label, color = Noor.colors.textSecondary)
@@ -697,7 +697,7 @@ private fun AboutPage(version: String) = SettingsList {
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
         ) {
             Box(
-                Modifier.size(84.dp).clip(NoorShapes.extraLarge).glass(Noor.colors, NoorShapes.extraLarge, tint = Noor.colors.islamic),
+                Modifier.size(84.dp).clip(NoorShapes.extraLarge).glass(Noor.colors, NoorShapes.extraLarge, islamicTint = true),
                 contentAlignment = Alignment.Center,
             ) { Icon(NoorIcons.Mosque, null, tint = Noor.colors.islamic, modifier = Modifier.size(44.dp)) }
             Text(stringResource(R.string.about_name), style = Noor.type.headline, color = Noor.colors.textPrimary)

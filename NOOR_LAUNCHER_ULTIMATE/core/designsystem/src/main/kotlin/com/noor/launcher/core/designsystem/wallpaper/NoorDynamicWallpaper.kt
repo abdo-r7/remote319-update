@@ -16,15 +16,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.noor.launcher.core.designsystem.theme.NoorPalette
-import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 /**
  * NOOR's own wallpaper: a sky that follows the prayer day, the moon in its real phase
@@ -51,23 +51,23 @@ fun NoorDynamicWallpaper(
                 val sky = Brush.verticalGradient(listOf(palette.top, palette.middle, palette.bottom))
                 val glow = Brush.radialGradient(
                     colors = listOf(palette.horizonGlow, Color.Transparent),
-                    center = Offset(size.width * 0.5f, size.height * 0.86f),
-                    radius = size.width * 0.95f,
+                    center = Offset(size.width * 0.5f, size.height * SkyGeometry.GLOW_CENTER_Y),
+                    radius = size.width * SkyGeometry.GLOW_RADIUS,
                 )
                 val skyline = MosqueSkyline.path(size)
                 val rim = MosqueSkyline.rimPath(size)
                 val windows = MosqueSkyline.windows(size)
-                val moonCenter = Offset(size.width * 0.80f, size.height * 0.115f)
-                val moonRadius = size.minDimension * 0.045f
+                val moonCenter = Offset(size.width * SkyGeometry.MOON_X, size.height * SkyGeometry.MOON_Y)
+                val moonRadius = size.minDimension * SkyGeometry.MOON_RADIUS
                 val moonLit = MoonShape.litPath(moonCenter, moonRadius, moonIllumination, moonWaxing)
                 val moonGlow = Brush.radialGradient(
-                    listOf(NoorPalette.PearlWhite.copy(alpha = 0.16f * palette.moonAlpha), Color.Transparent),
+                    listOf(NoorPalette.PearlWhite.copy(alpha = SkyGeometry.MOON_HALO_ALPHA * palette.moonAlpha), Color.Transparent),
                     center = moonCenter,
-                    radius = moonRadius * 4.5f,
+                    radius = moonRadius * SkyGeometry.MOON_HALO_RADIUS,
                 )
                 val skylineFill = Brush.verticalGradient(
                     listOf(palette.silhouetteTop, palette.silhouetteBottom),
-                    startY = size.height * 0.68f,
+                    startY = size.height * SkyGeometry.SKYLINE_TOP,
                     endY = size.height,
                 )
                 val rimBrush = Brush.verticalGradient(
@@ -79,7 +79,7 @@ fun NoorDynamicWallpaper(
                     drawRect(sky)
                     drawRect(glow)
                     if (palette.moonAlpha > 0f) {
-                        drawCircle(moonGlow, moonRadius * 4.5f, moonCenter)
+                        drawCircle(moonGlow, moonRadius * SkyGeometry.MOON_HALO_RADIUS, moonCenter)
                         drawCircle(NoorPalette.PearlWhite.copy(alpha = 0.06f * palette.moonAlpha), moonRadius, moonCenter)
                         drawPath(moonLit, NoorPalette.PearlWhite.copy(alpha = 0.92f * palette.moonAlpha))
                     }
@@ -141,6 +141,22 @@ internal object StarField {
             )
         }
     }
+}
+
+/**
+ * Where the sky's light sits, as fractions of the screen (x of width, y of height, radii of width
+ * or of the shorter side). Shared with ContrastTest, which samples the sky at these places.
+ */
+internal object SkyGeometry {
+    /** The vertical gradient runs top → middle (at half height) → bottom. */
+    const val GLOW_CENTER_Y = 0.86f
+    const val GLOW_RADIUS = 0.95f
+    const val MOON_X = 0.80f
+    const val MOON_Y = 0.115f
+    const val MOON_RADIUS = 0.045f
+    const val MOON_HALO_RADIUS = 4.5f
+    const val MOON_HALO_ALPHA = 0.16f
+    const val SKYLINE_TOP = 0.68f
 }
 
 /** Colours per phase: only the NOOR palette's hues (navy, blue, cyan, gold, pearl). */

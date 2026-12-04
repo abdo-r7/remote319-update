@@ -1,6 +1,7 @@
 package com.noor.launcher.core.designsystem.theme
 
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Size
@@ -11,7 +12,6 @@ import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.min
@@ -84,6 +84,9 @@ object NoorShapes {
     val large: Shape = ContinuousRoundedShape(NoorRadius.lg)
     val extraLarge: Shape = ContinuousRoundedShape(NoorRadius.xl)
     val pill: CornerBasedShape = RoundedCornerShape(percent = 50)
+
+    /** Bottom sheets: the top corners round, the bottom ones sit on the screen edge. */
+    val sheet: Shape = RoundedCornerShape(topStart = NoorRadius.xl, topEnd = NoorRadius.xl)
 
     /** Material components need corner-based shapes; radii match the continuous ones. */
     internal val material = Shapes(

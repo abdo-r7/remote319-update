@@ -3,8 +3,8 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha02 — المرحلة 1 (Core Launcher) مبنية ومختبرة آليًا (143 اختبارًا ناجحًا).
-الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.0.0-alpha03 — المرحلتان 1 (Core Launcher) و2 (Design System) مبنيتان ومختبرتان آليًا
+(188 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | مكتبة التطبيقات |
 |---|---|---|---|
@@ -23,6 +23,8 @@
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
 - **الإعدادات:** المظهر، والرئيسية، والصلاة والموقع، والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
 - **الخصوصية:** لا إنترنت، ولا إعلانات، ولا تحليلات. صلاحيتان فقط ([الأسباب](docs/PERMISSIONS.md)).
+- **نظام تصميم محروس:** تباين نص مقيس (WCAG 2.2، ‏4.5:1 على كل سطح)، ولقطات بخط حتى 200%
+  وبالإنجليزية، وكتالوج مكونات، واختبار يمنع أي لون أو خط أو حركة خارج الرموز ([DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)).
 
 القائمة الكاملة بحالة كل ميزة، بما فيها ما لم يُبنَ بعد: [docs/FEATURES.md](docs/FEATURES.md).
 
@@ -38,7 +40,7 @@
 |---|---|
 | [PROJECT_AUDIT](docs/PROJECT_AUDIT.md) | تدقيق البيئة والمشروع الأصلي، وخطة المعمارية، وهيكل الملفات، والافتراضات، والمخاطر |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | الوحدات والطبقات وتدفق البيانات |
-| [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | الألوان، والخطوط، والمسافات، والحركة، والزجاج، والأيقونات |
+| [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | الألوان، والتباين، والخطوط، والمسافات، والحركة، والزجاج، والأيقونات، والكتالوج |
 | [FEATURES](docs/FEATURES.md) | كل ميزة وحالتها بصدق |
 | [PERMISSIONS](docs/PERMISSIONS.md) | الصلاحيات وأسبابها، وما لا يُطلب |
 | [IMPLEMENTATION_ROADMAP](docs/IMPLEMENTATION_ROADMAP.md) | المراحل 1–12 وبواباتها |
@@ -65,12 +67,18 @@ HOT 60 Pro (Android 15 / XOS 15).
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
 Room and DataStore, split into 13 modules. It has no internet permission, no ads and no analytics.
 
-Version 1.0.0-alpha02 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha03 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
 - a dynamic sky wallpaper,
 - settings.
 
-All 143 automated tests pass. On-device QA is pending. Start with
+It also delivers Phase 2, Design System:
+- text contrast measured to WCAG 2.2 (4.5:1 on every surface, both themes),
+- screens reviewed at 130 % and 200 % font, a larger display size and in English,
+- a component catalog in debug builds,
+- a test that keeps raw colours, sizes, shapes and animations out of the screens.
+
+All 188 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

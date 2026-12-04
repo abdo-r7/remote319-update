@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
+import com.noor.launcher.core.designsystem.wallpaper.onWallpaper
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AppearanceSettings
 import com.noor.launcher.core.model.IconShape
@@ -137,7 +138,7 @@ fun AppTile(
         if (showLabel) {
             Text(
                 label,
-                style = Noor.type.label,
+                style = Noor.type.label.onWallpaper(),
                 color = Noor.colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

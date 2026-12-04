@@ -22,16 +22,7 @@ fun NoorTheme(
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colors = remember(darkTheme, islamicAccent) {
-        when {
-            darkTheme && islamicAccent == IslamicAccent.NEON_CYAN ->
-                noorDarkColors(islamic = NoorPalette.NeonCyan, islamicDeep = NoorPalette.ElectricBlue)
-            darkTheme -> noorDarkColors()
-            islamicAccent == IslamicAccent.NEON_CYAN ->
-                noorLightColors(islamic = NoorPalette.ElectricBlue, islamicDeep = NoorPalette.ElectricBlue)
-            else -> noorLightColors()
-        }
-    }
+    val colors = remember(darkTheme, islamicAccent) { noorColorsFor(darkTheme, islamicAccent) }
     val typography = remember { NoorTypography() }
     val motion = remember(reduceMotion) { NoorMotion(reduced = reduceMotion) }
     MaterialTheme(
@@ -49,6 +40,16 @@ fun NoorTheme(
     }
 }
 
+/** The four NOOR colour schemes: dark or light, with the gold or the cyan Islamic accent. */
+fun noorColorsFor(darkTheme: Boolean, islamicAccent: IslamicAccent): NoorColors = when {
+    darkTheme && islamicAccent == IslamicAccent.NEON_CYAN ->
+        noorDarkColors(islamic = NoorPalette.NeonCyan, islamicDeep = NoorPalette.ElectricBlue)
+    darkTheme -> noorDarkColors()
+    islamicAccent == IslamicAccent.NEON_CYAN ->
+        noorLightColors(islamic = NoorPalette.ElectricBlueDeep, islamicDeep = NoorPalette.ElectricBlueDeep)
+    else -> noorLightColors()
+}
+
 /** Short accessors: `Noor.colors.textPrimary`, `Noor.type.title`, `Noor.motion.standard()`. */
 object Noor {
     val colors: NoorColors
@@ -59,7 +60,7 @@ object Noor {
         @Composable @ReadOnlyComposable get() = LocalNoorMotion.current
 }
 
-private fun NoorColors.toMaterial(): ColorScheme {
+internal fun NoorColors.toMaterial(): ColorScheme {
     val base = if (isDark) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = accent,
@@ -84,7 +85,7 @@ private fun NoorColors.toMaterial(): ColorScheme {
         outline = glassBorderTop,
         outlineVariant = divider,
         error = danger,
-        onError = onAccent,
+        onError = onDanger,
         scrim = scrim,
     )
 }

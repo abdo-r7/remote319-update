@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug builds only: the design-system catalog. It shows sample components and reads no
+             data, so it is exported for adb:
+             adb shell am start -n com.noor.launcher.debug/com.noor.launcher.catalog.CatalogActivity -->
+        <activity
+            android:name="com.noor.launcher.catalog.CatalogActivity"
+            android:exported="true"
+            android:label="@string/catalog_label" />
+    </application>
+</manifest>

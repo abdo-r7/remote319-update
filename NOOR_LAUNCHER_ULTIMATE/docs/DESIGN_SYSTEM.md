@@ -2,7 +2,13 @@
 
 > **بالعربية:** هوية نور: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وهوية إسلامية، وواجهة زرقاء
 > مستقبلية هادئة. كل القيم البصرية (الألوان، الخطوط، المسافات، الزوايا، الحركة) معرّفة مرة واحدة
-> في وحدة `core:designsystem`. لتغيير أي قيمة في التطبيق كله عدّل ملفًا واحدًا (الجدول في القسم 9).
+> في وحدة `core:designsystem`. لتغيير أي قيمة في التطبيق كله عدّل ملفًا واحدًا (الجدول في القسم 13).
+>
+> منذ 1.0.0-alpha03 (المرحلة 2) تحرس هذا النظامَ اختباراتٌ آلية:
+> - **التباين (WCAG 2.2):** كل لون نص يحقق 4.5:1 على كل سطح يمكن أن يقع عليه، في الثيمين ولونَي
+>   الرموز الإسلامية، وفوق سماء نور في كل أوقات اليوم (القسم 3).
+> - **منع القيم الخام:** لا لون ولا حجم خط ولا شكل ولا حركة خارج نظام التصميم (القسم 12).
+> - **كتالوج المكونات:** شاشة للمطوّر تعرض كل رمز ومكوّن بحالاته، واختبار يفشل إن نقص منها شيء (القسم 11).
 
 ## 1. Brand foundation (from the starter project and the Design Book)
 
@@ -27,37 +33,106 @@ Added in 1.0.0-alpha02:
 - NOOR does not copy another launcher's look. Its signature is a night-blue sky that follows the
   prayer day, eight-pointed-star details, continuous corners and calm glass.
 
+Added in 1.0.0-alpha03 (Phase 2):
+- **Contrast tones.** Four brand-derived tones and one deeper danger red exist only so text reaches
+  4.5:1. Each keeps the hue of its source and moves lightness just enough
+  ([section 3](#3-contrast-wcag-22)):
+
+  | Tone | Hex | Derived from | Why |
+  |---|---|---|---|
+  | `ElectricBlueDeep` | `#0060E6` | Electric Blue | Pearl text on Electric Blue is only 3.85:1. Buttons, switches and selection use the deeper blue (5.17:1) |
+  | `SacredGoldInk` | `#876122` | Sacred Gold | Gold text on pearl in the light theme (4.69:1 at worst) |
+  | `SecondaryTextDim` | `#9AABC2` | Secondary | Third text level on dark glass over the brightest sky |
+  | `SlateTextSoft` | `#5B6B82` | Slate | Third text level on light surfaces |
+  | `DangerDeep` | `#C81E35` | Danger | Destructive text in the light theme |
+
+- The five brand colours themselves are unchanged and still on screen. Electric Blue tints the sky
+  glow, the cyan-accent wash and the app icon glow. Neon Cyan is the dark theme's focus and active
+  colour. Pearl, Secondary and Midnight Navy are the dark theme's text and background.
+
 ## 2. Colour
 
 Raw palette: `NoorPalette` in `core/designsystem/.../theme/NoorColors.kt`. Components never read the
-palette; they read **semantic** tokens from `Noor.colors`.
+palette; they read **semantic** tokens from `Noor.colors` (enforced by `DesignTokenGuardTest`).
 
 | Token | Dark (default) | Light | Use |
 |---|---|---|---|
 | `background` | Midnight Navy `#071426` | Pearl White `#F4F8FF` | Window background |
 | `backgroundTop` / `backgroundBottom` | `#0B1E3A` / `#040B16` | `#F4F8FF` / `#E4ECF8` | Vertical background gradient |
 | `sheet` | `#0B1B33` | `#F4F8FF` | Bottom sheets |
-| `glassBody` | Navy Raised `#0D2140` @ 58 % | White @ 40 % | Frosted base under glass |
-| `glass` / `glassStrong` | Pearl @ 8 % / 13 % | White @ 72 % / 88 % | Glass fill |
+| `glassBody` | Navy Raised `#0D2140` @ 72 % | White @ 40 % | Frosted base under glass |
+| `glass` / `glassStrong` | Pearl @ 8 % / 13 % | White @ 72 % / 88 % | Glass sheen |
 | `glassBorderTop` / `glassBorderBottom` | Pearl @ 22 % / 5 % | White / Navy @ 8 % | Light-catching hairline |
 | `textPrimary` | Pearl White | Midnight Navy | Main text |
 | `textSecondary` | Secondary `#A7B8CF` | Slate `#4E5F78` | Supporting text |
-| `textTertiary` | Secondary @ 72 % | Slate @ 80 % | Captions, hints |
-| `accent` / `onAccent` | Electric Blue / Pearl | Electric Blue / Pearl | Primary actions, selection |
-| `accentGlow` | Neon Cyan | Electric Blue | Focus rings, edit-mode halo, active states |
-| `islamic` / `islamicDeep` | Sacred Gold / Gold Deep | Gold Deep / Gold Deep | Islamic glyphs only |
-| `danger` | `#FF5A6E` | `#D7263D` | Destructive actions only (uninstall, clear) |
+| `textTertiary` | `#9AABC2` | `#5B6B82` | Captions, hints, disabled rows |
+| `accent` / `onAccent` | `#0060E6` / Pearl | `#0060E6` / Pearl | Primary buttons, switches, selection |
+| `accentGlow` | Neon Cyan | `#0060E6` | Focus, edit-mode halo, active states, row icons |
+| `islamic` / `islamicDeep` | Sacred Gold / Gold Deep | Gold Ink `#876122` / Gold Deep | Islamic glyphs and the prayer card's wash |
+| `danger` / `onDanger` | `#FF5A6E` / Midnight Navy | `#C81E35` / Pearl | Destructive actions only (uninstall, clear) |
 | `scrim` | Navy Deep @ 72 % | Navy @ 45 % | Behind sheets |
 | `divider` | Pearl @ 8 % | Navy @ 8 % | Hairlines |
+
+With the cyan Islamic accent, `islamic` / `islamicDeep` are Neon Cyan / Electric Blue (dark) and
+`#0060E6` for both (light). Every swatch, with its hex and alpha, is on the catalog's colour page
+(`core/designsystem/src/test/screenshots/catalog_colours_dark.png` and `_light.png`).
 
 Rules:
 - Glow (`accentGlow`) only marks focus, selection, the next prayer or edit mode. It is never
   decoration.
-- Text on glass uses `textPrimary` or `textSecondary`. `glassBody` keeps it readable over the sky
-  and stars.
-- `danger` is never used for anything that isn't destructive.
+- `danger` is never used for anything that isn't destructive. As text it appears only on sheets
+  (flat surfaces, measured at 4.5:1). On glass it is only an icon tint (measured at 3:1).
+- Text goes on normal glass. Strong glass (`glassStrong`) carries icons and pressed states; over the
+  sky its text contrast is not guaranteed.
+- A token with its alpha changed in feature code is no longer the measured colour. Don't do it for
+  text. The edit-mode halo is the one decorative exception.
 
-## 3. Typography
+## 3. Contrast (WCAG 2.2)
+
+`ContrastTest` (core:designsystem) computes WCAG 2.2 contrast in sRGB, exactly as the screen
+composites the layers. It checks all four colour schemes (dark and light, gold and cyan accent).
+Its maths is pinned to published reference values (21:1, 1:1, `#767676` on white = 4.54:1).
+
+**The bar.** NOOR asks more than WCAG AA:
+- every text colour reaches **4.5:1**, even large text (where AA allows 3:1);
+- icons, switch tracks and outlines, and page dots reach **3:1**.
+
+**What is measured.** For each text token (`textPrimary`, `textSecondary`, `textTertiary`, `islamic`,
+`accentGlow`), the test takes the lowest ratio over every surface that text can sit on:
+- the flat surfaces (`background`, its gradient ends, `sheet`), bare and under plain or strong glass;
+- a glass card, with and without the Islamic wash, at its top and bottom edge, over each flat
+  surface;
+- in the dark theme, the home sky down the middle of the screen (0–80 % of the height) for all
+  five sky moods (dawn, day, golden hour, dusk and night), the halo next to the moon, and a glass
+  card over each of those points.
+
+Labels on filled colours are checked too: `onAccent` on `accent`, `onDanger` on `danger`, and the
+Material on-colour pairs.
+
+**Results.** These are the lowest ratios. The full report is written to
+`core/designsystem/build/reports/contrast/contrast.md` on every test run.
+
+| Text colour | Dark · gold | Dark · cyan | Light · gold | Light · cyan |
+|---|---|---|---|---|
+| `textPrimary` | 10.13 | 10.21 | 15.52 | 15.52 |
+| `textSecondary` | 5.34 | 5.39 | 5.46 | 5.46 |
+| `textTertiary` | 4.61 | 4.65 | 4.56 | 4.56 |
+| `islamic` | 5.63 | 6.49 | 4.69 | 4.63 |
+| `accentGlow` | 6.43 | 6.49 | 4.63 | 4.63 |
+| `danger` (flat surfaces) | 5.50 | 5.50 | 4.78 | 4.78 |
+| `onAccent` on `accent` | 5.17 | 5.17 | 5.17 | 5.17 |
+
+Where it is tightest:
+- **Dark:** an Islamic-wash glass card at the brightest point of the dawn sky.
+- **Light:** the bottom of the background gradient (`#E4ECF8`).
+
+**Not covered by the numbers:**
+- Text drawn straight on the **user's own photo wallpaper**: a photo can be any colour
+  ([section 8](#8-the-users-own-wallpaper)).
+- **Disabled controls.** WCAG exempts them. NOOR still draws disabled rows in `textTertiary`, which
+  meets 4.5:1.
+
+## 4. Typography
 
 One family for Arabic and Latin: **IBM Plex Sans Arabic** (SIL OFL 1.1), in Light, Regular, Medium
 and SemiBold, bundled offline. Arabic needs about 1.45× line height. Numbers use tabular figures,
@@ -76,13 +151,25 @@ so the clock and countdowns don't shift.
 | `caption` | 11 / 15 | Regular | Footnotes |
 | `number` | 22 / 28 | Medium, tnum | Prayer times, counters |
 
-All sizes are in `sp`, so they follow the system font size. Layouts are tested at the default size;
-large-font checks are on the device QA list ([TESTING.md](TESTING.md)).
-
 Numerals: Western (0123) by default, or Eastern Arabic (٠١٢٣) in Settings → Appearance. Every
 number in NOOR goes through `NoorFormat`/`Numerals`, so the choice applies everywhere.
 
-## 4. Spacing, radii and sizes (`NoorDimens.kt`)
+**Scaling.** All sizes are in `sp`, so they follow the system font size. Since 1.0.0-alpha03, screens
+are rendered and reviewed at these settings ([TESTING.md](TESTING.md)):
+- font size 130 % and 200 % (Android 15's maximum);
+- display size enlarged to a 360 dp window;
+- English.
+
+Rules that came out of that review:
+- **The Today page scrolls only when its content overflows** (very large text). At normal sizes it
+  does not scroll, so swiping up for the library and down for search still works there.
+- **Grid cells grow with the label's line height**, so app names are never clipped vertically.
+  Long names end with an ellipsis.
+- A row's text never runs into its switch, chevron or check mark: there is always a gap.
+- **Centred text is centred on every line and balanced** (`EmptyState`): when a message wraps, its
+  last line neither hangs to one edge nor holds a single word.
+
+## 5. Spacing, radii and sizes (`NoorDimens.kt`)
 
 | Spacing | xxs | xs | sm | md | lg | xl | xxl | xxxl | screen margin |
 |---|---|---|---|---|---|---|---|---|---|
@@ -101,51 +188,86 @@ number in NOOR goes through `NoorFormat`/`Numerals`, so the choice applies every
 | Search bar height | 52 |
 | Glyph | 24 (small 18) |
 
-## 5. Shape
+## 6. Shape
 
-`ContinuousRoundedShape`: corners whose curvature eases into the straight edges ("corner
-smoothing" 0.6) instead of the abrupt join of a circular arc. `NoorShapes.small/medium/large/
-extraLarge` use radii sm–xl. Material components get matching corner-based shapes.
+- **Continuous corners.** `ContinuousRoundedShape` makes corners whose curvature eases into the
+  straight edges ("corner smoothing" 0.6) instead of the abrupt join of a circular arc.
+  `NoorShapes.small/medium/large/extraLarge` use radii sm–xl. Material components get matching
+  corner-based shapes.
+- **Sheets.** `NoorShapes.sheet` rounds the top corners at 32 dp. It is used by every bottom
+  sheet (`NoorBottomSheet`).
+- **App icon masks** (the user's choice): squircle (default), circle, rounded square, teardrop, or
+  the phone's own shape.
+  - The picker draws each choice with `IconMaskShape`: the same geometry the icons are cut with,
+    not a look-alike. Like the icons, the masks don't mirror in right-to-left.
+  - The phone's own shape can't be known in advance, so it is shown as a neutral rounded square.
 
-App icon masks (user choice): squircle (default), circle, rounded square, teardrop, or the system's
-own shape.
+## 7. Glass
 
-## 6. Glass
-
-`Modifier.glass()` / `GlassSurface` is built from three cheap layers, with **no real-time blur**:
+`Modifier.glass()` / `GlassSurface` is built from cheap layers, with **no real-time blur**:
 
 1. a frosted navy body (`glassBody`),
-2. a top-lit vertical sheen (`glass` / `glassStrong`),
-3. an optional faint accent tint,
+2. a top-lit vertical sheen (`glass`, or `glassStrong` for strong glass), full at the top and 55 %
+   at the bottom,
+3. on the prayer card only, a faint Islamic wash (`islamicDeep` at 8 % at the top, fading to 2 %),
 
 plus a 1 dp gradient hairline border (`glassBorderTop → glassBorderBottom`).
 
 A `RenderEffect` backdrop blur would re-render every frame and cost battery on a 144 Hz panel.
 Depth comes from layering instead. This follows the brief's rule against heavy effects.
 
-## 7. Motion (`NoorMotion.kt`)
+`ContrastTest` measures text on every layer combination above (section 3). It reads the layer
+recipe from `GlassLayers`, the same object the drawing code uses, so the numbers can't drift from
+what is drawn.
+
+## 8. The user's own wallpaper
+
+Settings → Appearance → Wallpaper → the system wallpaper replaces NOOR's sky with the user's photo.
+A photo can be any colour, so NOOR cannot promise a contrast number there. It does the cheap things
+that help most, and only in this mode (`WallpaperLegibility.kt`):
+
+- **Solid cards.** The prayer and suggestion cards get an opaque navy body, so text on them keeps
+  its measured contrast whatever the photo is. `ContrastTest` checks the cards over white, black,
+  grey, gold and cyan photos.
+- **A scrim.** It is darker behind the clock and date at the top and behind the dock at the
+  bottom, and light in the middle so the photo still shows.
+- **A soft shadow** under text drawn straight on the photo: the clock, the dates and the app labels.
+- **White supporting text.** Grey-blue secondary text straight on a photo becomes white.
+
+On NOOR's own sky none of this is applied, because the sky's colours are known and measured.
+Screenshot: `app/src/test/screenshots/home_photo_wallpaper_ar.png` (a bright photo, the hard case).
+
+## 9. Motion (`NoorMotion.kt`)
 
 | Spec | Value | Use |
 |---|---|---|
 | `quick` | 140 ms, ease-out-quint | Small state changes, fades out |
 | `standard` | 240 ms, ease-out-quint | Most transitions |
 | `emphasized` | 360 ms, ease-in-out-cubic | App Library opening |
-| `gentleSpring` | no bounce, medium-low stiffness | Positions |
+| `gentleSpring` | no bounce, medium-low stiffness | Positions, page turns |
 | `bouncySpring` | damping 0.82, medium stiffness | Icons settling after a drop |
+| `settle` | damping 0.82, medium-low stiffness | Icons gliding to new places while editing |
+| `responsive` | no bounce, medium stiffness | An icon lifting under the finger, or growing over a drop target |
+| `pulse` | 1400 ms loop, reversing | The edit-mode halo |
 
-**Reduced motion.** When the user turns on Reduce motion, Battery Saver is on, or system animations
-are off, every spec becomes an instant snap. Decorative motion (twinkling stars, the edit-mode halo
-pulse) stops. Edit-mode icons slide to their new places with springs, or jump when motion is
-reduced.
+**Reduced motion.** Reduce motion turns on when the user sets it, when Battery Saver is on, or when
+system animations are off. Then:
+- every spec becomes an instant snap;
+- the `pulse` loop and the twinkling stars don't run at all;
+- edit-mode icons and page turns jump instead of sliding.
+
+Every animation in NOOR names one of these specs. A library default would ignore Reduce motion, so
+`DesignTokenGuardTest` fails on an animation call that doesn't pass one.
 
 Edit mode in NOOR is a soft cyan **halo** around each icon, with a minus badge. It does not use
 the jiggling icons of other platforms.
 
-## 8. Iconography and imagery
+## 10. Iconography and imagery
 
 - **NoorIcons**: 47 glyphs drawn in code on a 24 dp grid with 1.75 dp rounded strokes (search, mic,
   Quran, Qibla, tasbih, mosque, crescent, eight-pointed star, …). There is no icon font and no
-  extended Material icon library. Glyphs are tinted by the caller.
+  extended Material icon library. Glyphs are tinted by the caller. All 47 are on the catalog's icon
+  page.
 - **App icon**: the Arabic letter ن (noon) drawn as a gold crescent bowl, with an eight-pointed star
   as its dot, on a Midnight Navy field with a soft Electric Blue glow. It is an adaptive icon, with a
   monochrome layer for Android 13+ themed icons. A 512 px render is in
@@ -157,32 +279,95 @@ the jiggling icons of other platforms.
   - Static layers are cached.
   - The optional twinkle runs at about 12 fps, only while NOOR is in front, and never in Battery
     Saver.
-  - The user can switch to the system wallpaper instead (Settings → Appearance → Wallpaper).
+  - The user can switch to the system wallpaper instead ([section 8](#8-the-users-own-wallpaper)).
 
-## 9. Where to change things
+## 11. Component catalog
+
+Every token and component on one scrolling page, in the current theme. It lives in
+`core/designsystem/src/debug/.../catalog/NoorCatalog.kt`, so it is **in debug builds only** and
+never in the release APK.
+
+- **On the phone** (debug build), start it with
+  `adb shell am start -n com.noor.launcher.debug/com.noor.launcher.catalog.CatalogActivity`.
+  Switches at the top change the theme, the Islamic accent and the components' direction.
+- **What it shows:**
+  - colours (semantic and raw palette, with hex and alpha);
+  - the type scale with Arabic and Latin samples;
+  - buttons, rows and switches in every state, including disabled;
+  - glass on the page and on the home sky;
+  - shapes, the page indicator and the empty state (shape tiles are 104 dp tall, so no corner is
+    clamped and large, extraLarge and pill look like themselves);
+  - spacing, radii and sizes;
+  - every motion curve and the pulse loop, run by the Play button (nothing animates until then,
+    so the page is still while it is read);
+  - all 47 icons.
+- **Live controls.** Toggles toggle, choices select, and every button reports its tap.
+- **Labels and components.** The catalog's labels are English and always left-to-right. The
+  components are shown right-to-left by default, as NOOR ships.
+- **Screenshots**, one per section: `core/designsystem/src/test/screenshots/catalog_*.png`. All
+  sections are in dark; colours, controls and surfaces are also in light.
+- **`CatalogCompletenessTest`** reads the design system's own declarations: every colour, palette
+  tone, type style, spacing, radius, size, shape, motion spec and icon. It fails if the catalog is
+  missing one, or shows it under the wrong name.
+
+## 12. Guard rails (`DesignTokenGuardTest`)
+
+The test reads the Kotlin sources of every module except core:designsystem (main and debug, not
+tests). It fails on any of these:
+
+| Rule | Fails on | Instead |
+|---|---|---|
+| Colour literal | `Color(0x…)`, `Color.White` and the other named colours, `colorResource`, `android.graphics.Color.rgb/argb/parseColor` | a `Noor.colors` token (`Color.Transparent` is fine) |
+| Palette read | `NoorPalette.…` | a `Noor.colors` token |
+| Material theme read | `MaterialTheme.colorScheme/typography/shapes` | `Noor.colors`, `Noor.type`, `NoorShapes` |
+| Text size | `15.sp`, `0.02.em`, `TextUnit(…)` | a `Noor.type` style |
+| Font | `FontFamily(…)`, `Font(R.font…)`, `Typeface` | a `Noor.type` style |
+| Shape | `RoundedCornerShape(…)`, `CircleShape`, `CutCornerShape(…)`, `ContinuousRoundedShape(…)` | a `NoorShapes` token |
+| Animation spec | `tween`, `spring`, `keyframes`, `repeatable`, `snap` | a `Noor.motion` spec |
+| Default motion | an `animate…`, `AnimatedVisibility`, `fadeIn/slideIn…` or `animateScrollTo…` call without a `Noor.motion` spec | pass the spec (a variable holding one is named `…Motion`) |
+
+- **Exceptions.** A real exception goes in the test's `allowed` list, with its reason. Today the
+  list is empty. An exception that no longer matches anything also fails the test.
+- **The guard is tested too.** Its own tests check that it catches each kind of raw value and
+  accepts normal token use. It was also run against planted violations (a colour, a shape and a
+  default animation in a home screen file) to confirm it fails, with the file and line.
+
+## 13. Where to change things
 
 | To change | Edit |
 |---|---|
 | A brand colour | `NoorPalette` in `core/designsystem/.../theme/NoorColors.kt` |
 | What a colour is used for | `noorDarkColors()` / `noorLightColors()` in the same file |
+| The cyan Islamic accent | `noorColorsFor()` in `NoorTheme.kt` |
 | Text sizes and weights | `NoorTypography` in `NoorType.kt` |
 | Spacing, radii, icon and dock sizes | `NoorDimens.kt` |
-| Corner smoothing | `ContinuousRoundedShape(smoothing = …)` in `NoorShapes.kt` |
-| Animation durations and easing | `NoorMotion.kt` |
-| Glass recipe | `component/Glass.kt` |
-| Sky colours per time of day | `wallpaper/NoorDynamicWallpaper.kt` |
+| Corner smoothing, sheet corners | `NoorShapes.kt` |
+| Animation durations, easing and springs | `NoorMotion.kt` |
+| Glass recipe | `GlassLayers` in `component/Glass.kt` |
+| Legibility over the user's photo | `wallpaper/WallpaperLegibility.kt` |
+| Sky colours per time of day | `SkyPalette` in `wallpaper/NoorDynamicWallpaper.kt` |
 
-After a visual change, re-record and review the screenshots:
-`./gradlew :app:recordRoborazziDebug` → `app/src/test/screenshots/`.
+After a colour change, run the tests: `ContrastTest` fails if a pair drops below its bar. After any
+visual change, re-record and review the screenshots:
 
-## 10. RTL and accessibility
+```bash
+./gradlew :app:recordRoborazziDebug :core:designsystem:recordRoborazziDebug
+```
 
-- Arabic is the default resource language (`values/`); English is `values-en/`. Layouts use
-  start/end, never left/right. In RTL the first grid cell, the first dock slot and the page order
-  start on the right, including drag-and-drop targets.
-- Every interactive element has a TalkBack label (`contentDescription`, `onClickLabel`, role).
-  Edit mode adds custom actions: move earlier, move later, remove.
-- Minimum touch target is 48 dp. One exception: the edit-mode remove badge is a 28 dp target,
-  because a 48 dp one would cover the icon it belongs to. The same action is also a TalkBack
+The images are in `app/src/test/screenshots/` and `core/designsystem/src/test/screenshots/`.
+
+## 14. RTL and accessibility
+
+- **Languages.** Arabic is the default resource language (`values/`); English is `values-en/`.
+  Layouts use start/end, never left/right. In RTL the first grid cell, the first dock slot and the
+  page order start on the right, including drag-and-drop targets.
+- **TalkBack.** Every interactive element has a TalkBack label (`contentDescription`,
+  `onClickLabel`, role). Edit mode adds custom actions: move earlier, move later, remove.
+- **Touch targets.** The minimum is 48 dp. One exception: the edit-mode remove badge is a 28 dp
+  target, because a 48 dp one would cover the icon it belongs to. The same action is also a TalkBack
   action and an item in the icon's long-press menu.
-- The light theme keeps the same hues with dark text on pearl.
+- **Disabled rows.** A disabled settings row (for example, the stars when a photo wallpaper is
+  chosen) reads as disabled. Its title, subtitle and icon drop to `textTertiary`, and the switch to
+  its disabled colours.
+- **Light theme.** It keeps the same hues, with dark text on pearl. Contrast is measured in both
+  themes.
