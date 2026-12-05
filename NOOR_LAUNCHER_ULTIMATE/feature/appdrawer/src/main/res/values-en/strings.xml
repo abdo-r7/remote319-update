@@ -7,7 +7,6 @@
     <string name="library_alphabetical">A – Z</string>
     <string name="library_recent">Recently used</string>
     <string name="library_show_all">Show all (%1$d)</string>
-    <string name="library_back">Back</string>
     <string name="library_search_web">Search the web for “%1$s”</string>
     <string name="library_no_results_title">No results</string>
     <string name="library_no_results_body">Try another word, add sources in Search settings, or search the web.</string>

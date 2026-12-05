@@ -48,6 +48,7 @@ import com.noor.launcher.core.ai.conversation.Attachments
 import com.noor.launcher.core.ai.conversation.ChatMessage
 import com.noor.launcher.core.ai.conversation.ChatOrigin
 import com.noor.launcher.core.ai.conversation.ChatRole
+import com.noor.launcher.core.designsystem.component.NoorChip
 import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.NoorOrb
 import com.noor.launcher.core.designsystem.component.OrbState
@@ -86,7 +87,23 @@ internal fun ChatTopBar(
         NoorIconButton(NoorIcons.Message, stringResource(R.string.ai_conversations), onClick = onConversations)
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.ai_title), style = Noor.type.titleSmall, color = Noor.colors.textPrimary)
-            Text(stringResource(cloud.statusRes()), style = Noor.type.caption, color = Noor.colors.textSecondary, maxLines = 1)
+            // Where answers come from now, said in words and by its mark: the lock for on the
+            // phone, the spark once the cloud assistant may answer.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    if (cloud == CloudReadiness.READY) NoorIcons.Sparkle else NoorIcons.Lock,
+                    contentDescription = null,
+                    tint = if (cloud == CloudReadiness.READY) Noor.colors.accentGlow else Noor.colors.textSecondary,
+                    modifier = Modifier.size(STATUS_ICON.dp),
+                )
+                Text(
+                    stringResource(cloud.statusRes()),
+                    style = Noor.type.caption,
+                    color = Noor.colors.textSecondary,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = NoorSpacing.xs),
+                )
+            }
         }
         NoorIconButton(NoorIcons.Compose, stringResource(R.string.ai_new_conversation), onClick = onNew)
         NoorIconButton(NoorIcons.Settings, stringResource(R.string.ai_settings_title), onClick = onSettings)
@@ -123,7 +140,7 @@ internal fun ChatWelcome(
     ) {
         Spacer(Modifier.height(NoorSpacing.xl))
         NoorOrb(orb, Modifier.size(ORB_SIZE.dp), level = level)
-        Spacer(Modifier.height(NoorSpacing.lg))
+        Spacer(Modifier.height(NoorSpacing.xl))
         Text(
             stringResource(R.string.ai_welcome_salam),
             style = Noor.type.headline,
@@ -132,11 +149,10 @@ internal fun ChatWelcome(
             modifier = Modifier.semantics { heading() },
         )
         Text(stringResource(R.string.ai_welcome_question), style = Noor.type.body, color = Noor.colors.textSecondary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(NoorSpacing.xxl))
+        Spacer(Modifier.height(NoorSpacing.xl))
         FlowRow(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xxs, Alignment.CenterHorizontally),
         ) {
             suggestions.forEach { text -> Chip(text, onClick = { onAsk(text) }) }
         }
@@ -164,20 +180,10 @@ internal fun ChatWelcome(
     }
 }
 
-/** A suggestion or an action under a reply. */
+/** A suggestion or an action under a reply: NOOR's compact chip. */
 @Composable
 internal fun Chip(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Text(
-        text,
-        style = Noor.type.bodySmall,
-        color = Noor.colors.textPrimary,
-        maxLines = 2,
-        modifier = modifier
-            .heightIn(min = NoorSizes.touchTarget)
-            .glass(Noor.colors, NoorShapes.pill)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
-    )
+    NoorChip(text, onClick = onClick, modifier = modifier)
 }
 
 /**
@@ -240,15 +246,17 @@ private fun UserMessage(text: String, files: List<Pair<String, Boolean>>) {
         files.forEach { (name, image) -> AttachmentLabel(name, image, Modifier.widthIn(max = BUBBLE_MAX.dp)) }
         if (text.isNotBlank()) {
             SelectionContainer {
+                // The question in a quiet raised tone, set apart from the answer by its place and
+                // surface rather than by a loud colour.
                 Text(
                     text,
                     style = Noor.type.body,
-                    color = Noor.colors.onAccent,
+                    color = Noor.colors.textPrimary,
                     modifier = Modifier
                         .widthIn(max = BUBBLE_MAX.dp)
                         .clip(NoorShapes.large)
-                        .background(Noor.colors.accent)
-                        .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
+                        .background(Noor.colors.glassStrong)
+                        .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
                 )
             }
         }
@@ -390,6 +398,7 @@ internal fun VoiceProblem.messageRes(): Int = when (this) {
 internal const val MAX_FILES = Attachments.MAX_FILES
 
 private const val TOP_BAR = 56
-private const val ORB_SIZE = 168
+private const val ORB_SIZE = 112
+private const val STATUS_ICON = 12
 private const val SMALL_ORB = 28
 private const val BUBBLE_MAX = 300

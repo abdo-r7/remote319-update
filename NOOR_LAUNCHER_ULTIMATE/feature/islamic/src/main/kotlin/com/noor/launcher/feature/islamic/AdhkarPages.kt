@@ -169,8 +169,8 @@ fun AdhkarChapterPage(
             item {
                 Text(
                     stringResource(R.string.adhkar_tap_hint),
-                    style = Noor.type.caption,
-                    color = Noor.colors.textTertiary,
+                    style = Noor.type.label,
+                    color = Noor.colors.textSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(bottom = NoorSpacing.sm),
                 )
@@ -222,10 +222,19 @@ private fun DhikrCard(dhikr: Dhikr, done: Int, showTranslation: Boolean, onCount
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.adhkar_reference, num(dhikr.number)),
-                style = Noor.type.caption,
-                color = Noor.colors.textTertiary,
+                style = Noor.type.label,
+                color = Noor.colors.textSecondary,
                 modifier = Modifier.weight(1f),
             )
+            // How many times in all, beside the ring that counts down what is left.
+            if (target > 1) {
+                Text(
+                    stringResource(R.string.tasbih_of_target, num(target)),
+                    style = Noor.type.label,
+                    color = Noor.colors.textSecondary,
+                    modifier = Modifier.padding(end = NoorSpacing.sm),
+                )
+            }
             CountRing(done, target, complete)
         }
     }

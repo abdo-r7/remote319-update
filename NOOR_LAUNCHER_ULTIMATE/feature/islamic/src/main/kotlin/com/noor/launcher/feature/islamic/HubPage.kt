@@ -58,15 +58,16 @@ import com.noor.launcher.core.ui.isArabicUi
 import com.noor.launcher.core.ui.remainingText
 import com.noor.launcher.core.ui.use24HourClock
 
-private data class HubTool(val screen: IslamicScreen, val icon: ImageVector, val title: Int, val subtitle: Int)
+/** A tool on the hub. [sacred] ones (the Quran, the adhkar, the Qibla, prayer) carry the gold mark. */
+private data class HubTool(val screen: IslamicScreen, val icon: ImageVector, val title: Int, val subtitle: Int, val sacred: Boolean)
 
 private val gridTools = listOf(
-    HubTool(IslamicScreen.Quran, NoorIcons.Quran, R.string.tool_quran, R.string.tool_quran_sub),
-    HubTool(IslamicScreen.Adhkar, NoorIcons.Hand, R.string.tool_adhkar, R.string.tool_adhkar_sub),
-    HubTool(IslamicScreen.Prayers, NoorIcons.Mosque, R.string.tool_prayers, R.string.tool_prayers_sub),
-    HubTool(IslamicScreen.Qibla, NoorIcons.Qibla, R.string.tool_qibla, R.string.tool_qibla_sub),
-    HubTool(IslamicScreen.Tasbih, NoorIcons.Tasbih, R.string.tool_tasbih, R.string.tool_tasbih_sub),
-    HubTool(IslamicScreen.Calendar, NoorIcons.Calendar, R.string.tool_calendar, R.string.tool_calendar_sub),
+    HubTool(IslamicScreen.Quran, NoorIcons.Quran, R.string.tool_quran, R.string.tool_quran_sub, sacred = true),
+    HubTool(IslamicScreen.Adhkar, NoorIcons.Hand, R.string.tool_adhkar, R.string.tool_adhkar_sub, sacred = true),
+    HubTool(IslamicScreen.Prayers, NoorIcons.Mosque, R.string.tool_prayers, R.string.tool_prayers_sub, sacred = true),
+    HubTool(IslamicScreen.Qibla, NoorIcons.Qibla, R.string.tool_qibla, R.string.tool_qibla_sub, sacred = true),
+    HubTool(IslamicScreen.Tasbih, NoorIcons.Tasbih, R.string.tool_tasbih, R.string.tool_tasbih_sub, sacred = false),
+    HubTool(IslamicScreen.Calendar, NoorIcons.Calendar, R.string.tool_calendar, R.string.tool_calendar_sub, sacred = false),
 )
 
 @Composable
@@ -105,8 +106,10 @@ fun HubPage(
             items(gridTools.chunked(2), key = { row -> row.first().title }) { row ->
                 TwoColumns(
                     modifier = Modifier.padding(bottom = NoorSpacing.md).height(IntrinsicSize.Max),
-                    start = { m -> row[0].let { ToolTile(it.icon, stringResource(it.title), stringResource(it.subtitle), { navigate(it.screen) }, m) } },
-                    end = row.getOrNull(1)?.let { tool -> { m -> ToolTile(tool.icon, stringResource(tool.title), stringResource(tool.subtitle), { navigate(tool.screen) }, m) } },
+                    start = { m -> row[0].let { ToolTile(it.icon, stringResource(it.title), stringResource(it.subtitle), { navigate(it.screen) }, m, it.sacred) } },
+                    end = row.getOrNull(1)?.let { tool ->
+                        { m -> ToolTile(tool.icon, stringResource(tool.title), stringResource(tool.subtitle), { navigate(tool.screen) }, m, tool.sacred) }
+                    },
                 )
             }
             item {
@@ -169,7 +172,7 @@ private fun HeroCard(
         StarOrnament(Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth().padding(NoorSpacing.xl), verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
             if (hijriLine != null) {
-                Text(hijriLine, style = Noor.type.titleSmall, color = colors.islamic, modifier = Modifier.semantics { heading() })
+                Text(hijriLine, style = Noor.type.titleSmall, color = colors.textPrimary, modifier = Modifier.semantics { heading() })
             }
             val now = ready?.now
             if (now != null) {
@@ -218,10 +221,11 @@ private fun NextPrayerBlock(prayer: PrayerState.Ready) {
         color = colors.textSecondary,
     )
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-        Text(name, style = Noor.type.display, color = colors.textPrimary, modifier = Modifier.weight(1f))
+        // The prayer at hand is what the gold is for on this card.
+        Text(name, style = Noor.type.display, color = colors.islamic, modifier = Modifier.weight(1f))
         Text(time, style = Noor.type.number, color = colors.textPrimary)
     }
-    Text(remainingText(next.minutesRemaining), style = Noor.type.body, color = colors.accentGlow)
+    Text(remainingText(next.minutesRemaining), style = Noor.type.body, color = colors.textSecondary)
 }
 
 /** A quiet eight-pointed star in the card's top corner, NOOR's Islamic signature. */
@@ -292,7 +296,7 @@ private fun WideTile(icon: ImageVector, title: String, subtitle: String, modifie
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlyphCircle(icon)
+        GlyphCircle(icon, sacred = false)
         Spacer(Modifier.width(NoorSpacing.md))
         Column(Modifier.weight(1f)) {
             Text(title, style = Noor.type.titleSmall, color = colors.textPrimary)

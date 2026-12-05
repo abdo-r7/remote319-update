@@ -201,6 +201,7 @@ internal fun ToolTile(
     subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    sacred: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Column(
@@ -213,20 +214,25 @@ internal fun ToolTile(
             .padding(NoorSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
     ) {
-        GlyphCircle(icon)
+        GlyphCircle(icon, sacred = sacred)
         Spacer(Modifier.weight(1f, fill = false).heightIn(min = NoorSpacing.sm))
         Text(title, style = Noor.type.titleSmall, color = Noor.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(subtitle, style = Noor.type.caption, color = Noor.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
+/**
+ * A round icon mark. Gold is kept for what is sacred (the Quran, the adhkar, the Qibla) and for the
+ * prayer at hand; a tool such as the calendar or the night screen takes the quiet neutral tone.
+ */
 @Composable
-internal fun GlyphCircle(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 40.dp) {
+internal fun GlyphCircle(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 40.dp, sacred: Boolean = true) {
+    val colors = Noor.colors
     Box(
-        modifier.size(size).clip(NoorShapes.pill).background(Noor.colors.islamic.copy(alpha = 0.16f)),
+        modifier.size(size).clip(NoorShapes.pill).background(if (sacred) colors.islamic.copy(alpha = 0.16f) else colors.glassStrong),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = Noor.colors.islamic, modifier = Modifier.size(size * 0.55f))
+        Icon(icon, null, tint = if (sacred) colors.islamic else colors.textSecondary, modifier = Modifier.size(size * 0.55f))
     }
 }
 

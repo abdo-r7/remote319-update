@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -54,6 +57,7 @@ import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.HoldToConfirmButton
 import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.NoorChip
 import com.noor.launcher.core.designsystem.component.NoorDock
 import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.NoorOrb
@@ -448,6 +452,25 @@ private fun ControlsSection(lastTap: String, onTap: (String) -> Unit) {
             onSelect = { view = it },
             modifier = Modifier.padding(horizontal = NoorSpacing.lg),
         )
+    }
+    SectionHeader("NoorChip · a choice in a group, or an action")
+    Demo { ChipsDemo(onTap) }
+}
+
+/** Selectable chips as the App Library's row (the views, then categories), and action chips. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChipsDemo(onTap: (String) -> Unit) {
+    var picked by remember { mutableIntStateOf(0) }
+    val options = listOf("Categories", "A–Z", "Social", "Islamic")
+    Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+        Row(Modifier.padding(horizontal = NoorSpacing.md).selectableGroup()) {
+            options.forEachIndexed { i, label -> NoorChip(label, onClick = { picked = i }, selected = i == picked) }
+        }
+        FlowRow(Modifier.padding(horizontal = NoorSpacing.md)) {
+            NoorChip("Prayer times", onClick = { onTap("NoorChip Prayer times") })
+            NoorChip("Qibla", onClick = { onTap("NoorChip Qibla") }, icon = NoorIcons.Compass)
+        }
     }
 }
 

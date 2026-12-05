@@ -438,16 +438,20 @@ private fun ReaderList(
     }
 }
 
+/**
+ * The surah's heading: its name, then where it was revealed, its length and where it sits in the
+ * mushaf, with a short gold rule under it. No card: the reading page stays the calmest in NOOR,
+ * nothing but the text on the night sky.
+ */
 @Composable
 private fun SurahFrame(state: ReaderState) {
     val surah = state.surah
     val arabic = isArabicUi()
     Column(
         Modifier
-            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm)
             .fillMaxWidth()
-            .glass(Noor.colors, NoorShapes.extraLarge, strong = true, islamicTint = true)
-            .padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.lg),
+            .padding(horizontal = NoorSpacing.xl)
+            .padding(top = NoorSpacing.lg, bottom = NoorSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -462,12 +466,23 @@ private fun SurahFrame(state: ReaderState) {
         }
         Text(
             stringResource(R.string.quran_info, revelationLabel(surah), ayahCount(surah.ayahCount), num(state.juz), num(state.page)),
-            style = Noor.type.caption,
-            color = Noor.colors.islamic,
+            style = Noor.type.label,
+            color = Noor.colors.textSecondary,
             textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = NoorSpacing.xs),
+        )
+        Box(
+            Modifier
+                .padding(top = NoorSpacing.lg)
+                .size(width = SurahRuleWidth, height = SurahRuleHeight)
+                .clip(NoorShapes.pill)
+                .background(Noor.colors.islamic),
         )
     }
 }
+
+private val SurahRuleWidth = 40.dp
+private val SurahRuleHeight = 2.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -113,37 +113,69 @@ fun ChipsRow(
                 .padding(horizontal = NoorSpacing.md)
                 .selectableGroup(),
         ) {
-            options.forEachIndexed { index, label -> Chip(label, index == selected) { onSelect(index) } }
+            options.forEachIndexed { index, label -> NoorChip(label, onClick = { onSelect(index) }, selected = index == selected) }
         }
     }
 }
 
+/**
+ * NOOR's compact pill, for a choice or an action. With [selected] it is one option of a group: the
+ * chosen one is filled with the accent, and TalkBack hears a radio button and whether it is chosen
+ * (put the chips in a `selectableGroup`). Without it, it is an action such as a suggested question:
+ * a quiet glass pill with an optional [icon]. Either way the touch area is 48 dp tall and the pill
+ * drawn inside it is smaller, so a row of chips stays light.
+ */
 @Composable
-private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val container by animateColorAsState(if (selected) Noor.colors.accent else Noor.colors.glassStrong, Noor.motion.quick(), label = "chip")
-    // The touch area is 48 dp tall; the pill drawn inside it is smaller.
+fun NoorChip(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selected: Boolean? = null,
+    icon: ImageVector? = null,
+) {
+    val colors = Noor.colors
+    val chosen = selected == true
+    val container by animateColorAsState(if (chosen) colors.accent else colors.glassStrong, Noor.motion.quick(), label = "chip")
+    val content = when {
+        chosen -> colors.onAccent
+        selected == null -> colors.textPrimary
+        else -> colors.textSecondary
+    }
+    val interaction = if (selected != null) {
+        Modifier.selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
+    } else {
+        Modifier.clickable(role = Role.Button, onClick = onClick)
+    }
     Box(
-        Modifier
+        modifier
             .heightIn(min = NoorSizes.touchTarget)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = NoorSpacing.xxs + NoorSpacing.xxs),
+            .then(interaction)
+            .padding(horizontal = ChipInset),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            label,
-            style = Noor.type.label,
-            color = if (selected) Noor.colors.onAccent else Noor.colors.textSecondary,
-            maxLines = 1,
-            modifier = Modifier
+        Row(
+            Modifier
                 .clip(NoorShapes.pill)
                 .background(container)
-                .heightIn(min = 34.dp)
-                .widthIn(min = 44.dp)
-                .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
-            textAlign = TextAlign.Center,
-        )
+                .heightIn(min = ChipHeight)
+                .widthIn(min = ChipMinWidth)
+                .padding(start = if (icon != null) NoorSpacing.sm else NoorSpacing.md, end = NoorSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = if (chosen) content else colors.accentGlow, modifier = Modifier.size(ChipIcon))
+                Spacer(Modifier.width(NoorSpacing.xs))
+            }
+            Text(label, style = Noor.type.label, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        }
     }
 }
+
+private val ChipHeight = 34.dp
+private val ChipMinWidth = 44.dp
+private val ChipIcon = 16.dp
+private val ChipInset = 4.dp
 
 /**
  * Title, value and two round buttons that step through a list (a minus and a plus). Pass null

@@ -32,6 +32,14 @@ class AdhkarChapterPageTest {
     }
 
     @Test
+    fun `a dhikr said more than once shows its total beside the ring that counts down what is left`() {
+        compose.setContent { Themed(reduceMotion = true) { AdhkarChapterPage(id = 27, onBack = {}, onShowAll = {}, viewModel = adhkar) } }
+        // The book's second dhikr of the morning (number 76, the three Quls) is said three times; the first once.
+        compose.onNodeWithText("من 3", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("من 1", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `a number the book does not have says so and offers every chapter, instead of loading without end`() {
         var shownAll = 0
         compose.setContent { Themed(reduceMotion = true) { AdhkarChapterPage(id = 9_999, onBack = {}, onShowAll = { shownAll++ }, viewModel = adhkar) } }

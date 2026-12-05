@@ -36,6 +36,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -80,7 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.designsystem.component.NoorIconButton
-import com.noor.launcher.core.designsystem.component.NoorSegmentedControl
+import com.noor.launcher.core.designsystem.component.NoorChip
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
@@ -330,16 +332,16 @@ fun AppLibraryScreen(
                 Spacer(Modifier.width(NoorSpacing.sm))
                 NoorIconButton(NoorIcons.ChevronDown, stringResource(R.string.library_close), glass = true, onClick = onClose)
             }
-            when {
-                text.isNotBlank() -> SearchResultsGrid(state, text, onLaunch, onLongPress, onOpenResult, onWebSearch, onSearchSettings, pullToClose)
-                state.expandedCategory != null -> CategoryDetail(state, state.expandedCategory, onLaunch, onLongPress, onBack = { onExpand(null) }, pullToClose)
-                else -> {
-                    if (state.history.isNotEmpty()) HistoryChips(state.history, onPick = onTextChange, onDelete = onDeleteHistory)
-                    ModeToggle(state.mode, onModeChange)
-                    when (state.mode) {
-                        LibraryMode.CATEGORIES -> CategoriesGrid(state, onLaunch, onLongPress, onExpand, pullToClose)
-                        LibraryMode.ALPHABETICAL -> LettersGrid(state, onLaunch, onLongPress, pullToClose)
-                    }
+            if (text.isNotBlank()) {
+                SearchResultsGrid(state, text, onLaunch, onLongPress, onOpenResult, onWebSearch, onSearchSettings, pullToClose)
+            } else {
+                if (state.history.isNotEmpty()) HistoryChips(state.history, onPick = onTextChange, onDelete = onDeleteHistory)
+                LibraryChips(state, onModeChange, onExpand)
+                val category = state.expandedCategory
+                when {
+                    category != null -> CategoryApps(state, category, onLaunch, onLongPress, pullToClose)
+                    state.mode == LibraryMode.CATEGORIES -> CategoriesGrid(state, onLaunch, onLongPress, onExpand, pullToClose)
+                    else -> LettersGrid(state, onLaunch, onLongPress, pullToClose)
                 }
             }
         }
@@ -387,15 +389,58 @@ private fun SearchField(text: String, onTextChange: (String) -> Unit, onGo: () -
     )
 }
 
+/**
+ * The library's one row of compact chips: its two views (by category, A to Z), then each category.
+ * The search field stays the main control; the chips are the way around. The chosen chip is the
+ * view on screen, so an opened category needs no title or back button of its own (Back still
+ * returns, and so does the view's chip).
+ */
 @Composable
-private fun ModeToggle(mode: LibraryMode, onModeChange: (LibraryMode) -> Unit) {
-    NoorSegmentedControl(
-        options = LibraryMode.entries.map { stringResource(if (it == LibraryMode.CATEGORIES) R.string.library_categories else R.string.library_alphabetical) },
-        selected = mode.ordinal,
-        onSelect = { onModeChange(LibraryMode.entries[it]) },
-        modifier = Modifier.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.xs),
-    )
+private fun LibraryChips(state: AppLibraryUiState, onModeChange: (LibraryMode) -> Unit, onExpand: (AppCategory?) -> Unit) {
+    val arabic = isArabicUi()
+    val list = rememberLazyListState()
+    val opened = state.expandedCategory
+    // An opened category's chip may be off the row (opened from its card): bring it into view,
+    // and leave the row alone when it is already in full view.
+    LaunchedEffect(opened) {
+        val index = state.categories.indexOfFirst { it.category == opened }
+        if (index < 0) return@LaunchedEffect
+        val target = LibraryMode.entries.size + 1 + index
+        val info = list.layoutInfo
+        val shown = info.visibleItemsInfo.firstOrNull { it.index == target }
+        val whole = shown != null && shown.offset >= info.viewportStartOffset && shown.offset + shown.size <= info.viewportEndOffset
+        if (!whole) list.scrollToItem(target)
+    }
+    LazyRow(
+        state = list,
+        contentPadding = PaddingValues(horizontal = NoorSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+    ) {
+        items(LibraryMode.entries, key = { "mode_${it.name}" }) { mode ->
+            NoorChip(
+                stringResource(if (mode == LibraryMode.CATEGORIES) R.string.library_categories else R.string.library_alphabetical),
+                onClick = {
+                    onExpand(null)
+                    onModeChange(mode)
+                },
+                selected = opened == null && state.mode == mode,
+            )
+        }
+        item(key = "divider") {
+            Box(Modifier.padding(horizontal = NoorSpacing.xs).width(1.dp).height(ChipDividerHeight).background(Noor.colors.divider))
+        }
+        items(state.categories, key = { "category_${it.category.name}" }) { group ->
+            NoorChip(
+                if (arabic) group.category.arabicLabel else group.category.englishLabel,
+                onClick = { onExpand(group.category) },
+                selected = opened == group.category,
+            )
+        }
+    }
 }
+
+private val ChipDividerHeight = 20.dp
 
 @Composable
 private fun HistoryChips(history: List<String>, onPick: (String) -> Unit, onDelete: (String) -> Unit) {
@@ -538,21 +583,16 @@ private fun MoreCluster(apps: List<LauncherApp>, onExpand: () -> Unit) {
     }
 }
 
+/** One category's apps, all of them: its chip above says which. */
 @Composable
-private fun CategoryDetail(
+private fun CategoryApps(
     state: AppLibraryUiState,
     category: AppCategory,
     onLaunch: (LauncherApp, Rect?) -> Unit,
     onLongPress: (LauncherApp) -> Unit,
-    onBack: () -> Unit,
     nested: NestedScrollConnection,
 ) {
     val apps = state.categories.firstOrNull { it.category == category }?.apps.orEmpty()
-    val title = if (isArabicUi()) category.arabicLabel else category.englishLabel
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = NoorSpacing.sm)) {
-        NoorIconButton(NoorIcons.Back, stringResource(R.string.library_back), onClick = onBack)
-        Text(title, style = Noor.type.title, color = Noor.colors.textPrimary, modifier = Modifier.semantics { heading() })
-    }
     AppsGrid(apps, state, onLaunch, onLongPress, nested)
 }
 

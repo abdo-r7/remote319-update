@@ -7,7 +7,6 @@
     <string name="library_alphabetical">أ – ي</string>
     <string name="library_recent">استخدمتها مؤخرًا</string>
     <string name="library_show_all">عرض الكل (%1$d)</string>
-    <string name="library_back">رجوع</string>
     <string name="library_search_web">ابحث في الويب عن «%1$s»</string>
     <string name="library_no_results_title">لا توجد نتائج</string>
     <string name="library_no_results_body">جرّب كلمة أخرى، أو أضف مصادر من إعدادات البحث، أو ابحث في الويب.</string>

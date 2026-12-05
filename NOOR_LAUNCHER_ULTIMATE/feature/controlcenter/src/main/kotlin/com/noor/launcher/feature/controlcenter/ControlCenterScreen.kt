@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -111,9 +112,11 @@ class ControlCenterActions(
 
 /**
  * NOOR's Control Center: the phone's switches, sliders, media, the next prayer and four apps on
- * one screen, laid out on a four-column grid of glass modules that always fits the screen (the
- * grid unit shrinks rather than scroll). A tap on the space between modules, a swipe up or Back
- * closes it.
+ * one screen, in three groups read from the top: connectivity, quick controls, then what is live
+ * now (media, brightness, volume and the next prayer). Every switch is the same round button; the
+ * ones that only open Android's own page carry an arrow. It sits on a four-column grid of glass
+ * modules that always fits the screen (the grid unit shrinks rather than scroll). A tap on the
+ * space between modules, a swipe up or Back closes it.
  */
 @Composable
 fun ControlCenterScreen(state: ControlCenterUiState, actions: ControlCenterActions, modifier: Modifier = Modifier) {
@@ -155,39 +158,19 @@ fun ControlCenterScreen(state: ControlCenterUiState, actions: ControlCenterActio
             val gap = NoorSpacing.md
             val unit = minOf((maxWidth - gap * 3) / 4, (maxHeight - FOOTER_HEIGHT - gap * 6) / 6, MAX_UNIT)
             val double = unit * 2 + gap
+            val full = unit * 4 + gap * 3
             Column(
                 Modifier.align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(gap),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                // 1. Connectivity.
+                ConnectivityModule(state.connectivity, actions, Modifier.width(full).height(unit))
+                // 2. Quick controls.
+                QuickControlsModule(state, actions, Modifier.width(full).height(unit))
+                // 3. What is live now.
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    ConnectivityModule(state.connectivity, actions, Modifier.size(double))
                     MediaModule(state.media, state.mediaApp, actions, Modifier.size(double))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            TorchTile(state, actions, Modifier.size(unit))
-                            DarkThemeTile(state, actions, Modifier.size(unit))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            SwitchTile(
-                                icon = NoorIcons.RotationLock,
-                                label = stringResource(R.string.cc_rotation_lock),
-                                on = state.switches.rotationLocked,
-                                onClick = actions.onRotationLock,
-                                modifier = Modifier.size(unit),
-                            )
-                            SwitchTile(
-                                icon = NoorIcons.Location,
-                                label = stringResource(R.string.cc_location),
-                                on = state.switches.location,
-                                onClick = actions.onLocation,
-                                modifier = Modifier.size(unit),
-                                opensAndroid = true,
-                            )
-                        }
-                    }
                     VerticalSlider(
                         fraction = state.brightness.position,
                         icon = NoorIcons.Sun,
@@ -211,22 +194,12 @@ fun ControlCenterScreen(state: ControlCenterUiState, actions: ControlCenterActio
                         modifier = Modifier.width(unit).height(double),
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    SwitchTile(
-                        icon = NoorIcons.BatterySaver,
-                        label = stringResource(R.string.cc_battery_saver),
-                        on = state.switches.batterySaver,
-                        onClick = actions.onBatterySaver,
-                        modifier = Modifier.size(unit),
-                        opensAndroid = true,
-                    )
-                    PrayerCard(state.prayer, actions.onPrayer, Modifier.width(unit * 3 + gap * 2).height(unit))
-                }
+                PrayerCard(state.prayer, actions.onPrayer, Modifier.width(full).height(unit))
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     state.quickApps.forEach { app -> QuickAppTile(app, actions.onQuickApp, Modifier.size(unit)) }
                     if (state.quickApps.size < 4) AddAppsTile(actions.onCustomize, Modifier.size(unit))
                 }
-                Footer(state.gestureServiceOn, actions, Modifier.width(unit * 4 + gap * 3).height(FOOTER_HEIGHT))
+                Footer(state.gestureServiceOn, actions, Modifier.width(full).height(FOOTER_HEIGHT))
             }
         }
     }
@@ -243,156 +216,157 @@ private val Brightness.position: Float get() = BrightnessCurve.position(level)
 /** A tap inside a module is the module's: only the space between modules closes the panel. */
 private fun Modifier.keepTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }
 
+/** Airplane mode, mobile data, Wi-Fi and Bluetooth: all four open Android's own panel. */
 @Composable
 private fun ConnectivityModule(connectivity: Connectivity, actions: ControlCenterActions, modifier: Modifier) {
     val colors = Noor.colors
     val on = stringResource(R.string.cc_on)
     val off = stringResource(R.string.cc_off)
     Box(modifier.keepTaps().glass(colors, NoorShapes.large)) {
-        Column(Modifier.fillMaxSize().padding(NoorSpacing.sm), verticalArrangement = Arrangement.SpaceEvenly) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                RoundToggle(NoorIcons.Airplane, stringResource(R.string.cc_airplane), connectivity.airplane, if (connectivity.airplane) on else off, actions.onAirplane)
-                val data = connectivity.mobileData
-                RoundToggle(
-                    icon = NoorIcons.Cellular,
-                    label = stringResource(R.string.cc_mobile_data),
-                    on = data == true,
-                    state = when (data) {
-                        null -> stringResource(R.string.cc_no_sim)
-                        true -> on
-                        false -> off
-                    },
-                    onClick = actions.onMobileData,
-                    dimmed = data == null,
-                )
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                RoundToggle(
-                    icon = NoorIcons.Wifi,
-                    label = stringResource(R.string.cc_wifi),
-                    on = connectivity.wifi != WifiState.OFF,
-                    state = when (connectivity.wifi) {
-                        WifiState.CONNECTED -> stringResource(R.string.cc_connected)
-                        WifiState.ON -> on
-                        WifiState.OFF -> off
-                    },
-                    onClick = actions.onWifi,
-                )
-                val bluetooth = connectivity.bluetooth
-                RoundToggle(
-                    icon = NoorIcons.Bluetooth,
-                    label = stringResource(R.string.cc_bluetooth),
-                    on = bluetooth == true,
-                    state = when (bluetooth) {
-                        null -> stringResource(R.string.cc_unavailable)
-                        true -> on
-                        false -> off
-                    },
-                    onClick = actions.onBluetooth,
-                    dimmed = bluetooth == null,
-                )
-            }
+        Row(Modifier.fillMaxSize().padding(horizontal = NoorSpacing.sm), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            RoundToggle(NoorIcons.Airplane, stringResource(R.string.cc_airplane), connectivity.airplane, if (connectivity.airplane) on else off, actions.onAirplane)
+            val data = connectivity.mobileData
+            RoundToggle(
+                icon = NoorIcons.Cellular,
+                label = stringResource(R.string.cc_mobile_data),
+                on = data == true,
+                state = when (data) {
+                    null -> stringResource(R.string.cc_no_sim)
+                    true -> on
+                    false -> off
+                },
+                onClick = actions.onMobileData,
+                dimmed = data == null,
+            )
+            RoundToggle(
+                icon = NoorIcons.Wifi,
+                label = stringResource(R.string.cc_wifi),
+                on = connectivity.wifi != WifiState.OFF,
+                state = when (connectivity.wifi) {
+                    WifiState.CONNECTED -> stringResource(R.string.cc_connected)
+                    WifiState.ON -> on
+                    WifiState.OFF -> off
+                },
+                onClick = actions.onWifi,
+            )
+            val bluetooth = connectivity.bluetooth
+            RoundToggle(
+                icon = NoorIcons.Bluetooth,
+                label = stringResource(R.string.cc_bluetooth),
+                on = bluetooth == true,
+                state = when (bluetooth) {
+                    null -> stringResource(R.string.cc_unavailable)
+                    true -> on
+                    false -> off
+                },
+                onClick = actions.onBluetooth,
+                dimmed = bluetooth == null,
+            )
         }
         // These four open Android's own panel: since Android 10 only the user switches them there.
-        OpensAndroidMark(Modifier.align(Alignment.TopEnd).padding(NoorSpacing.md))
+        OpensAndroidMark(Modifier.align(Alignment.TopEnd).padding(NoorSpacing.sm))
     }
-}
-
-@Composable
-private fun RoundToggle(icon: ImageVector, label: String, on: Boolean, state: String, onClick: () -> Unit, dimmed: Boolean = false) {
-    val colors = Noor.colors
-    val hint = stringResource(R.string.cc_opens_android)
-    Box(
-        Modifier
-            .size(ROUND_TOGGLE)
-            .alpha(if (dimmed) DIMMED else 1f)
-            .clip(NoorShapes.pill)
-            .background(if (on) colors.accent else colors.glassStrong)
-            .clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
-            .semantics {
-                contentDescription = label
-                stateDescription = state
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = if (on) colors.onAccent else colors.textPrimary, modifier = Modifier.size(ICON))
-    }
-}
-
-@Composable
-private fun TorchTile(state: ControlCenterUiState, actions: ControlCenterActions, modifier: Modifier) {
-    SwitchTile(
-        icon = NoorIcons.Flashlight,
-        label = stringResource(R.string.cc_flashlight),
-        on = state.torch.on,
-        onClick = actions.onTorch,
-        modifier = modifier,
-        dimmed = !state.torch.available,
-    )
-}
-
-@Composable
-private fun DarkThemeTile(state: ControlCenterUiState, actions: ControlCenterActions, modifier: Modifier) {
-    val scheduled = state.switches.darkThemeScheduled
-    SwitchTile(
-        icon = NoorIcons.DarkTheme,
-        label = stringResource(R.string.cc_dark_theme),
-        on = state.switches.darkTheme,
-        onClick = actions.onDarkTheme,
-        modifier = modifier,
-        stateOverride = if (scheduled) stringResource(R.string.cc_scheduled) else null,
-        opensAndroid = scheduled,
-    )
 }
 
 /**
- * A square tile. Ones that switch something themselves are switches to TalkBack; [opensAndroid]
- * ones are buttons, marked with an arrow, since they open Android's page instead.
+ * The flashlight, rotation lock, location, dark theme and battery saver, as round buttons like the
+ * connectivity ones. Those NOOR switches itself are switches to TalkBack; the ones that open
+ * Android's page are buttons with their own arrow, so nothing looks switched that was not.
  */
 @Composable
-private fun SwitchTile(
+private fun QuickControlsModule(state: ControlCenterUiState, actions: ControlCenterActions, modifier: Modifier) {
+    val colors = Noor.colors
+    val on = stringResource(R.string.cc_on)
+    val off = stringResource(R.string.cc_off)
+    fun said(value: Boolean) = if (value) on else off
+    val scheduled = state.switches.darkThemeScheduled
+    Box(modifier.keepTaps().glass(colors, NoorShapes.large)) {
+        Row(Modifier.fillMaxSize().padding(horizontal = NoorSpacing.sm), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            RoundToggle(
+                icon = NoorIcons.Flashlight,
+                label = stringResource(R.string.cc_flashlight),
+                on = state.torch.on,
+                state = said(state.torch.on),
+                onClick = actions.onTorch,
+                dimmed = !state.torch.available,
+                opensAndroid = false,
+            )
+            RoundToggle(
+                icon = NoorIcons.RotationLock,
+                label = stringResource(R.string.cc_rotation_lock),
+                on = state.switches.rotationLocked,
+                state = said(state.switches.rotationLocked),
+                onClick = actions.onRotationLock,
+                opensAndroid = false,
+            )
+            RoundToggle(
+                icon = NoorIcons.Location,
+                label = stringResource(R.string.cc_location),
+                on = state.switches.location,
+                state = said(state.switches.location),
+                onClick = actions.onLocation,
+                marked = true,
+            )
+            RoundToggle(
+                icon = NoorIcons.DarkTheme,
+                label = stringResource(R.string.cc_dark_theme),
+                on = state.switches.darkTheme,
+                state = if (scheduled) stringResource(R.string.cc_scheduled) else said(state.switches.darkTheme),
+                onClick = actions.onDarkTheme,
+                opensAndroid = scheduled,
+                marked = scheduled,
+            )
+            RoundToggle(
+                icon = NoorIcons.BatterySaver,
+                label = stringResource(R.string.cc_battery_saver),
+                on = state.switches.batterySaver,
+                state = said(state.switches.batterySaver),
+                onClick = actions.onBatterySaver,
+                marked = true,
+            )
+        }
+    }
+}
+
+/**
+ * NOOR's one kind of switch here: a round button, filled with the accent when on. An [opensAndroid]
+ * one is a button that says so to TalkBack; [marked] adds the arrow beside it for the eye, where its
+ * group does not already carry one.
+ */
+@Composable
+private fun RoundToggle(
     icon: ImageVector,
     label: String,
     on: Boolean,
+    state: String,
     onClick: () -> Unit,
-    modifier: Modifier,
-    opensAndroid: Boolean = false,
     dimmed: Boolean = false,
-    stateOverride: String? = null,
+    opensAndroid: Boolean = true,
+    marked: Boolean = false,
 ) {
     val colors = Noor.colors
-    val shape = NoorShapes.large
-    val stateText = stateOverride ?: stringResource(if (on) R.string.cc_on else R.string.cc_off)
     val hint = stringResource(R.string.cc_opens_android)
     val interaction = if (opensAndroid) {
         Modifier.clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
     } else {
         Modifier.toggleable(value = on, role = Role.Switch, onValueChange = { onClick() })
     }
-    Box(
-        modifier
-            .alpha(if (dimmed) DIMMED else 1f)
-            .then(if (on) Modifier.clip(shape).background(colors.accent, shape) else Modifier.glass(colors, shape))
-            .then(interaction)
-            .semantics {
-                contentDescription = label
-                stateDescription = stateText
-            }
-            .padding(horizontal = NoorSpacing.xs, vertical = NoorSpacing.sm),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(Modifier.size(ROUND_TOGGLE).alpha(if (dimmed) DIMMED else 1f)) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(NoorShapes.pill)
+                .background(if (on) colors.accent else colors.glassStrong)
+                .then(interaction)
+                .semantics {
+                    contentDescription = label
+                    stateDescription = state
+                },
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(icon, contentDescription = null, tint = if (on) colors.onAccent else colors.textPrimary, modifier = Modifier.size(ICON))
-            Spacer(Modifier.height(NoorSpacing.xs))
-            Text(
-                label,
-                style = Noor.type.caption,
-                color = if (on) colors.onAccent else colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
-        if (opensAndroid) OpensAndroidMark(Modifier.align(Alignment.TopEnd).padding(NoorSpacing.xxs), tint = if (on) colors.onAccent else null)
+        if (marked) OpensAndroidMark(Modifier.align(Alignment.TopEnd).offset(x = MARK_OUTSET, y = -MARK_OUTSET))
     }
 }
 
@@ -614,6 +588,7 @@ private val QUICK_APP_ICON: Dp = 36.dp
 private val ICON: Dp = 24.dp
 private val ICON_SMALL: Dp = 20.dp
 private val MARK: Dp = 12.dp
+private val MARK_OUTSET: Dp = 4.dp
 private const val DIMMED = 0.45f
 private const val GLOW_ALPHA = 0.12f
 private const val GLOW_REACH = 0.7f

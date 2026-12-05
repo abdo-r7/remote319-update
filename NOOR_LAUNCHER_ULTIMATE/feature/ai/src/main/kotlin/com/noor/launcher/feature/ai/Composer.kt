@@ -74,8 +74,10 @@ internal class ComposerCallbacks(
 )
 
 /**
- * The question box: files waiting to go, the text (or, while NOOR listens, the voice and what it
- * heard), and one round button that is Send, Stop or the microphone as fits the moment.
+ * The question box, one floating bar: files waiting to go sit above it; inside it are the attach
+ * button (online only), the text (or, while NOOR listens, the voice and what it heard) and one round
+ * button that is Send, Stop or the microphone as fits the moment. The microphone listens only once
+ * it is tapped.
  */
 @Composable
 internal fun Composer(
@@ -96,15 +98,21 @@ internal fun Composer(
                 items(state.pending, key = { it.path }) { file -> PendingChip(file) { callbacks.onRemove(file) } }
             }
         }
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
-            if (state.canAttach && !state.listening) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .glass(colors, NoorShapes.extraLarge, floating = true)
+                .padding(BarInset),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            val attach = state.canAttach && !state.listening
+            if (attach) {
                 NoorIconButton(NoorIcons.Attach, stringResource(R.string.ai_attach), tint = colors.textSecondary, onClick = callbacks.onAttach)
             }
             Box(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = NoorSizes.touchTarget)
-                    .glass(colors, NoorShapes.extraLarge),
+                    .heightIn(min = NoorSizes.touchTarget),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (state.listening) {
@@ -123,7 +131,7 @@ internal fun Composer(
                             .fillMaxWidth()
                             .focusRequester(focus)
                             .semantics { contentDescription = placeholder }
-                            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
+                            .padding(start = if (attach) NoorSpacing.xs else NoorSpacing.md, end = NoorSpacing.sm, top = NoorSpacing.md, bottom = NoorSpacing.md),
                         decorator = { inner ->
                             Box {
                                 if (field.text.isEmpty()) Text(placeholder, style = Noor.type.body, color = colors.textTertiary, maxLines = 1)
@@ -157,12 +165,15 @@ internal fun Composer(
     }
 }
 
+/** The room between the bar's edge and the buttons inside it. */
+private val BarInset = 4.dp
+
 private enum class ComposerAction { SEND, STOP, MIC, DONE_LISTENING }
 
 @Composable
 private fun Listening(state: ComposerState, callbacks: ComposerCallbacks) {
     Row(
-        Modifier.fillMaxWidth().padding(start = NoorSpacing.lg, end = NoorSpacing.xs),
+        Modifier.fillMaxWidth().padding(start = NoorSpacing.md, end = NoorSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
     ) {
@@ -179,6 +190,7 @@ private fun Listening(state: ComposerState, callbacks: ComposerCallbacks) {
     }
 }
 
+/** The bar's action: Send and Done on the accent; Stop and the microphone sit plainly in the bar. */
 @Composable
 private fun RoundButton(icon: ImageVector, label: String, filled: Boolean, onClick: () -> Unit) {
     val colors = Noor.colors
@@ -186,7 +198,7 @@ private fun RoundButton(icon: ImageVector, label: String, filled: Boolean, onCli
         Modifier
             .size(NoorSizes.touchTarget)
             .clip(NoorShapes.pill)
-            .then(if (filled) Modifier.background(colors.accent) else Modifier.glass(colors, NoorShapes.pill, strong = true))
+            .then(if (filled) Modifier.background(colors.accent) else Modifier)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

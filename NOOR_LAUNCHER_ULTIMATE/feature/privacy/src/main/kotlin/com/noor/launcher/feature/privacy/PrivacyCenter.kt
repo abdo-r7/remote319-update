@@ -429,7 +429,10 @@ private fun CenterPage(
     }
 }
 
-/** The promise at the top of the center, on glass with the Islamic wash. */
+/**
+ * The promise at the top of the center. Its mark is the shield in NOOR's accent: the gold belongs
+ * to the Islamic Center, so privacy keeps an identity of its own within the family.
+ */
 @Composable
 private fun Hero() {
     Column(
@@ -437,15 +440,15 @@ private fun Hero() {
             .padding(horizontal = NoorSpacing.lg)
             .padding(top = NoorSpacing.sm)
             .fillMaxWidth()
-            .glass(Noor.colors, NoorShapes.extraLarge, islamicTint = true)
+            .glass(Noor.colors, NoorShapes.extraLarge, strong = true)
             .padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(64.dp).clip(NoorShapes.pill).background(Noor.colors.islamic.copy(alpha = 0.18f)),
+            Modifier.size(64.dp).clip(NoorShapes.pill).background(Noor.colors.glassStrong),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(NoorIcons.Shield, contentDescription = null, tint = Noor.colors.islamic, modifier = Modifier.size(32.dp))
+            Icon(NoorIcons.Shield, contentDescription = null, tint = Noor.colors.accentGlow, modifier = Modifier.size(32.dp))
         }
         Spacer(Modifier.height(NoorSpacing.md))
         Text(stringResource(R.string.privacy_hero_title), style = Noor.type.title, color = Noor.colors.textPrimary, textAlign = TextAlign.Center)
@@ -486,14 +489,14 @@ private fun PermissionRow(status: PermissionStatus, onClick: () -> Unit) {
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Badge(permission.icon(), if (status.allowed) Noor.colors.islamic else Noor.colors.textTertiary)
+        Badge(permission.icon(), if (status.allowed) Noor.colors.accentGlow else Noor.colors.textTertiary)
         Column(Modifier.weight(1f)) {
             Text(stringResource(permission.titleRes()), style = Noor.type.body, color = Noor.colors.textPrimary)
             Text(stringResource(permission.whyRes()), style = Noor.type.bodySmall, color = Noor.colors.textSecondary)
         }
         Spacer(Modifier.width(NoorSpacing.sm))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(NoorShapes.pill).background(if (status.allowed) Noor.colors.islamic else Noor.colors.textTertiary))
+            Box(Modifier.size(8.dp).clip(NoorShapes.pill).background(if (status.allowed) Noor.colors.accentGlow else Noor.colors.textTertiary))
             Spacer(Modifier.width(NoorSpacing.xs))
             Text(
                 stringResource(if (status.allowed) R.string.perm_allowed else R.string.perm_off),

@@ -2,6 +2,8 @@ package com.noor.launcher.feature.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,21 +25,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.data.prayer.displayDay
@@ -51,6 +58,7 @@ import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
+import com.noor.launcher.core.designsystem.theme.NoorColors
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
 import com.noor.launcher.core.designsystem.wallpaper.onWallpaper
@@ -273,20 +281,72 @@ private fun ReadyPrayerCard(state: PrayerState.Ready, onClick: () -> Unit, modif
  * gone is drawn in the quiet secondary tone. The line fills up to the last prayer and then on towards
  * the next by the share of that time already gone ([progressToNext]); when that share cannot be
  * worked out from the times (before Fajr, or on tomorrow's timetable), nothing is filled.
+ *
+ * When the five do not fit side by side (large text, a narrow screen) they are listed one per row
+ * instead, with the same marks, rather than squeezed together.
  */
 @Composable
 private fun PrayerTimeline(state: PrayerState.Ready) {
-    val colors = Noor.colors
     val appearance = LocalAppearance.current
     val arabic = isArabicUi()
     val is24 = use24HourClock()
     val day = state.displayDay
     val prayers = remember { Prayer.entries.filter { it.isObligatoryPrayer } }
     val nextIndex = prayers.indexOfFirst { state.isNext(it) }
-    val passed = prayers.map { state.hasPassed(it) }
-    val progress = state.progressToNext
+    val marks = prayers.mapIndexed { i, p ->
+        when {
+            i == nextIndex -> Mark.Next
+            state.hasPassed(p) -> Mark.Passed
+            else -> Mark.Upcoming
+        }
+    }
+    val names = prayers.map { if (arabic) it.arabicNameOn(day.isFriday) else it.englishNameOn(day.isFriday) }
+    val times = prayers.map { p -> day[p]?.let { NoorFormat.clock(it, is24, appearance.numerals) } ?: "—" }
+    val labelStyle = Noor.type.label
+    val numberStyle = Noor.type.numberSmall
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val measurer = rememberTextMeasurer()
+        val gap = with(LocalDensity.current) { TimelineMinGap.roundToPx() }
+        val fits = remember(constraints.maxWidth, names, times, measurer, labelStyle, numberStyle) {
+            val widths = names.indices.map { i ->
+                maxOf(measurer.measure(names[i], labelStyle, maxLines = 1).size.width, measurer.measure(times[i], numberStyle, maxLines = 1).size.width)
+            }
+            widths.sum() + gap * names.lastIndex <= constraints.maxWidth
+        }
+        if (fits) {
+            TimelineRow(marks, names, times, state.progressToNext)
+        } else {
+            TimelineList(marks, names, times)
+        }
+    }
+}
+
+private enum class Mark { Passed, Next, Upcoming }
+
+/** How far a mark reaches from its centre, so the line can stop short of it. */
+private fun Mark.reach(): Dp = when (this) {
+    Mark.Next -> TimelineHalo
+    Mark.Passed -> TimelinePassed
+    Mark.Upcoming -> TimelineUpcoming
+}
+
+private fun DrawScope.drawMark(mark: Mark, center: Offset, colors: NoorColors) {
+    when (mark) {
+        Mark.Next -> {
+            drawCircle(colors.islamic.copy(alpha = TIMELINE_HALO_ALPHA), TimelineHalo.toPx(), center)
+            drawCircle(colors.islamic, TimelineNext.toPx(), center)
+        }
+        Mark.Passed -> drawCircle(colors.textSecondary, TimelinePassed.toPx(), center)
+        Mark.Upcoming -> drawCircle(colors.textTertiary, TimelineUpcoming.toPx(), center, style = Stroke(TimelineStroke.toPx() * RING_WEIGHT))
+    }
+}
+
+@Composable
+private fun TimelineRow(marks: List<Mark>, names: List<String>, times: List<String>, progress: Float?) {
+    val colors = Noor.colors
+    val nextIndex = marks.indexOf(Mark.Next)
     // Where each column's middle is, measured once laid out: the names differ in width.
-    val centers = remember { mutableStateListOf(*Array(prayers.size) { Float.NaN }) }
+    val centers = remember(marks.size) { mutableStateListOf(*Array(marks.size) { Float.NaN }) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -294,68 +354,65 @@ private fun PrayerTimeline(state: PrayerState.Ready) {
                 if (centers.any { it.isNaN() }) return@drawBehind
                 val y = TimelineDot.toPx() / 2f
                 val stroke = TimelineStroke.toPx()
-                fun radius(i: Int) = when {
-                    i == nextIndex -> TimelineHalo
-                    passed[i] -> TimelinePassed
-                    else -> TimelineUpcoming
-                }.toPx()
                 // The line runs between the dots, stopping short of each: filled where the day has
                 // already been, and along the stretch to the next prayer by the share gone.
-                for (i in 0 until prayers.lastIndex) {
+                for (i in 0 until marks.lastIndex) {
                     val direction = if (centers[i + 1] >= centers[i]) 1f else -1f
-                    val from = centers[i] + direction * (radius(i) + TimelineGap.toPx())
-                    val to = centers[i + 1] - direction * (radius(i + 1) + TimelineGap.toPx())
+                    val from = centers[i] + direction * (marks[i].reach().toPx() + TimelineGap.toPx())
+                    val to = centers[i + 1] - direction * (marks[i + 1].reach().toPx() + TimelineGap.toPx())
                     if ((to - from) * direction <= 0f) continue
                     val filled = when {
-                        passed[i] && passed[i + 1] -> 1f
-                        passed[i] && i + 1 == nextIndex -> progress ?: 0f
+                        marks[i] == Mark.Passed && marks[i + 1] == Mark.Passed -> 1f
+                        marks[i] == Mark.Passed && i + 1 == nextIndex -> progress ?: 0f
                         else -> 0f
                     }
                     val reach = from + (to - from) * filled
                     if (filled < 1f) drawLine(colors.track, Offset(reach, y), Offset(to, y), stroke, StrokeCap.Round)
                     if (filled > 0f) drawLine(colors.textSecondary, Offset(from, y), Offset(reach, y), stroke, StrokeCap.Round)
                 }
-                prayers.indices.forEach { i ->
-                    val c = Offset(centers[i], y)
-                    when {
-                        i == nextIndex -> {
-                            drawCircle(colors.islamic.copy(alpha = TIMELINE_HALO_ALPHA), TimelineHalo.toPx(), c)
-                            drawCircle(colors.islamic, TimelineNext.toPx(), c)
-                        }
-                        passed[i] -> drawCircle(colors.textSecondary, TimelinePassed.toPx(), c)
-                        else -> drawCircle(colors.textTertiary, TimelineUpcoming.toPx(), c, style = Stroke(stroke * 0.75f))
-                    }
-                }
+                marks.forEachIndexed { i, mark -> drawMark(mark, Offset(centers[i], y), colors) }
             },
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        prayers.forEachIndexed { i, p ->
-            val isNext = i == nextIndex
-            val tone = when {
-                isNext -> colors.islamic
-                passed[i] -> colors.textTertiary
-                else -> colors.textPrimary
-            }
+        marks.forEachIndexed { i, mark ->
             Column(
                 Modifier.onPlaced { coordinates -> centers[i] = coordinates.positionInParent().x + coordinates.size.width / 2f },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.height(TimelineDot + NoorSpacing.sm))
-                Text(
-                    if (arabic) p.arabicNameOn(day.isFriday) else p.englishNameOn(day.isFriday),
-                    style = Noor.type.label,
-                    color = if (isNext) colors.islamic else if (passed[i]) colors.textTertiary else colors.textSecondary,
-                    maxLines = 1,
-                )
-                Text(
-                    day[p]?.let { NoorFormat.clock(it, is24, appearance.numerals) } ?: "—",
-                    style = Noor.type.numberSmall,
-                    color = tone,
-                    maxLines = 1,
-                )
+                Text(names[i], style = Noor.type.label, color = mark.nameColor(colors), maxLines = 1)
+                Text(times[i], style = Noor.type.numberSmall, color = mark.timeColor(colors), maxLines = 1)
             }
         }
     }
+}
+
+/** The same five, one per row: for text too large to set them side by side. */
+@Composable
+private fun TimelineList(marks: List<Mark>, names: List<String>, times: List<String>) {
+    val colors = Noor.colors
+    Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+        marks.forEachIndexed { i, mark ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(TimelineDot).drawBehind { drawMark(mark, center, colors) })
+                Spacer(Modifier.width(NoorSpacing.md))
+                Text(names[i], style = Noor.type.label, color = mark.nameColor(colors), modifier = Modifier.weight(1f))
+                Text(times[i], style = Noor.type.numberSmall, color = mark.timeColor(colors))
+            }
+        }
+    }
+}
+
+private fun Mark.nameColor(colors: NoorColors): Color = when (this) {
+    Mark.Next -> colors.islamic
+    Mark.Passed -> colors.textTertiary
+    Mark.Upcoming -> colors.textSecondary
+}
+
+private fun Mark.timeColor(colors: NoorColors): Color = when (this) {
+    Mark.Next -> colors.islamic
+    Mark.Passed -> colors.textTertiary
+    Mark.Upcoming -> colors.textPrimary
 }
 
 /** The timeline's geometry: the row of dots is [TimelineDot] tall. */
@@ -366,6 +423,10 @@ private val TimelineUpcoming = 4.dp
 private val TimelineNext = 5.dp
 private val TimelineHalo = 9.dp
 private val TimelineGap = 3.dp
+
+/** The least room between two columns before the timeline is listed instead. */
+private val TimelineMinGap = 12.dp
+private const val RING_WEIGHT = 0.75f
 private const val TIMELINE_HALO_ALPHA = 0.22f
 
 @Composable
