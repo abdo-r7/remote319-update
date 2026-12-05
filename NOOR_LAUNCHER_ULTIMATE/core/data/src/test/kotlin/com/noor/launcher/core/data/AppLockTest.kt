@@ -258,4 +258,38 @@ class AppLockTest {
         assertThat(started.getStringExtra(NoorScreens.EXTRA_UNLOCK_APP)).isEqualTo(chatApp.key.flatten())
         assertThat(started.flags and Intent.FLAG_ACTIVITY_NEW_TASK).isNotEqualTo(0)
     }
+
+    @Test
+    fun `something opened in a locked app from NOOR asks first too, and opens as it is once unlocked`() = runTest(UnconfinedTestDispatcher()) {
+        val lock = lock()
+        lock.update { LockSettings(lockedApps = setOf("com.chat")) }
+        val actions = LauncherAppActions(
+            context = context,
+            apps = FakeAppsRepository(listOf(testApp("com.chat", "Chat"))),
+            usage = FakeUsageRepository(),
+            settings = FakeSettingsRepository(),
+            lock = lock,
+            scope = backgroundScope,
+        )
+        // A message to a contact, in the chat app: the lock screen, holding what to open.
+        val message = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:0100")).setPackage("com.chat")
+        assertThat(actions.open(message)).isTrue()
+        val asked = shadowOf(context).nextStartedActivity
+        assertThat(asked.component?.className).isEqualTo(NoorScreens.UNLOCK_ACTIVITY)
+        assertThat(asked.getStringExtra(NoorScreens.EXTRA_UNLOCK_INTENT_PACKAGE)).isEqualTo("com.chat")
+        val held = androidx.core.content.IntentCompat.getParcelableExtra(asked, NoorScreens.EXTRA_UNLOCK_INTENT, Intent::class.java)
+        assertThat(held?.action).isEqualTo(Intent.ACTION_SENDTO)
+        assertThat(held?.data.toString()).isEqualTo("smsto:0100")
+
+        // Unlocked, the same message opens in the app itself.
+        lock.unlocked(chat)
+        assertThat(actions.open(message)).isTrue()
+        val opened = shadowOf(context).nextStartedActivity
+        assertThat(opened.`package`).isEqualTo("com.chat")
+        assertThat(opened.action).isEqualTo(Intent.ACTION_SENDTO)
+
+        // An app nothing locks opens straight away.
+        assertThat(actions.open(Intent(Intent.ACTION_VIEW).setPackage("com.reader"))).isTrue()
+        assertThat(shadowOf(context).nextStartedActivity.`package`).isEqualTo("com.reader")
+    }
 }

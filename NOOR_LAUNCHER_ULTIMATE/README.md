@@ -3,9 +3,9 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha09 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
-و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) مبنية ومختبرة
-آليًا، ومعها منبهات الفجر والجمعة والعمل (717 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
+**الإصدار 1.0.0-alpha10 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) و9 (Privacy &
+Security) مبنية ومختبرة آليًا، ومعها منبهات الفجر والجمعة والعمل (775 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
 وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
@@ -27,6 +27,10 @@
 | مركز التحكم | ما يُشغَّل | ما لا يُسمح به | Control Center | إعداداته | التطبيقات السريعة |
 |---|---|---|---|---|---|
 | ![مركز التحكم](app/src/test/screenshots/control_center_ar.png) | ![ما يُشغَّل](app/src/test/screenshots/control_center_playing_ar.png) | ![ما لا يُسمح به](app/src/test/screenshots/control_center_locked_ar.png) | ![Control Center](app/src/test/screenshots/control_center_en.png) | ![إعداداته](app/src/test/screenshots/settings_control_center_ar.png) | ![التطبيقات السريعة](app/src/test/screenshots/settings_control_center_apps_ar.png) |
+
+| الخصوصية والأمان | قفل التطبيقات | رمز نور | تطبيق مقفل | المخفية خلف القفل | Privacy |
+|---|---|---|---|---|---|
+| ![الخصوصية والأمان](app/src/test/screenshots/privacy_center_ar.png) | ![قفل التطبيقات](app/src/test/screenshots/privacy_app_lock_ar.png) | ![رمز نور](app/src/test/screenshots/privacy_pin_setup_ar.png) | ![تطبيق مقفل](app/src/test/screenshots/unlock_app_pin_ar.png) | ![المخفية](app/src/test/screenshots/privacy_hidden_locked_ar.png) | ![Privacy](app/src/test/screenshots/privacy_center_en.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -64,9 +68,14 @@
   والوضع الداكن، وقفل التدوير، والموقع، وتوفير البطارية، وشريطا السطوع والصوت، والوسائط، والصلاة القادمة،
   وأربعة تطبيقات تختارها. ما يسمح أندرويد لتطبيق بتبديله يتبدّل منها، وما لا يسمح به يفتح لوحة أندرويد وعليه
   سهم صغير: لا ادعاء بما لا يستطيعه تطبيق.
+- **الخصوصية والأمان:** شاشة خاصة فيها قفل التطبيقات، والتطبيقات المخفية، وصلاحيات نور بحالتها الحقيقية،
+  وما يحفظه نور وكيف تمسحه، وما يخرج من الهاتف. التطبيق الذي تقفله يطلب البصمة أو قفل الهاتف (نافذة
+  أندرويد الرسمية) أو رمز نور قبل أن يُفتح من نور، على شاشة لا تُلتقط ولا تظهر في التطبيقات الحديثة. رمز
+  نور لا يُحفظ أبدًا، بل أثره المشفّر. وقائمة المخفية وإعدادات نور يمكن قفلها أيضًا. ونور يقول بصدق ما لا
+  يحميه القفل: ما يُفتح من خارج نور.
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
 - **الإعدادات:** المظهر، والرئيسية، والإيماءات، ومركز التحكم، والبحث، وNOOR AI، والمنبهات، والصلاة والموقع،
-  والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
+  والخصوصية والأمان، والأداء (حتى 144Hz أو توفير 60Hz).
 - **الخصوصية:** لا إعلانات ولا تحليلات. الإنترنت لمساعد NOOR AI السحابي وحده، ولا يعمل إلا بعد تفعيله
   وموافقتك ومفتاحك. لا مفتاح في التطبيق، وفحص آلي يمنع بناء نسخة إصدار فيها مفتاح. الموقع التقريبي وجهات
   الاتصال والإشعارات والميكروفون لا تُطلب إلا عند استخدام ميزتها، وخدمة الإيماءات مطفأة حتى تشغّلها
@@ -117,11 +126,11 @@ tzdata (ملكية عامة). المساعد السحابي: واجهة Claude A
 HOT 60 Pro (Android 15 / XOS 15).
 
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
-Room and DataStore, split into 20 modules. It has no ads and no analytics. Only NOOR AI's online
+Room and DataStore, split into 21 modules. It has no ads and no analytics. Only NOOR AI's online
 assistant uses the internet, and only after the user turns it on, accepts what it sends and adds
 their own key.
 
-Version 1.0.0-alpha09 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha10 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -187,6 +196,18 @@ And Phase 8, Control Center:
   panel or page, marked with a small arrow, with no claim to switch it,
 - an optional listener that lets the panel show what is playing; it reads no notification.
 
+And Phase 9, Privacy & Security:
+- a privacy center of its own: App Lock, hidden apps, NOOR's permissions with their real state and
+  Android's page for each, what NOOR keeps and how to erase it, and what leaves the phone,
+- App Lock: a locked app asks before it opens from NOOR, through Android's own BiometricPrompt
+  (fingerprint or the phone's PIN, pattern or password) or a NOOR PIN, on a screen kept out of
+  screenshots and Recents; it locks again when the screen turns off, or sooner if the user chooses,
+- a NOOR PIN that is never stored, only a salted PBKDF2 hash mixed with an Android Keystore key,
+  waits that grow after five wrong PINs, and a lock that is never backed up or transferred,
+- the hidden apps, and optionally NOOR's settings, behind the same lock,
+- honest limits: an app opened from outside NOOR (a notification, Recents, another app) opens
+  without NOOR's lock, and hiding an app is not protection; the screen says so.
+
 And alarms the owner asked for:
 - a Fajr alarm that follows the adhan where the user is, every day, with snoozes that end before
   sunrise and an optional "are you awake?" check,
@@ -194,5 +215,5 @@ And alarms the owner asked for:
 - a work alarm on the user's country's work days, or the days they choose,
 - a ring screen over the lock screen that works before the first unlock after a restart.
 
-All 717 automated tests pass. On-device QA is pending. Start with
+All 775 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

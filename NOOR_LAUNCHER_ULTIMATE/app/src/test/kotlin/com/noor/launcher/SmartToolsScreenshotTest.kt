@@ -33,9 +33,13 @@ import com.noor.launcher.core.islamic.quran.AyahRef
 import com.noor.launcher.core.islamic.tasbih.TasbihPhrase
 import com.noor.launcher.core.islamic.tasbih.TasbihState
 import com.noor.launcher.core.model.IslamicSettings
+import com.noor.launcher.core.model.LockSettings
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.PrayerMethod
 import com.noor.launcher.core.model.PrayerSettings
+import com.noor.launcher.core.model.WidgetSize
+import com.noor.launcher.core.testing.FakeAppActions
+import com.noor.launcher.core.testing.FakeAppLock
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeBatteryStatus
 import com.noor.launcher.core.testing.FakeNextAlarm
@@ -91,7 +95,11 @@ class SmartToolsScreenshotTest {
 
     private fun text(@StringRes id: Int): String = context.getString(id)
 
-    private fun viewModel(): SmartToolsViewModel {
+    /**
+     * The view model over the first-run stack. [lockedNotes] puts the notes app's widget on top and
+     * locks the app in NOOR, so the stack shows NOOR's lock in the widget's place.
+     */
+    private fun viewModel(lockedNotes: Boolean = false): SmartToolsViewModel {
         val repository = FakeSettingsRepository(settings)
         val quran = AssetQuranRepository(DiskAssets, db.quranUserDao(), time, Dispatchers.Unconfined)
         val tasbih = RoomTasbihRepository(db.tasbihDao(), time)
@@ -108,8 +116,19 @@ class SmartToolsScreenshotTest {
                 testWidgetProvider("sample.notes", "قائمة الملاحظات", appLabel = "الملاحظات", columns = 4, rows = 4),
             ),
         )
+        val tools = RoomSmartToolsRepository(db.smartToolDao(), db.firstRunDao(), host)
+        if (lockedNotes) {
+            val notes = host.installed[2]
+            val appWidgetId = host.allocateId()
+            host.grant(appWidgetId, notes)
+            runBlocking {
+                tools.seedIfNeeded()
+                tools.addApp(appWidgetId, notes.flattened, notes.userSerial, WidgetSize.SMALL)
+            }
+        }
+        val lock = FakeAppLock(LockSettings(lockedApps = if (lockedNotes) setOf("sample.notes") else emptySet()))
         return SmartToolsViewModel(
-            tools = RoomSmartToolsRepository(db.smartToolDao(), db.firstRunDao(), host),
+            tools = tools,
             host = host,
             settingsRepository = repository,
             prayerRepository = PrayerRepository(repository, time, PrayerTimesCalculator(hijri), hijri),
@@ -120,13 +139,15 @@ class SmartToolsScreenshotTest {
             battery = FakeBatteryStatus(BatteryState(percent = 76, charging = true, full = false, source = ChargeSource.CABLE, minutesToFull = 48)),
             alarms = FakeNextAlarm(cairoTime(4, 45).plusDays(1).toInstant()),
             apps = FakeAppsRepository(Shots.sample),
+            appActions = FakeAppActions(),
+            lock = lock,
             appScope = CoroutineScope(Dispatchers.Unconfined),
             io = Dispatchers.Unconfined,
         )
     }
 
-    private fun show(editing: Boolean = false) {
-        val vm = viewModel()
+    private fun show(editing: Boolean = false, lockedNotes: Boolean = false) {
+        val vm = viewModel(lockedNotes)
         val home = homeState(cairoTime(10, 22), withLocation = true)
         compose.setContent {
             Themed(settings) {
@@ -166,6 +187,16 @@ class SmartToolsScreenshotTest {
     fun smart_tools_english() {
         show()
         shot("smart_tools_en")
+    }
+
+    /**
+     * A locked app's widget: NOOR's lock card stands in its place, so nothing the app draws shows
+     * until the app is opened through the lock.
+     */
+    @Test
+    fun smart_tools_locked_app_widget() {
+        show(lockedNotes = true)
+        shot("smart_tools_locked_ar")
     }
 
     /** Arranging: remove badges, a halo on each widget, add and Done at the top. */

@@ -46,7 +46,7 @@ import com.noor.launcher.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
-/** What the lock screen opens once unlocked: an app, or one of its shortcuts. */
+/** What the lock screen opens once unlocked: an app, one of its shortcuts, or something in it. */
 internal sealed interface UnlockRequest {
     val packageName: String
     val userSerial: Long
@@ -64,9 +64,19 @@ internal sealed interface UnlockRequest {
         override val bounds: Rect?,
     ) : UnlockRequest
 
+    /** A contact, a file or a page that opens in [packageName], a locked app. */
+    data class Content(val target: Intent, override val packageName: String) : UnlockRequest {
+        override val userSerial: Long get() = 0L
+        override val bounds: Rect? get() = null
+    }
+
     companion object {
         fun from(intent: Intent?): UnlockRequest? {
             intent ?: return null
+            IntentCompat.getParcelableExtra(intent, NoorScreens.EXTRA_UNLOCK_INTENT, Intent::class.java)?.let { target ->
+                val pkg = intent.getStringExtra(NoorScreens.EXTRA_UNLOCK_INTENT_PACKAGE) ?: return null
+                return Content(target, pkg)
+            }
             val bounds = IntentCompat.getParcelableExtra(intent, NoorScreens.EXTRA_UNLOCK_BOUNDS, Rect::class.java)
             AppKey.unflatten(intent.getStringExtra(NoorScreens.EXTRA_UNLOCK_APP))?.let { return App(it, bounds) }
             val pkg = intent.getStringExtra(NoorScreens.EXTRA_UNLOCK_SHORTCUT_PACKAGE) ?: return null
@@ -159,6 +169,7 @@ class UnlockActivity : ComponentActivity() {
                 AppShortcut(asked.packageName, asked.id, asked.userSerial, activity = null, shortLabel = "", longLabel = null),
                 asked.bounds,
             )
+            is UnlockRequest.Content -> appActions.open(asked.target)
         }
         finishAndRemoveTask()
     }
@@ -178,5 +189,6 @@ class UnlockActivity : ComponentActivity() {
         is UnlockRequest.App -> asked.key
         is UnlockRequest.Shortcut ->
             apps.catalog.value.apps.firstOrNull { it.packageName == asked.packageName && it.key.userSerial == asked.userSerial }?.key
+        is UnlockRequest.Content -> apps.catalog.value.apps.firstOrNull { it.packageName == asked.packageName }?.key
     }
 }

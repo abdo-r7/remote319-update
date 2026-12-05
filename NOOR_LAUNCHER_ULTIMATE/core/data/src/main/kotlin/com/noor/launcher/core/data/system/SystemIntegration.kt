@@ -9,6 +9,7 @@ import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.AlarmClock
 import android.provider.MediaStore
@@ -108,6 +109,13 @@ class PackageManagerDefaultAppsResolver @Inject constructor(
 interface AppActions {
     /** Starts the app's main activity; [options] carries the launch animation. */
     fun launch(key: AppKey, sourceBounds: Rect? = null, options: Bundle? = null): Boolean
+
+    /**
+     * Opens [intent] in the app that handles it (a contact in the dialer, a file in its viewer, the
+     * clock's alarms), behind NOOR's lock when that app is locked, as [launch] does. False if
+     * nothing could open it.
+     */
+    fun open(intent: Intent, options: Bundle? = null): Boolean
     fun openAppInfo(key: AppKey, sourceBounds: Rect? = null): Boolean
     fun canUninstall(app: LauncherApp): Boolean
 
@@ -149,6 +157,41 @@ class LauncherAppActions @Inject constructor(
         }
     }
 
+    override fun open(intent: Intent, options: Bundle?): Boolean {
+        val target = Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val handler = handlerOf(target)
+        if (handler != null && lock.isLocked(LockTarget.App(handler))) {
+            return askFirst(NoorScreens.unlockIntent(context, target, handler))
+        }
+        return try {
+            context.startActivity(target, options)
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+
+    /**
+     * The one app [intent] will open in, or null when Android will ask which (no app is the
+     * default) or none can. When Android asks, the app the owner picks there opens as Android
+     * opens it, which docs/FEATURES.md section 9 says.
+     */
+    private fun handlerOf(intent: Intent): String? {
+        intent.component?.let { return it.packageName }
+        intent.`package`?.let { return it }
+        val info = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.resolveActivity(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
+            } else {
+                @Suppress("DEPRECATION") context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            }
+        }.getOrNull()?.activityInfo ?: return null
+        val chooser = info.packageName == "android" || info.packageName == INTENT_RESOLVER || info.name.contains("Resolver")
+        return info.packageName.takeUnless { chooser }
+    }
+
     override fun openAppInfo(key: AppKey, sourceBounds: Rect?): Boolean {
         val user = apps.userHandle(key.userSerial) ?: return false
         return runCatching {
@@ -163,5 +206,10 @@ class LauncherAppActions @Inject constructor(
         return Intent(Intent.ACTION_DELETE, Uri.fromParts("package", key.packageName, null))
             .putExtra(Intent.EXTRA_USER, user)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    private companion object {
+        /** Android 14+'s "open with" chooser, in a module of its own. */
+        const val INTENT_RESOLVER = "com.android.intentresolver"
     }
 }

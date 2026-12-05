@@ -92,6 +92,10 @@ object NoorScreens {
     /** Where the tapped icon was, for the app's opening animation. */
     const val EXTRA_UNLOCK_BOUNDS = "com.noor.launcher.extra.UNLOCK_BOUNDS"
 
+    /** Something to open in a locked app once unlocked (a contact, a file), and that app. */
+    const val EXTRA_UNLOCK_INTENT = "com.noor.launcher.extra.UNLOCK_INTENT"
+    const val EXTRA_UNLOCK_INTENT_PACKAGE = "com.noor.launcher.extra.UNLOCK_INTENT_PACKAGE"
+
     /** NOOR's lock screen for a locked app, in a task of its own that leaves no trace in Recents. */
     fun unlockApp(context: Context, key: AppKey, bounds: Rect?): Intent =
         unlock(context).putExtra(EXTRA_UNLOCK_APP, key.flatten()).putExtra(EXTRA_UNLOCK_BOUNDS, bounds)
@@ -103,6 +107,13 @@ object NoorScreens {
             .putExtra(EXTRA_UNLOCK_SHORTCUT_ID, shortcut.id)
             .putExtra(EXTRA_UNLOCK_SHORTCUT_USER, shortcut.userSerial)
             .putExtra(EXTRA_UNLOCK_BOUNDS, bounds)
+
+    /**
+     * NOOR's lock screen for [target], which opens in [packageName], a locked app. The lock
+     * screen isn't exported, so only NOOR can hand it something to open.
+     */
+    fun unlockIntent(context: Context, target: Intent, packageName: String): Intent =
+        unlock(context).putExtra(EXTRA_UNLOCK_INTENT, target).putExtra(EXTRA_UNLOCK_INTENT_PACKAGE, packageName)
 
     /** The lock screen fades in over whatever NOOR showed. */
     fun unlockAnimation(context: Context): Bundle =

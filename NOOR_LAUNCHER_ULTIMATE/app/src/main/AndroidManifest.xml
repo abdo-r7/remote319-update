@@ -42,8 +42,13 @@
     <!-- Control Center: brightness and rotation lock, once the user allows "Modify system settings"
          on Android's own page. Without it those controls open that page. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- NOOR's lock (Phase 9): Android's own fingerprint and screen-lock prompt (BiometricPrompt),
+         and whether the phone has a fingerprint to offer. Granted at install; NOOR never sees a
+         fingerprint, only Android's yes or no. Without it Android refuses the prompt outright. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
 
     <!-- Android 11+ package visibility: NOOR only needs to see apps that can be launched and

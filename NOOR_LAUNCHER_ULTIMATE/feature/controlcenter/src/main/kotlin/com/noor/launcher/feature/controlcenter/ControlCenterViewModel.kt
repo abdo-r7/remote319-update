@@ -28,6 +28,7 @@ import com.noor.launcher.core.data.system.AppActions
 import com.noor.launcher.core.data.system.DefaultAppsResolver
 import com.noor.launcher.core.data.system.GestureService
 import com.noor.launcher.core.data.system.SystemAction
+import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.LauncherApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -57,6 +58,8 @@ data class ControlCenterUiState(
     val media: NowPlaying = NowPlaying(),
     /** The name of the app that plays, when NOOR may know it. */
     val mediaApp: String? = null,
+    /** The player as an app in NOOR, so it opens like one: a locked player asks first. */
+    val mediaAppKey: AppKey? = null,
     val prayer: PrayerState = PrayerState.NeedsLocation,
     val quickApps: List<LauncherApp> = emptyList(),
     /** With NOOR's gesture service on, Android's own Quick Settings are one tap away. */
@@ -106,8 +109,8 @@ class ControlCenterViewModel @Inject constructor(
         hidden.hidden,
     ) { chosen, defaults, catalog, hiddenKeys -> QuickApps.resolve(chosen, defaults, catalog, hiddenKeys) }
 
-    private val nowPlaying: Flow<Pair<NowPlaying, String?>> = combine(shows.flatMapLatest { media.nowPlaying }, apps.catalog) { now, catalog ->
-        now to now.appPackage?.let { pkg -> catalog.apps.firstOrNull { it.packageName == pkg }?.label }
+    private val nowPlaying: Flow<Pair<NowPlaying, LauncherApp?>> = combine(shows.flatMapLatest { media.nowPlaying }, apps.catalog) { now, catalog ->
+        now to now.appPackage?.let { pkg -> catalog.apps.firstOrNull { it.packageName == pkg } }
     }
 
     val uiState: StateFlow<ControlCenterUiState> = combine(
@@ -124,7 +127,8 @@ class ControlCenterViewModel @Inject constructor(
             volume = d.volume,
             torch = d.torch,
             media = now,
-            mediaApp = app,
+            mediaApp = app?.label,
+            mediaAppKey = app?.key,
             prayer = prayer,
             quickApps = quick,
             gestureServiceOn = serviceOn,
@@ -170,6 +174,14 @@ class ControlCenterViewModel @Inject constructor(
     fun toggleRotationLock(): Boolean = controls.setRotationLocked(!uiState.value.switches.rotationLocked)
 
     fun media(command: MediaCommand): Boolean = media.send(command)
+
+    /**
+     * Opens the player as the app it is in NOOR, through NOOR's lock like any app; false if it
+     * couldn't. Null when the player isn't one of NOOR's apps (it can't be locked then): the caller
+     * opens [playerIntent] instead. Never falls back to it for an app NOOR knows, or a locked
+     * player would open without asking.
+     */
+    fun launchPlayer(bounds: Rect?, options: Bundle?): Boolean? = uiState.value.mediaAppKey?.let { appActions.launch(it, bounds, options) }
 
     fun playerIntent(): Intent? = media.playerIntent()
 

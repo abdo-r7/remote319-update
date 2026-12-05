@@ -171,7 +171,8 @@ fun AppLibraryRoute(
             }
             is SearchTarget.Activity -> {
                 viewModel.recordQuery()
-                if (context.startSafely(target.intent)) {
+                // Through NOOR's lock: a contact's call in a locked dialer asks first, as the dialer would.
+                if (viewModel.open(target.intent)) {
                     onClose()
                 } else {
                     Toast.makeText(context, context.getString(R.string.search_open_failed), Toast.LENGTH_SHORT).show()
@@ -223,7 +224,7 @@ fun AppLibraryRoute(
         },
         onWebSearch = { q ->
             viewModel.recordQuery()
-            if (context.startSafely(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q))) onClose()
+            if (viewModel.open(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q))) onClose()
         },
         onDeleteHistory = viewModel::deleteHistory,
         onClose = onClose,

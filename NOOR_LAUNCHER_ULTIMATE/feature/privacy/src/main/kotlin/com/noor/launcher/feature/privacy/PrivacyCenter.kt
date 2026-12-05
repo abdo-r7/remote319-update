@@ -204,7 +204,7 @@ fun PrivacyRoute(
                     }
                     // Setting a new PIN is as protected as the page it comes from.
                     PrivacyPage.PinSetup -> Gate(LockTarget.LockPage, R.string.gate_lock_title, R.string.gate_prompt_lock) { _ ->
-                        PinSetupPage(onSave = viewModel::savePin)
+                        PinSetupPage(phoneLock = state.device.screenLock, onSave = viewModel::savePin)
                     }
                 }
             }

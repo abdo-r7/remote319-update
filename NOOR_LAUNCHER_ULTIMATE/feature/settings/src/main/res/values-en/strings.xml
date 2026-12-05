@@ -10,7 +10,7 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_home">Home screen</string>
     <string name="settings_prayer">Prayer times &amp; calendar</string>
-    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy">Privacy &amp; Security</string>
     <string name="settings_privacy_sub">App lock, hidden apps, permissions, what is kept</string>
     <string name="settings_app_lock">App lock</string>
     <string name="settings_permissions">NOOR\'s permissions</string>

@@ -112,7 +112,8 @@
     <string name="pin_use_six">Six-digit PIN</string>
     <string name="pin_saved">NOOR PIN saved.</string>
     <string name="pin_removed">NOOR PIN removed; the lock is the phone\'s again.</string>
-    <string name="pin_note">The PIN itself is never kept: only an encrypted fingerprint of it that works on this phone alone. If you forget it, unlock with the phone\'s lock and change it.</string>
+    <string name="pin_note">The PIN itself is never kept, only a scrambled trace of it that works on this phone alone. If you forget it, unlock with the phone\'s lock and change it.</string>
+    <string name="pin_note_no_phone_lock">The PIN itself is never kept, only a scrambled trace of it that works on this phone alone. Your phone has no screen lock, so a forgotten PIN can only be cleared by erasing NOOR\'s data in Android\'s settings.</string>
 
     <!-- The lock screen -->
     <string name="unlock_locked_app">Locked with NOOR\'s lock</string>

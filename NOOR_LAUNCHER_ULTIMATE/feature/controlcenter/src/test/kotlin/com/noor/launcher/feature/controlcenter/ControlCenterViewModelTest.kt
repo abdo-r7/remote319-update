@@ -165,6 +165,24 @@ class ControlCenterViewModelTest {
     }
 
     @Test
+    fun `the player opens as its app, so a locked player asks first`() = runTest {
+        media.now.value = NowPlaying(detailed = true, playing = true, title = "Surah Al-Mulk", appPackage = music.packageName)
+        val vm = viewModel()
+        vm.uiState.test {
+            vm.onShown()
+            awaitUntil { it.mediaAppKey != null }
+            // Through NOOR's app launcher, where the lock stands; never the player's own intent.
+            assertThat(vm.launchPlayer(null, null)).isTrue()
+            assertThat(actions.launched).containsExactly(music.key)
+
+            // A player that isn't one of NOOR's apps can't be locked: the caller opens its intent.
+            media.now.value = NowPlaying(detailed = true, playing = true, title = "Radio", appPackage = "sample.not.installed")
+            awaitUntil { it.media.title == "Radio" && it.mediaAppKey == null }
+            assertThat(vm.launchPlayer(null, null)).isNull()
+        }
+    }
+
+    @Test
     fun `quick apps are the user's own once chosen, and open from the panel`() = runTest {
         val settings = FakeSettingsRepository(NoorSettings(controlCenter = ControlCenterSettings(quickApps = listOf(music.key))))
         val vm = viewModel(settings)

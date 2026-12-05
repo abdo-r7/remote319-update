@@ -1,5 +1,10 @@
 package com.noor.launcher.feature.widgets
 
+import com.noor.launcher.core.model.LockTarget
+import com.noor.launcher.core.data.security.AppLock
+import com.noor.launcher.core.data.system.AppActions
+import android.provider.AlarmClock
+import android.content.Intent
 import android.app.Activity
 import android.content.ComponentName
 import androidx.compose.runtime.Immutable
@@ -111,6 +116,8 @@ data class AppWidgetInfo(
     val appLabel: String?,
     val spec: AppWidgetSpec?,
     val reconfigurable: Boolean,
+    /** Its app is locked in NOOR: the widget shows NOOR's lock instead of what the app draws. */
+    val locked: Boolean = false,
 )
 
 @Immutable
@@ -159,9 +166,27 @@ class SmartToolsViewModel @Inject constructor(
     private val battery: BatteryStatus,
     private val alarms: NextAlarmSource,
     private val apps: AppsRepository,
+    private val appActions: AppActions,
+    private val lock: AppLock,
     @param:ApplicationScope private val appScope: CoroutineScope,
     @param:IoDispatcher private val io: CoroutineDispatcher,
 ) : ViewModel() {
+
+    /**
+     * A locked app's widget was tapped: its app opens through NOOR's lock, and the widget shows
+     * again while the app stays unlocked.
+     */
+    fun openLocked(widget: SmartWidget.App): Boolean {
+        val pkg = packageOf(widget)
+        val catalog = apps.catalog.value.apps
+        val app = catalog.firstOrNull { it.packageName == pkg && it.key.userSerial == widget.userSerial }
+            ?: catalog.firstOrNull { it.packageName == pkg }
+            ?: return false
+        return appActions.launch(app.key)
+    }
+
+    /** The clock widget's tap: the phone's alarms, behind NOOR's lock if the clock app is locked. */
+    fun openClock(): Boolean = appActions.open(Intent(AlarmClock.ACTION_SHOW_ALARMS))
 
     private val galleryOpen = MutableStateFlow(false)
     private val firstDayOfWeek = MutableStateFlow(WeekFields.of(Locale.getDefault()).firstDayOfWeek)
@@ -214,6 +239,23 @@ class SmartToolsViewModel @Inject constructor(
         .mapLatest { list -> list.associate { it.id to infoOf(it) } }
         .flowOn(io)
 
+    /**
+     * The app widgets whose app is locked right now. Unread counts as locked, so a locked app's
+     * content never shows for a frame.
+     */
+    private val lockedWidgets: Flow<Set<Long>> = tools.widgets
+        .map { list -> list.filterIsInstance<SmartWidget.App>() }
+        .distinctUntilChanged()
+        .flatMapLatest { list ->
+            if (list.isEmpty()) {
+                flowOf(emptySet())
+            } else {
+                combine(list.map { w -> lock.locked(LockTarget.App(packageOf(w))).map { locked -> w.id.takeIf { locked != false } } }) { ids ->
+                    ids.filterNotNull().toSet()
+                }
+            }
+        }
+
     private data class Base(
         val widgets: List<SmartWidget>,
         val appWidgets: Map<Long, AppWidgetInfo>,
@@ -225,7 +267,9 @@ class SmartToolsViewModel @Inject constructor(
 
     private val base: Flow<Base> = combine(
         tools.widgets,
-        appWidgets.onStart { emit(emptyMap()) },
+        combine(appWidgets, lockedWidgets) { info, locked ->
+            info.mapValues { (id, i) -> if (id in locked) i.copy(locked = true) else i }
+        }.onStart { emit(emptyMap()) },
         time.minuteTicks,
         prayerRepository.state,
         settingsRepository.settings,
@@ -384,3 +428,6 @@ class SmartToolsViewModel @Inject constructor(
         const val EVENT_HORIZON_DAYS = 120
     }
 }
+
+/** The package that draws [widget]: the first part of its provider's component name. */
+internal fun packageOf(widget: SmartWidget.App): String = widget.provider.substringBefore('/')

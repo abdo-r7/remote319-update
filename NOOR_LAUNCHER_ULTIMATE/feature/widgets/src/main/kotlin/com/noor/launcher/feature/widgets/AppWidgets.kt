@@ -48,7 +48,9 @@ import kotlin.math.roundToInt
 /**
  * Another app's widget, drawn by its app through Android (RemoteViews in an AppWidgetHostView).
  * NOOR tells it the space it has, rounds its corners like NOOR's own, and shows its own card when
- * the widget is gone. While arranging ([interactive] false) the widget takes no touches.
+ * the widget is gone. While arranging ([interactive] false) the widget takes no touches. When its
+ * app is locked in NOOR, NOOR's lock card stands in its place: nothing the app draws shows, and
+ * a tap ([onOpenLocked]) opens the app through the lock.
  */
 @Composable
 internal fun AppWidgetCard(
@@ -59,7 +61,12 @@ internal fun AppWidgetCard(
     heightDp: Float,
     interactive: Boolean,
     modifier: Modifier = Modifier,
+    onOpenLocked: () -> Unit = {},
 ) {
+    if (info?.locked == true) {
+        LockedWidget(info.appLabel ?: info.label, onOpen = onOpenLocked.takeIf { interactive }, modifier = modifier)
+        return
+    }
     val context = LocalContext.current
     val view = remember(widget.appWidgetId, host) { host.createView(context, widget.appWidgetId) }
     if (view == null) {
@@ -85,6 +92,29 @@ internal fun AppWidgetCard(
             modifier = Modifier.fillMaxSize(),
         )
         if (!interactive) Box(Modifier.matchParentSize().pointerInput(Unit) { })
+    }
+}
+
+/** A locked app's widget: NOOR's lock in its place, and a tap opens the app through the lock. */
+@Composable
+internal fun LockedWidget(appLabel: String?, onOpen: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val colors = Noor.colors
+    val title = stringResource(R.string.tools_locked)
+    val open = stringResource(R.string.tools_locked_open)
+    WidgetSurface(
+        modifier,
+        islamic = false,
+        description = listOfNotNull(appLabel, title).joinToString(". "),
+        onClick = onOpen,
+        clickLabel = open,
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Icon(NoorIcons.Lock, contentDescription = null, tint = colors.accentGlow, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.weight(1f))
+            if (appLabel != null) Text(appLabel, style = Noor.type.titleSmall, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = Noor.type.caption, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (onOpen != null) Text(open, style = Noor.type.caption, color = colors.accentGlow, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

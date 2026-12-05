@@ -97,6 +97,8 @@ internal class SmartToolsCallbacks(
     val onMenu: (SmartWidget) -> Unit,
     val onRemove: (SmartWidget) -> Unit,
     val onReorder: (List<Long>) -> Unit,
+    /** A locked app's widget was tapped: its app, through NOOR's lock. */
+    val onOpenLocked: (SmartWidget.App) -> Unit = {},
 )
 
 internal val NoorWidgetKind.nameRes: Int
@@ -242,7 +244,15 @@ internal fun SmartToolsScreen(
                     ) { widget, w, h ->
                         when (widget) {
                             is SmartWidget.Noor -> NoorWidget(widget.kind, widget.size, state, actions.takeIf { !editing })
-                            is SmartWidget.App -> AppWidgetCard(widget, state.appWidgets[widget.id], host, w, h, interactive = !editing)
+                            is SmartWidget.App -> AppWidgetCard(
+                                widget,
+                                state.appWidgets[widget.id],
+                                host,
+                                w,
+                                h,
+                                interactive = !editing,
+                                onOpenLocked = { callbacks.onOpenLocked(widget) },
+                            )
                         }
                     }
                 }

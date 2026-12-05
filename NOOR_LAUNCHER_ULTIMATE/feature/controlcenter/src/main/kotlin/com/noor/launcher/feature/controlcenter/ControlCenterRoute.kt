@@ -117,8 +117,9 @@ fun ControlCenterRoute(
             viewModel.media(command)
         },
         onOpenPlayer = {
-            val player = viewModel.playerIntent()
-            if (player != null && context.startSafely(player)) onClose()
+            // As an app first, so a locked player asks; a player outside NOOR's apps by its own intent.
+            val opened = viewModel.launchPlayer(null, null) ?: viewModel.playerIntent()?.let { context.startSafely(it) } ?: false
+            if (opened) onClose()
         },
         onMediaAccess = { onOpenSettings(ControlCenterDestinations.SETTINGS_CONTROL_CENTER) },
         onPrayer = {

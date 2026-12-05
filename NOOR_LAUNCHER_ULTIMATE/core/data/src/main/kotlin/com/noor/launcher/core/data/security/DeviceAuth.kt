@@ -42,12 +42,16 @@ class AndroidDeviceAuth @Inject constructor(
     override fun state(): DeviceAuthState {
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         val manager = context.getSystemService(BiometricManager::class.java)
-        val code = when {
-            manager == null -> BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
-                manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-            else -> @Suppress("DEPRECATION") manager.canAuthenticate()
-        }
+        // Android answers only with USE_BIOMETRIC (in NOOR's manifest); should a build refuse
+        // anyway, the fingerprint is "unavailable", never a crash.
+        val code = runCatching {
+            when {
+                manager == null -> BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
+                    manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                else -> @Suppress("DEPRECATION") manager.canAuthenticate()
+            }
+        }.getOrDefault(BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE)
         val biometrics = when (code) {
             BiometricManager.BIOMETRIC_SUCCESS -> Biometrics.READY
             BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> Biometrics.NOT_ENROLLED

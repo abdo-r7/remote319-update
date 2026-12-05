@@ -50,6 +50,9 @@ class PermissionsGuardTest {
             "android.permission.BLUETOOTH",
             // ...and brightness and rotation, once the user allows it on Android's own page.
             "android.permission.WRITE_SETTINGS",
+            // NOOR's lock: Android's own fingerprint and screen-lock prompt. Without it Android
+            // refuses the prompt, so the lock depends on it being here.
+            "android.permission.USE_BIOMETRIC",
         )
         // What NOOR says on its own screens: no storage, no background location, no service but a
         // ringing alarm's, and Do Not Disturb left as the user set it.
@@ -72,6 +75,8 @@ class PermissionsGuardTest {
             "android.permission.CAMERA",
             "android.permission.MEDIA_CONTENT_CONTROL",
             "android.permission.WRITE_SECURE_SETTINGS",
+            // The lock asks Android's prompt; it reads no fingerprint itself, and the old API is gone.
+            "android.permission.USE_FINGERPRINT",
         )
         // Bluetooth's state needs a permission on Android 10 and 11 only.
         assertThat(maxSdk("android.permission.BLUETOOTH")).isEqualTo("30")

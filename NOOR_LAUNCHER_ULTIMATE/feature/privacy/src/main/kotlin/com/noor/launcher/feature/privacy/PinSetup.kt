@@ -62,10 +62,11 @@ private class PinEntry {
 
 /**
  * A new NOOR PIN: typed, then typed again. A PIN anyone would try first (one digit throughout, a
- * straight run) is refused. [onSave] stores it; the page closes once it is saved.
+ * straight run) is refused. [onSave] stores it; the page closes once it is saved. Without a
+ * [phoneLock] nothing can open NOOR's lock if the PIN is forgotten, and the page says so first.
  */
 @Composable
-internal fun PinSetupPage(onSave: (String) -> Boolean) {
+internal fun PinSetupPage(phoneLock: Boolean, onSave: (String) -> Boolean) {
     // Neither a screenshot nor Recents may catch the PIN being chosen.
     SecureWindow()
     val entry = remember { PinEntry() }
@@ -148,7 +149,7 @@ internal fun PinSetupPage(onSave: (String) -> Boolean) {
                 }
             }
             Text(
-                stringResource(R.string.pin_note),
+                stringResource(if (phoneLock) R.string.pin_note else R.string.pin_note_no_phone_lock),
                 style = Noor.type.caption,
                 color = Noor.colors.textTertiary,
                 textAlign = TextAlign.Center,

@@ -229,6 +229,9 @@ class AppLibraryViewModel @Inject constructor(
         appActions.openAppInfo(app.key)
     }
 
+    /** Opens a result in another app (a contact, a file, a phone setting), behind NOOR's lock if that app is locked. */
+    fun open(intent: Intent): Boolean = appActions.open(intent)
+
     fun canUninstall(app: LauncherApp) = appActions.canUninstall(app)
     fun uninstallIntent(app: LauncherApp): Intent? = appActions.uninstallIntent(app.key)
 

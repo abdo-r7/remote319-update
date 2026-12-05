@@ -127,4 +127,6 @@
     <string name="gallery_consent_note">يطلب أندرويد إذنك في المرة الأولى التي تضيف فيها أداة تطبيق.</string>
     <string name="gallery_weather_note">لا يعرض نور طقسًا من عنده: أضف أداة تطبيق الطقس الذي تثق به.</string>
     <string name="gallery_preview">معاينة %1$s</string>
+    <string name="tools_locked">مقفل بقفل نور</string>
+    <string name="tools_locked_open">المس للفتح</string>
 </resources>

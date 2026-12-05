@@ -119,4 +119,6 @@
     <string name="gallery_consent_note">Android asks for your permission the first time you add an app\'s widget.</string>
     <string name="gallery_weather_note">NOOR shows no weather of its own: add the widget of a weather app you trust.</string>
     <string name="gallery_preview">Preview of %1$s</string>
+    <string name="tools_locked">Locked with NOOR\'s lock</string>
+    <string name="tools_locked_open">Tap to open</string>
 </resources>

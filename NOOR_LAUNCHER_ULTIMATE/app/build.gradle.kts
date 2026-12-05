@@ -35,8 +35,8 @@ android {
 
     defaultConfig {
         applicationId = "com.noor.launcher"
-        versionCode = 10_009
-        versionName = "1.0.0-alpha09"
+        versionCode = 10_010
+        versionName = "1.0.0-alpha10"
         vectorDrawables.useSupportLibrary = false
     }
 

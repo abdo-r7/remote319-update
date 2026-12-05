@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Build
-import android.provider.AlarmClock
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
@@ -116,7 +115,7 @@ fun SmartToolsRoute(
             openIslamic = onOpenIslamic,
             openSettings = onOpenSettings,
             openNoorAi = onOpenNoorAi,
-            openClock = { context.startFirst(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
+            openClock = { viewModel.openClock() },
             openBatteryUsage = { context.startFirst(Intent(Intent.ACTION_POWER_USAGE_SUMMARY), Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
             tapTasbih = {
                 val tick = viewModel.tapTasbih()
@@ -132,6 +131,7 @@ fun SmartToolsRoute(
         onMenu = { menuFor = it.id },
         onRemove = { removing = it.id },
         onReorder = viewModel::reorder,
+        onOpenLocked = { widget -> if (viewModel.openLocked(widget)) onClose() },
     )
 
     BoxWithConstraints(modifier) {

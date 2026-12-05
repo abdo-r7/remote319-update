@@ -328,6 +328,12 @@ class FakeAppActions(var launchSucceeds: Boolean = true) : com.noor.launcher.cor
         if (launchSucceeds) launched += key
         return launchSucceeds
     }
+    /** What [open] was asked to open, in order. */
+    val opened = mutableListOf<android.content.Intent>()
+    override fun open(intent: android.content.Intent, options: android.os.Bundle?): Boolean {
+        if (launchSucceeds) opened += intent
+        return launchSucceeds
+    }
     override fun openAppInfo(key: AppKey, sourceBounds: android.graphics.Rect?): Boolean { infoOpened += key; return true }
     override fun canUninstall(app: LauncherApp): Boolean = !app.isSystemApp
     override fun uninstallIntent(key: AppKey): android.content.Intent? = null
