@@ -281,3 +281,104 @@ A screen is not complete because it looks attractive in one screenshot. It is co
 
 **Release label proposal:** NOOR 2.0 — Luminous Quiet  
 **Do not change applicationId, signing identity, database schema, backup format or user data migrations as part of a visual-only redesign.**
+
+---
+
+## 10. Implementation status — NOOR 2.0.0
+
+Implemented on 5 December 2026 in the existing source tree, on top of NOOR 1.1.0 (the 1.0.0 baseline above plus
+the 1.1.0 interface release), in the five passes of §8. Every change, its reason and its files are listed in
+[NOOR_2_CHANGELOG.md](NOOR_2_CHANGELOG.md); the automated results are in [TEST_REPORT.md](TEST_REPORT.md).
+
+**Key:** ✅ done in 2.0.0 · ◐ already met before 2.0, kept as it was · ⏳ needs the physical phone · ✗ not done, with
+the reason.
+
+**Device status, stated once and plainly:** nothing in this release has been run on the Infinix HOT 60 Pro. The build
+environment has no emulator (no KVM) and no phone was connected. Everything marked ✅ is verified by automated tests
+and by reviewing the Robolectric screenshots, not on the device.
+
+### 10.1 The seven audit findings (§1)
+
+| # | Finding | Status | What was done |
+|---|---|---|---|
+| 1 | Home too card-dense | ✅ | One prayer hero card instead of stacked panels; suggestions without a card; the date as one line under the clock |
+| 2 | Weak hierarchy | ✅ | The clock leads, then the dates, then the one card (§4A) |
+| 3 | Icons louder than labels | ✗ | NOOR draws each app's own icon as Android supplies it, in the shape the user chose; there is no NOOR backplate to quieten. Themed (monochrome) icons would need a new setting and touch the backup format, which this release may not change. Future work |
+| 4 | Secondary screens look alike | ✅ | Islamic Center: gold and the star, only for what is sacred. Privacy: the accent shield. Spaces (driving hero) and Settings (grouped lists) already had their own faces ◐ |
+| 5 | Control Center busy | ✅ | Three groups, one round toggle shape, handoff arrows kept (§4F) |
+| 6 | AI identity | ✅ | Smaller orb that is still when idle; calm messages; one floating composer (§4E) |
+| 7 | Dock as separate tiles | ✅ | `NoorDock`: one floating capsule, one quiet surface (§5) |
+
+### 10.2 Design language (§3)
+
+| Rule | Status | Note |
+|---|---|---|
+| Palette and `Noor.colors` kept, no raw colours | ✅ | Enforced by `DesignTokenGuardTest`. Two tokens added with a real use: `track`, `numberSmall` |
+| Gold only for prayer, Quran, Qibla, sacred moments | ✅ | Hub tools, Privacy badges and the timeline's past prayers moved off gold |
+| Thin top-lit edge only on floating surfaces | ✅ | `glass(floating = true)`: dock, home search pill, AI composer |
+| Hero 30–34 dp, cards 24–28 dp, controls 16–20 dp | ✅ | Existing radii: prayer hero 32 dp (`extraLarge`), cards 24 dp (`large`), controls 18 dp (`medium`) |
+| No RenderEffect / backdrop blur | ✅ | None in the code (glass is tonal) |
+| Titles `headline`, not oversized | ✅ | `largeTitle` (32/44) removed; `NoorTopBar` uses `headline` |
+| Tabular figures for data | ✅ | `numberSmall` for the timeline times |
+| No essential information in caption size | ✅ | Adhkar hint and source moved to `label` |
+| Quran on Amiri Quran only | ◐ | Unchanged |
+| Transitions 180–240 ms, fade + 8–12 dp | ✅ | `pageEnter` 220 ms / `pageExit` 180 ms, 10 dp drift |
+| Press 90–120 ms to 0.98 | ✅ | `press()` 100 ms, 0.98 |
+| No infinite decorative animation | ✅ | `pulse()` removed; idle orb, edit rings and widget halo are still. The star twinkle of the dynamic sky remains an opt-in setting, **off by default**, and stops with Reduce Motion or Battery Saver ◐ |
+| Reduce Motion, animator scale, power save | ✅ | Every new motion reads `Noor.motion`, which snaps in all three |
+
+### 10.3 Screens (§4) and dock (§5)
+
+| Spec | Status | Note |
+|---|---|---|
+| A. Today | ✅ | Clock, one date line (never broken mid-date), prayer hero with a five-prayer timeline whose fill comes only from real prayer times, place and method as metadata, up to four suggestions without a card. The greeting row (A.1) was **not added**: the spec allows it only with a reliable need and a real destination, and the search pill holds that place |
+| B. App pages | ◐ | Grid, labels, folders, drag and drop and menus unchanged; edit state already steady. Icon backplates: see finding 3 |
+| C. Library & Search | ✅ | Search dominant; one chip row (views + categories) with a clear selected state; results grouped by source; empty state teaches the next step ◐; normalisation and permission-on-demand unchanged |
+| D. Islamic Center | ✅ | Gold only for sacred tools and the active prayer; calmest Quran page; adhkar hierarchy and totals. Tasbih, Qibla (calibration notice) and the night screen already met the spec ◐ |
+| E. NOOR AI | ✅ | All seven bullets; consent, key, cloud opt-in and tap-to-listen unchanged |
+| F. Control Center | ✅ | Three groups, consistent toggles, handoff indicators, no setting shown as changed when only a panel opened, tile count unchanged |
+| G. Spaces | ◐ | Already one title, one explanation and a few real actions per space; driving targets large. Not reworked |
+| H. Privacy & Settings | ✅ / ◐ | Privacy given its own identity; real permission state and every explanation unchanged. Settings already grouped and scannable, with backup preview and confirmation ◐ |
+| §5 Dock | ✅ | One floating pill; 52 dp icons in every slot; library button kept; drop state is a tonal lift **and** a mark (not colour alone); no per-icon neon; persisted layout untouched. Landscape was not re-checked ⏳ |
+
+### 10.4 Performance (§6) and accessibility (§7)
+
+| Gate | Status | Evidence |
+|---|---|---|
+| No blur, shaders, particles, large bitmaps | ✅ | Code review; no new drawable or bitmap |
+| Clock ticks stay local | ◐ | Unchanged structure |
+| Stable keys in lazy lists | ✅ | The new chip row is keyed like every other list |
+| Measured cold/warm start, scroll, gestures, memory, battery | ⏳ | Not measured: no device. No performance claim is made |
+| RTL and LTR | ✅ | Arabic and English screenshots of every redesigned screen |
+| Arabic numerals and locale | ✅ | Unchanged formatting (`NoorFormat`); English and Arabic shots |
+| TalkBack labels and order | ✅ automated / ⏳ by ear | Semantics tests (merged prayer card, radio chips, switch vs button toggles) |
+| 48 dp touch targets | ✅ | Chips, toggles and dock checked by the touch-target tests |
+| Contrast | ✅ | `ContrastTest`, including the new timeline marks on the prayer card in all four schemes |
+| Font scale 200% and display size | ✅ | Timeline lists the prayers one per row when they do not fit; 130%/200% and 360 dp shots |
+| No state by colour alone | ✅ | Timeline: dot, ring or haloed dot; chips: fill plus selected state for TalkBack; dock: lift plus mark |
+
+### 10.5 Plan (§8) and definition of done (§9)
+
+| Item | Status |
+|---|---|
+| Passes 1–4 | ✅ built and tested one by one before the next began (commits `d119cc4`, `3c75338`) |
+| Pass 5: unit, UI, accessibility, contrast, lint, screenshot verification | ✅ one full run from scratch (`--rerun-tasks`), see [TEST_REPORT.md](TEST_REPORT.md) |
+| Pass 5: debug and release APKs | ✅ signed with the same keys as every earlier version |
+| Pass 5: install on the phone; launcher role, reboot, XOS battery, notifications, exact alarms, widgets, system panels, TalkBack, backup/restore; real measurements | ⏳ [TESTING.md §3.20](TESTING.md#320-نور-20--luminous-quiet) |
+| Every visible control performs a real action | ✅ No new control without an action; the Control Center's handoffs are marked |
+| Saved arrangements preserved | ✅ No change to Room (schema 3), DataStore keys or the backup format |
+| No religious text changed | ✅ The bundled Quran and adhkar files are untouched and still pass their checksum tests |
+| No new permission, network request, analytics or service | ✅ Compared from the built release APK |
+| Device validation documented apart from automated results | ✅ This section, TEST_REPORT §5–§7 and TESTING §3.20 |
+
+### 10.6 Deviations and decisions
+
+- **Spec over 1.1.0 where they differ:** `headline` page titles instead of 1.1.0's large titles; a 10 dp page drift
+  instead of 1.1.0's slide across a third of the width; press 0.98 instead of 0.97.
+- **Segmented control kept** for the Quran index (three peer views), with its accent thumb, matching the chips' selected
+  state. The App Library moved from it to chips, because its categories joined the same row.
+- **Timeline colours:** the first version drew past prayers in a deep gold; on the cyan scheme it measured 2.83–2.96:1
+  against the card (below 3:1), so past prayers use the secondary tone and gold stays with the next prayer alone.
+- **Light theme:** the home, Smart Tools, NOOR AI and the Control Center stay dark in both themes (they sit on NOOR's
+  night sky, as `HomeActivity` already enforces); the App Library and the pages opened from it follow the chosen theme.
+  A light-theme App Library screenshot was added for the new chips.

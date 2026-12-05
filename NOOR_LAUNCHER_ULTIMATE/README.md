@@ -3,11 +3,14 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.1.0 — واجهة بنكهة أبل:** عنوان iOS الكبير الذي ينطوي في الشريط مع التمرير، ولمسة تضيء بهدوء بدل
-التموّج، ومفتاح iOS، وأداة اختيار مقسّمة، ونوافذ تأكيد كتنبيهات iOS، وانتقال واحد بين الصفحات. **وتحتها المراحل
+**الإصدار 2.0.0 — نور 2.0 · Luminous Quiet:** الهدوء بدل الزينة. صفحة "اليوم" تبدأ بالساعة ثم التاريخ في سطر واحد
+ثم بطاقة صلاة واحدة بخط الصلوات الخمس، وشريط سفلي عائم واحد، وصف رقائق في المكتبة، وNOOR AI أهدأ بشريط كتابة واحد،
+ومركز تحكم في ثلاث مجموعات، والذهبي للمقدّس وحده، ولا حركة تتكرر للزينة
+([ما تغيّر](docs/NOOR_2_CHANGELOG.md)، و[قبل وبعد](docs/before-after/)). وقبله 1.1.0: لمسة أبل، ومفتاح iOS، ونوافذ
+تأكيد كتنبيهات iOS. **وتحتها المراحل
 الاثنتا عشرة كلها مبنية ومختبرة آليًا: 1 (Core Launcher) و2 (Design System) و3 (App Library & Search) و4 (Gesture
 Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) و9 (Privacy & Security) و10 (Performance)
-و11 (مساحات نور) و12 (التكامل والإصدار: النسخ الاحتياطي والنقل)، ومعها منبهات الفجر والجمعة والعمل (912 اختبارًا
+و11 (مساحات نور) و12 (التكامل والإصدار: النسخ الاحتياطي والنقل)، ومعها منبهات الفجر والجمعة والعمل (920 اختبارًا
 ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
@@ -132,6 +135,9 @@ Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) و
 | [INSTALL](docs/INSTALL.md) | التثبيت والإعداد الأول |
 | [BACKUP_RESTORE](docs/BACKUP_RESTORE.md) | النسخ الاحتياطي والنقل: ما يحمله ملف النسخة وما لا يحمله أبدًا |
 | [CHANGELOG](docs/CHANGELOG.md) | سجل التغييرات |
+| [NOOR_2_DESIGN_EVOLUTION](docs/NOOR_2_DESIGN_EVOLUTION.md) | اتجاه تصميم نور 2.0 (Luminous Quiet)، وحالة تنفيذه في 2.0.0 (القسم 10) |
+| [NOOR_2_CHANGELOG](docs/NOOR_2_CHANGELOG.md) | كل تغيير في نور 2.0، وسببه، وملفاته |
+| [before-after](docs/before-after/) | لقطات "قبل وبعد" (1.1.0 ← 2.0.0) بالعربية والإنجليزية |
 
 ## المصادر والتراخيص
 
@@ -284,5 +290,15 @@ Version 1.1.0 is a release for the interface, in Apple's manner:
 - settings rows with icons in tinted chips, one page transition across NOOR, and one setting for
   light haptics everywhere.
 
-All 912 automated tests pass. On-device QA is pending. Start with
+Version 2.0.0, "Luminous Quiet", evolves the design rather than adding features: restraint, hierarchy
+and stillness ([what changed](docs/NOOR_2_CHANGELOG.md), [before and after](docs/before-after/)):
+- a Today page led by the clock, the two dates on one line, and one prayer card with a five-prayer
+  timeline filled only from the real prayer times,
+- one floating dock, one chip row in the App Library, a quieter NOOR AI with a single floating
+  composer, and a Control Center in three groups that never shows a setting as changed when Android
+  only opened its page,
+- gold kept for what is sacred, glass without outlines except where it floats, and nothing that moves
+  for decoration.
+
+All 920 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -13,6 +13,10 @@
 > **منذ 1.1.0 (واجهة بنكهة أبل):** عنوان iOS الكبير الذي ينطوي في الشريط مع التمرير، ولمسة تضيء بهدوء بدل
 > تموّج Material، ومفتاح مرسوم كمفتاح iOS، وأداة اختيار مقسّمة، وتنبيهات تأكيد بأسلوب iOS، وانتقال واحد بين
 > الصفحات، وإعداد اهتزاز يسري على نور كلها (القسم 15).
+>
+> **منذ 2.0.0 (Luminous Quiet):** هدوء بدل الزينة: شريط سفلي عائم واحد (`NoorDock`)، ورقائق مدمجة (`NoorChip`)،
+> وزجاج بلا إطار إلا للأسطح العائمة، وعناوين بمقاس `headline`، وانتقال بتلاشٍ وانزياح قصير، ولا حركة تتكرر للزينة،
+> والذهبي للمقدّس وحده (القسم 16).
 
 ## 1. Brand foundation (from the starter project and the Design Book)
 
@@ -79,6 +83,7 @@ palette; they read **semantic** tokens from `Noor.colors` (enforced by `DesignTo
 | `switchTrackOff` | Pearl @ 16 % | Navy @ 10 % | A switch's track while off |
 | `switchThumbRim` | Navy Deep @ 28 % | Slate `#4E5F78` | The ring round an off switch's thumb, so it reads at 3:1 on a light track |
 | `pressHighlight` | Pearl @ 10 % | Navy @ 7 % | The highlight over what the finger presses (§15) |
+| `track` | Pearl @ 16 % | Navy @ 12 % | The empty part of a track: the prayer timeline on the home (§16) |
 | `night` / `nightText` / `nightTextDim` | Black `#000000` / Amber `#C9A46A` / Amber Dim `#9C8156` | the same | The night screen only: true black, so an AMOLED pixel showing it is off, and a dim warm amber with no blue |
 
 With the cyan Islamic accent, `islamic` / `islamicDeep` are Neon Cyan / Electric Blue (dark) and
@@ -151,7 +156,6 @@ so the clock and countdowns don't shift.
 |---|---|---|---|
 | `clock` | 84 / 92 | Light, tnum, −0.02 em | Home clock |
 | `display` | 34 / 44 | Light | Large headings |
-| `largeTitle` | 32 / 44 | SemiBold | A page's large title, before it folds into the bar (§15) |
 | `headline` | 26 / 36 | SemiBold | Page titles |
 | `title` | 20 / 28 | Medium | Sheet titles |
 | `titleSmall` | 17 / 24 | Medium | Card titles, list rows |
@@ -160,6 +164,7 @@ so the clock and countdowns don't shift.
 | `label` | 12 / 16 | Medium | App labels |
 | `caption` | 11 / 15 | Regular | Footnotes |
 | `number` | 22 / 28 | Medium, tnum | Prayer times, counters |
+| `numberSmall` | 13 / 18 | Medium, tnum | Small figures in a row: the prayer timeline's times (§16) |
 | `quran` | 25 / 54 | Amiri Quran | The Quran reader's text |
 | `quranHeading` | 30 / 56 | Amiri Quran | Surah names and the Basmala heading in the reader |
 | `dhikr` | 21 / 44 | Amiri Quran | Adhkar and tasbih phrases |
@@ -202,8 +207,8 @@ Rules that came out of that review:
 | Size | dp |
 |---|---|
 | App icon | 56 (scaled 70–130 % by the user) |
-| Dock icon | 54 |
-| Dock height | 84 |
+| Dock icon | 52 (2.0; was 54) |
+| Dock height | 76 (2.0; was 84) |
 | Touch target (minimum) | 48 |
 | Search bar height | 52 |
 | Glyph | 24 (small 18) |
@@ -247,7 +252,9 @@ Large and lays itself out as well as it can.
    at the bottom,
 3. on the prayer card only, a faint Islamic wash (`islamicDeep` at 8 % at the top, fading to 2 %),
 
-plus a 1 dp gradient hairline border (`glassBorderTop → glassBorderBottom`).
+plus, on **floating** surfaces only (`glass(floating = true)`: the dock, the home search pill and NOOR AI's
+composer), a 1 dp gradient hairline border (`glassBorderTop → glassBorderBottom`). Since 2.0 all other
+glass is tonal, with no outline, so the edge marks what floats.
 
 A `RenderEffect` backdrop blur would re-render every frame and cost battery on a 144 Hz panel.
 Depth comes from layering instead. This follows the brief's rule against heavy effects.
@@ -289,18 +296,22 @@ Screenshot: `app/src/test/screenshots/home_photo_wallpaper_ar.png` (a bright pho
 | `settle` | damping 0.82, medium-low stiffness | Icons gliding to new places while editing |
 | `responsive` | no bounce, medium stiffness | An icon lifting under the finger, or growing over a drop target |
 | `release` | 260 ms, ease-out-quint | The press highlight fading once the finger lifts |
-| `pulse` | 1400 ms loop, reversing | The edit-mode halo |
+| `press` | 100 ms, ease-out-quint | A card or button giving under the finger, to 98 % (2.0) |
+| `pageEnter` / `pageExit` | 220 ms / 180 ms, ease-out-quint | A page arriving in a stack and the page it covers leaving (2.0) |
+
+Since 2.0 there is **no looping spec**: `pulse` (1400 ms, reversing) was removed, and
+`CatalogCompletenessTest` would count a new one and fail, because nothing in NOOR moves for decoration.
 
 **Reduced motion.** Reduce motion turns on when the user sets it, when Battery Saver is on, or when
 system animations are off. Then:
 - every spec becomes an instant snap;
-- the `pulse` loop and the twinkling stars don't run at all;
+- the twinkling stars (an opt-in setting, off by default) don't run at all;
 - edit-mode icons and page turns jump instead of sliding.
 
 Every animation in NOOR names one of these specs. A library default would ignore Reduce motion, so
 `DesignTokenGuardTest` fails on an animation call that doesn't pass one.
 
-Edit mode in NOOR is a soft cyan **halo** around each icon, with a minus badge. It does not use
+Edit mode in NOOR is a soft, steady cyan **halo** around each icon (it pulsed until 2.0), with a minus badge. It does not use
 the jiggling icons of other platforms.
 
 ## 10. Iconography and imagery
@@ -360,16 +371,16 @@ never in the release APK.
   - `NoorTopBar` large, folded and inline;
   - buttons, rows and switches in every state, including disabled, with `ButtonRow` (a row that
     acts where it is, such as "Test key") and `NoorSwitch` on a card, off and on;
-  - `NoorSegmentedControl`;
+  - `NoorSegmentedControl`, and since 2.0 `NoorChip`: chips as one choice of a group and as actions;
   - the pickers the alarms are set with: `NoorTimeWheel` (hours and minutes always left to right, as
     clocks are), `WeekdayPicker`, `StepperRow`, `ChipsRow` and `HoldToConfirmButton`, which acts only
     when held and takes a double tap with TalkBack;
-  - glass on the page and on the home sky;
+  - glass on the page and on the home sky, floating glass, and `NoorDock` at rest and as a drop target;
   - NOOR AI's `NoorOrb` in its four states and `NoorVoiceWave` at three levels, held still;
   - shapes, the page indicator and the empty state (shape tiles are 104 dp tall, so no corner is
     clamped and large, extraLarge and pill look like themselves);
   - spacing, radii and sizes;
-  - every motion curve and the pulse loop, run by the Play button (nothing animates until then,
+  - every motion curve, run by the Play button (nothing animates until then,
     so the page is still while it is read);
   - all 90 icons.
 - **Live controls.** Toggles toggle, choices select, and every button reports its tap.
@@ -456,7 +467,7 @@ The images are in `app/src/test/screenshots/` and `core/designsystem/src/test/sc
 
 **Pages: `NoorPage` and `NoorTopBar`.** Every page of a stack (settings, privacy, the Islamic Center,
 alarms, spaces, NOOR AI) is a `NoorPage`: the bar's row (back at the start, the page's actions at the
-end) with the page's title large under it, in `largeTitle`.
+end) with the page's title under it, in `headline` since 2.0 (`largeTitle`, 32/44, until then).
 - As the content scrolls up, the large title slides up under the row first, and the row's own small
   title fades in over its last stretch, above a hairline. Scrolling back to the top unfolds it.
 - It is never left halfway: once the finger and the fling stop, it settles to the nearer end with
@@ -477,7 +488,8 @@ and `selectable` in place of Material's ripple: a `pressHighlight` wash over wha
 once (even for a tap that lifts in the same frame) and fading with `release`. Keyboard focus shows
 70 % of it and a hovering pointer 50 %, so the control in focus can always be seen. With Reduce motion
 there is no fade, but a tap still shows for 90 ms. Buttons and cards also take `pressScale`: they
-shrink to 97 % under the finger (`quick`) and spring back (`bouncySpring`).
+shrink to 98 % under the finger (`press`, 100 ms; 97 % with `quick` until 2.0) and spring back
+(`bouncySpring`).
 
 **`NoorSwitch`** is drawn, not Material's: a 51 × 31 dp track with a white thumb and a soft shadow.
 The thumb stretches 6 dp while pressed, moves with `responsive` and mirrors in RTL (on is to the left
@@ -487,8 +499,8 @@ touch and TalkBack. Alone, a switch still has a 48 dp target.
 
 **`NoorSegmentedControl`**: a glass pill with an `accent` thumb that slides to the choice
 (`responsive`), mirrored in RTL. Each option is a tab for TalkBack, with its selected state. Choosing
-gives a segment tick. It is used by the App Library (categories, A–Z) and the Quran index (surahs,
-juz', bookmarks).
+gives a segment tick. It is used by the Quran index (surahs, juz', bookmarks). The App Library used it
+until 2.0, when its views joined the category chips (§16).
 
 **Rows.** `RowIcon` draws a row's icon on a 34 dp chip of its own tint at 16 %, as iOS settings do.
 In a `GlassGroup` whose rows lead with icons, `GroupDivider` starts after the icon rather than at the
@@ -500,8 +512,9 @@ the way out at the start in `accentGlow` and the destructive answer in `danger`.
 too long to share the width, they stack, with the way out last. Each answer is at least 52 dp tall.
 
 **Page transitions.** `NoorMotion.pagePush(forward, rtl)` is the one move between the pages of a
-stack: the new page comes in from the end side by a third of the width and fades in, while the page
-it covers drifts back an eighth and fades out. Going back plays it the other way, and RTL mirrors it.
+stack. Since 2.0 the new page fades in while drifting 10 dp (`PageShift`) from the end side
+(`pageEnter`), and the page it covers fades out drifting the other way (`pageExit`); until then it slid in
+by a third of the width. Going back plays it the other way, and RTL mirrors it.
 Each page keeps its scroll position when you return to it (`rememberSaveableStateHolder`).
 
 **Haptics.** The app's root replaces `LocalHapticFeedback` with a silent one while
@@ -509,3 +522,43 @@ Settings → Gestures → Haptic feedback is off, so every tick in NOOR (gesture
 switches, segments, the time wheel) follows that one setting. The alarm's ring screen is outside it:
 an alarm's vibration has its own setting.
 
+## 16. Luminous Quiet (2.0.0)
+
+Restraint, hierarchy and stillness, from [NOOR_2_DESIGN_EVOLUTION.md](NOOR_2_DESIGN_EVOLUTION.md). Nothing new
+blurs, glows for decoration or loops.
+
+**`NoorDock`**: the home's dock as one floating capsule, a single quiet surface with the top-lit edge.
+Its one state is `active` (something dragged over it would drop in): the capsule lifts a tone and a
+28 × 3 dp mark lights at its top edge, so the state shows in shape as well as colour. The home screen
+lays out the slots inside it; persistence, drag and drop and folders are unchanged.
+
+**`NoorChip`**: a compact pill. With `selected` it is one choice of a group: the chosen chip is filled
+with `accent`, and TalkBack hears a radio button and its state (put the chips in a `selectableGroup`).
+Without it, it is an action such as a suggested question, with an optional icon in `accentGlow`. The
+touch area is 48 dp tall around a 34 dp pill, so a row of chips stays light. `ChipsRow`, the App
+Library's views and categories, and NOOR AI's suggestions use it.
+
+**Floating glass.** See §7: only floating surfaces keep the hairline edge.
+
+**Titles and type.** Page titles are `headline` (the `largeTitle` token is gone); `numberSmall` sets the
+small tabular figures of the prayer timeline.
+
+**Motion.** Press 0.98 over `press` (100 ms); pages fade with a 10 dp drift (`pageEnter` 220 ms,
+`pageExit` 180 ms); no looping spec. NOOR AI's orb turns only while listening, thinking or writing; the
+edit-mode rings and the widget halo are steady. All of it snaps with Reduce motion.
+
+**The prayer timeline** (home, on the prayer card): five marks on a `track` line. A prayer that has come
+is a small solid dot in `textSecondary`, one to come is a ring in `textTertiary`, and the next is larger,
+solid `islamic` with a soft halo: gold for the next prayer alone. The filled part of the line is the
+exact share of time from the last prayer to the next, computed from the day's times; nothing is filled
+before Fajr or on tomorrow's timetable. When the five names and times don't fit side by side (large
+text, narrow screen) the timeline becomes a list, one prayer per row, with the same marks.
+`ContrastTest` measures the three marks against the prayer card at 3:1.
+
+**Gold.** `islamic` is for what is sacred and for the prayer at hand: the Quran, adhkar, prayer times,
+Qibla and the next prayer. Tools (tasbih, calendar, night screen, alarms) take the neutral tone
+(`GlyphCircle(sacred = false)`), and Privacy marks its identity and granted permissions in the accent.
+
+**Light theme.** The home, Smart Tools, NOOR AI and the Control Center sit on NOOR's night sky and stay
+dark in either theme (`HomeActivity`); the App Library and the pages opened from it follow the chosen
+theme. `library_categories_light_ar.png` shows the chips on a light page.

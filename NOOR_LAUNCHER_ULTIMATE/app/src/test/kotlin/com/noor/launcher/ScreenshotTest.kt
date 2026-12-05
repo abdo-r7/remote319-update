@@ -128,6 +128,22 @@ class ScreenshotTest {
         }
     }
 
+    /**
+     * The light theme. As in HomeActivity, the home stays on its night sky in either theme and the
+     * App Library over it follows the chosen one: chips, cards and labels on a light page.
+     */
+    @Test
+    fun library_categories_light() {
+        val home = homeState(cairoTime(10, 22), withLocation = true)
+        val settings = home.settings.copy(appearance = home.settings.appearance.copy(themeMode = ThemeMode.LIGHT))
+        captureRoboImage("src/test/screenshots/library_categories_light_ar.png") {
+            Themed(settings, dark = false) {
+                Themed(settings) { HomeScreen(home, callbacks, 0) }
+                Library(libraryState())
+            }
+        }
+    }
+
     @Test
     fun library_search() {
         captureRoboImage("src/test/screenshots/library_search_ar.png") { Themed { Library(libraryState(query = "ال")) } }

@@ -451,6 +451,27 @@
 
 ---
 
+## 12++. نور 2.0 — Luminous Quiet ✅ آليًا (2.0.0، من موجز المالك)
+**الطلب:** تنفيذ [NOOR_2_DESIGN_EVOLUTION.md](NOOR_2_DESIGN_EVOLUTION.md) في الكود نفسه على مراحل صغيرة قابلة للاختبار،
+بلا مشروع جديد، ولا حذف ميزة، ولا تغيير في المعرّف أو التوقيع أو قاعدة البيانات أو ملف النسخة الاحتياطية.
+
+**المراحل:**
+1. ✅ رموز التصميم والمكونات: زجاج بلا إطار إلا العائم، و`NoorDock`، وحركة أقصر بلا تكرار، وعناوين `headline`،
+   و`track` و`numberSmall`.
+2. ✅ صفحة اليوم والشريط السفلي: الساعة، والتاريخ في سطر، وبطاقة صلاة واحدة بخط الصلوات، والاقتراحات بلا بطاقة.
+3. ✅ المكتبة (صف رقائق `NoorChip`)، وNOOR AI (نور ساكن وشريط كتابة واحد)، ومركز التحكم (ثلاث مجموعات).
+4. ✅ المركز الإسلامي (الذهبي للمقدّس)، وصفحة القراءة، والأذكار، والخصوصية بهويتها.
+5. ✅ البوابة الآلية الكاملة، والوثائق، وصور قبل وبعد، والنسختان الموقّعتان. 📱 الجهاز لم يُفحص بعد.
+
+**البوابة:**
+- ✅ `PrayerDisplayTest` (+5)، و`ContrastTest` (+1)، و`AdhkarChapterPageTest` (+1)، ولقطة المكتبة بالسمة الفاتحة.
+- ✅ كل اللقطات أُعيد التقاطها وروجعت بالعين، وأزواج قبل وبعد في [before-after](before-after/).
+- ✅ الأعداد والنتائج في [TEST_REPORT.md](TEST_REPORT.md)، وحالة كل بند من الموجز في
+  [NOOR_2_DESIGN_EVOLUTION.md §10](NOOR_2_DESIGN_EVOLUTION.md#10-implementation-status--noor-200).
+- 📱 فحص الجهاز ([TESTING.md §3.20](TESTING.md#320-نور-20--luminous-quiet)).
+
+---
+
 ## Release gates (from the original starter project, kept verbatim)
 - No fake prayer times or fabricated religious content.
 - No misleading system controls.
