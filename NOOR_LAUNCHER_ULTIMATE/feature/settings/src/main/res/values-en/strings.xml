@@ -11,6 +11,9 @@
     <string name="settings_home">Home screen</string>
     <string name="settings_prayer">Prayer times &amp; calendar</string>
     <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_sub">App lock, hidden apps, permissions, what is kept</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_permissions">NOOR\'s permissions</string>
     <string name="settings_performance">Performance &amp; battery</string>
     <string name="settings_about">About NOOR</string>
     <string name="stepper_decrease">Decrease %1$s</string>
@@ -92,18 +95,9 @@
     <string name="location_invalid">Invalid values. Check the coordinates and time zone.</string>
 
     <!-- Privacy -->
-    <string name="privacy_on_device">Data that stays on your phone</string>
     <string name="privacy_usage">Usage history for suggestions</string>
-    <string name="privacy_usage_sub">Keeps, on this phone only, how often you open each app from NOOR and the opening times of the last 28 days</string>
-    <string name="privacy_clear_usage">Clear usage history</string>
     <string name="privacy_search_history">Keep search history</string>
-    <string name="privacy_clear_search">Clear search history</string>
-    <string name="privacy_cleared">Cleared</string>
     <string name="privacy_hidden_apps">Hidden apps</string>
-    <string name="privacy_hidden_note">Hiding only removes an app from NOOR; it stays installed and can be opened from system settings. Hiding is not protection.</string>
-    <string name="privacy_no_hidden">No hidden apps</string>
-    <string name="privacy_no_hidden_body">Long-press any app and choose “Hide from NOOR”.</string>
-    <string name="privacy_unhide">Show</string>
 
     <!-- Performance -->
     <string name="performance_refresh">Screen refresh rate</string>

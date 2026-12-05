@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The privacy center -->
+    <string name="privacy_title">Privacy &amp; Security</string>
+    <string name="privacy_hero_title">Your privacy in NOOR</string>
+    <string name="privacy_hero_body">NOOR works on your phone, with no account, no ads and no tracking. What it knows about you stays here, and you decide what is kept and what is erased.</string>
+    <string name="privacy_back">Back</string>
+
+    <string name="privacy_section_protection">Protection</string>
+    <string name="privacy_app_lock">App Lock</string>
+    <string name="privacy_off">Off</string>
+    <plurals name="privacy_locked_count">
+        <item quantity="one">One app</item>
+        <item quantity="other">%1$s apps</item>
+    </plurals>
+    <string name="privacy_hidden_apps">Hidden apps</string>
+    <string name="privacy_lock_settings">Lock NOOR\'s settings</string>
+    <string name="privacy_lock_settings_sub">NOOR asks for your fingerprint or code before opening its settings and NOOR AI\'s.</string>
+    <string name="privacy_lock_settings_needs">Set a way to unlock first, in App Lock.</string>
+
+    <string name="privacy_section_permissions">NOOR\'s permissions</string>
+    <string name="privacy_permissions_note">Each permission is asked for only when you turn on the feature that needs it. Tap one to change it in Android\'s settings.</string>
+    <string name="perm_allowed">Allowed</string>
+    <string name="perm_off">Not allowed</string>
+    <string name="perm_location">Approximate location</string>
+    <string name="perm_location_why">Prayer times where you are: a city, never a street.</string>
+    <string name="perm_contacts">Contacts</string>
+    <string name="perm_contacts_why">Searching your contacts, if you turn it on.</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_why">Prayer alerts and alarms.</string>
+    <string name="perm_microphone">Microphone</string>
+    <string name="perm_microphone_why">Speaking to NOOR AI, only when you tap the mic.</string>
+    <string name="perm_exact_alarms">Alarms on time</string>
+    <string name="perm_exact_alarms_why">Prayer alerts and alarms on the minute.</string>
+    <string name="perm_full_screen">Full-screen alarms</string>
+    <string name="perm_full_screen_why">An alarm over the lock screen.</string>
+    <string name="perm_notification_access">Notification access</string>
+    <string name="perm_notification_access_why">Showing and controlling what plays, in the Control Center.</string>
+    <string name="perm_system_settings">Modify system settings</string>
+    <string name="perm_system_settings_why">Brightness and rotation from the Control Center.</string>
+    <string name="perm_accessibility">Gesture service</string>
+    <string name="perm_accessibility_why">Recent apps, notifications and lock screen by gesture.</string>
+    <string name="perm_default_home">Default home app</string>
+    <string name="perm_default_home_why">So Android returns to NOOR, and apps\' shortcuts show.</string>
+
+    <string name="privacy_section_data">On this phone</string>
+    <string name="privacy_usage">Learn from the apps I open</string>
+    <string name="privacy_usage_sub">For app suggestions. Kept on this phone only.</string>
+    <string name="privacy_clear_usage">Clear app history</string>
+    <string name="privacy_search_history">Keep search history</string>
+    <plurals name="privacy_search_count">
+        <item quantity="one">One search kept</item>
+        <item quantity="other">%1$s searches kept</item>
+    </plurals>
+    <string name="privacy_clear_search">Clear search history</string>
+    <string name="privacy_ai_conversations">NOOR AI conversations</string>
+    <string name="privacy_clear_ai">Delete all conversations</string>
+    <string name="privacy_ai_key">NOOR AI key</string>
+    <string name="privacy_ai_key_stored">Stored, encrypted</string>
+    <string name="privacy_ai_key_none">None</string>
+    <string name="privacy_remove_key">Remove the key</string>
+    <string name="privacy_cleared">Cleared.</string>
+    <string name="privacy_confirm_clear_ai_title">Delete all conversations?</string>
+    <string name="privacy_confirm_clear_ai_body">NOOR AI\'s conversations and their attachments are deleted from this phone. This can\'t be undone.</string>
+    <string name="privacy_confirm_remove_key_title">Remove NOOR AI\'s key?</string>
+    <string name="privacy_confirm_remove_key_body">NOOR AI works on the phone only until you add another key.</string>
+    <string name="privacy_confirm_delete">Delete</string>
+    <string name="privacy_cancel">Cancel</string>
+
+    <string name="privacy_section_leaves">What leaves the phone</string>
+    <string name="privacy_leaves_body">Nothing, except what you send to NOOR AI\'s online model with your own key: your question and what you choose to attach, over an encrypted connection to Anthropic. Prayer times, the Qibla, the Quran and search work on the phone. Voice typing goes through your phone\'s speech recognition service, under its own policy.</string>
+    <string name="privacy_android_dashboard">Android\'s privacy dashboard</string>
+    <string name="privacy_android_dashboard_sub">What each app used lately: location, microphone, camera.</string>
+
+    <string name="privacy_section_limits">The lock\'s limits, plainly</string>
+    <string name="privacy_limits_body">NOOR\'s lock works when an app is opened from NOOR: the home screen, the App Library, search, the Control Center and gestures. Notifications, recent apps, other apps and Android\'s settings open it without the lock. Hiding an app only removes it from NOOR\'s screens; it doesn\'t protect it. For full protection, use the app\'s own lock or your phone\'s app lock.</string>
+
+    <!-- App Lock -->
+    <string name="applock_intro">Choose the apps that ask for your fingerprint or code before opening from NOOR.</string>
+    <string name="applock_method">Unlock with</string>
+    <string name="applock_method_phone">Fingerprint or phone lock</string>
+    <string name="applock_method_phone_sub">Your fingerprint, or the phone\'s PIN or pattern.</string>
+    <string name="applock_method_pin">NOOR PIN</string>
+    <string name="applock_method_pin_sub">A code for NOOR only, not the phone\'s: for a phone others know the code of.</string>
+    <string name="applock_fingerprint_too">Fingerprint too</string>
+    <string name="applock_fingerprint_too_sub">The fingerprint first, the PIN as the other way.</string>
+    <string name="applock_fingerprint_enroll">Enroll a fingerprint in the phone\'s settings to use it here.</string>
+    <string name="applock_pin_set">Create NOOR PIN</string>
+    <string name="applock_pin_change">Change NOOR PIN</string>
+    <string name="applock_pin_remove">Remove NOOR PIN</string>
+    <string name="applock_relock">Lock again</string>
+    <string name="relock_every_time">Every time</string>
+    <string name="relock_one_minute">After one minute</string>
+    <string name="relock_five_minutes">After five minutes</string>
+    <string name="relock_screen_off">When the screen turns off</string>
+    <string name="applock_relock_note">Everything locks when the screen turns off, and when you are away from NOOR longer than you chose.</string>
+    <string name="applock_hidden">Unlock to show hidden apps</string>
+    <string name="applock_apps">Locked apps</string>
+    <string name="applock_search">Find an app</string>
+    <string name="applock_needs_title">Nothing to check you with</string>
+    <string name="applock_needs_body">Set a screen lock for your phone, or create a NOOR PIN, then choose the apps.</string>
+    <string name="applock_set_screen_lock">Set a screen lock</string>
+    <string name="applock_phone_needs_screen_lock">Set a screen lock for the phone first.</string>
+    <string name="applock_unprotected">Not protected now: no screen lock and no NOOR PIN.</string>
+
+    <!-- The NOOR PIN -->
+    <string name="pin_new_title">Enter a new PIN</string>
+    <string name="pin_confirm_title">Enter it again</string>
+    <string name="pin_mismatch">The PINs differ. Try again.</string>
+    <string name="pin_weak">Too easy to guess. Choose another.</string>
+    <string name="pin_use_four">Four-digit PIN</string>
+    <string name="pin_use_six">Six-digit PIN</string>
+    <string name="pin_saved">NOOR PIN saved.</string>
+    <string name="pin_removed">NOOR PIN removed; the lock is the phone\'s again.</string>
+    <string name="pin_note">The PIN itself is never kept: only an encrypted fingerprint of it that works on this phone alone. If you forget it, unlock with the phone\'s lock and change it.</string>
+
+    <!-- The lock screen -->
+    <string name="unlock_locked_app">Locked with NOOR\'s lock</string>
+    <string name="unlock_enter_pin">Enter NOOR PIN</string>
+    <string name="unlock_open">Unlock</string>
+    <string name="unlock_cancel">Cancel</string>
+    <string name="unlock_forgot">Forgot PIN?</string>
+    <string name="unlock_prompt_title">Open “%1$s”</string>
+    <string name="unlock_prompt_subtitle">With NOOR\'s lock</string>
+    <string name="unlock_use_pin">NOOR PIN</string>
+    <string name="unlock_wrong">Wrong PIN</string>
+    <plurals name="unlock_wrong_tries">
+        <item quantity="one">Wrong PIN. One more try before a wait.</item>
+        <item quantity="other">Wrong PIN. %1$s tries left.</item>
+    </plurals>
+    <string name="unlock_wait">Try again in %1$s</string>
+    <string name="unlock_fingerprint_locked">Fingerprint is resting. Use your NOOR PIN.</string>
+    <string name="unlock_cant_title">NOOR\'s lock protects nothing now</string>
+    <string name="unlock_cant_body">Your phone no longer has a screen lock, so NOOR has nothing to check you with. Set a screen lock, or create a NOOR PIN in Privacy &amp; Security.</string>
+    <string name="unlock_open_anyway">Open anyway</string>
+    <string name="unlock_delete">Delete</string>
+    <string name="unlock_fingerprint">Fingerprint</string>
+    <string name="unlock_digit">Digit %1$s</string>
+    <string name="unlock_dots">%1$s of %2$s entered</string>
+    <string name="gate_hidden_title">Hidden apps are locked</string>
+    <string name="gate_settings_title">NOOR\'s settings are locked</string>
+    <string name="gate_lock_title">App Lock is locked</string>
+    <string name="gate_prompt_hidden">Hidden apps</string>
+    <string name="gate_prompt_settings">NOOR\'s settings</string>
+    <string name="gate_prompt_lock">App Lock</string>
+
+    <!-- Hidden apps -->
+    <string name="hidden_note">Hiding an app removes it from NOOR\'s home screen, App Library and search only: it stays installed, shows in Android\'s settings, and other apps can open it. To protect it, use App Lock.</string>
+    <string name="hidden_empty_title">No hidden apps</string>
+    <string name="hidden_empty_body">Hide an app by long-pressing its icon, then Hide.</string>
+    <string name="hidden_unhide">Show</string>
+    <!-- Added with the privacy center screens -->
+    <string name="hidden_open">Open</string>
+    <string name="applock_no_results">No app by that name.</string>
+    <string name="pin_title">NOOR PIN</string>
+    <string name="pin_remove_title">Remove the NOOR PIN?</string>
+    <string name="pin_remove_body_phone">NOOR\'s lock will then open with your fingerprint or the phone\'s lock.</string>
+    <string name="pin_remove_body_none">Your phone has no screen lock, so NOOR\'s lock will check no one until you set a screen lock or a new PIN.</string>
+</resources>

@@ -10,10 +10,8 @@ import com.noor.launcher.core.data.apps.HiddenAppsRepository
 import com.noor.launcher.core.data.location.City
 import com.noor.launcher.core.data.location.LocationRepository
 import com.noor.launcher.core.data.location.LocationResult
-import com.noor.launcher.core.data.search.SearchHistoryRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.data.system.DefaultHomeManager
-import com.noor.launcher.core.data.usage.UsageRepository
 import com.noor.launcher.core.common.text.ArabicText
 import com.noor.launcher.core.data.system.GestureService
 import com.noor.launcher.core.model.GestureAction
@@ -66,7 +64,6 @@ sealed interface SettingsEvent {
     data object PermissionMissing : SettingsEvent
     data object LocationDisabled : SettingsEvent
     data object LocationUnavailable : SettingsEvent
-    data object Cleared : SettingsEvent
     data object InvalidInput : SettingsEvent
     data object ContactsPermissionDenied : SettingsEvent
     data object FolderNotKept : SettingsEvent
@@ -79,8 +76,6 @@ class SettingsViewModel @Inject constructor(
     private val locationRepository: LocationRepository,
     apps: AppsRepository,
     private val hidden: HiddenAppsRepository,
-    private val usage: UsageRepository,
-    private val searchHistory: SearchHistoryRepository,
     private val defaultHome: DefaultHomeManager,
     private val contactsDirectory: ContactsDirectory,
     private val searchFolders: SearchFolders,
@@ -192,17 +187,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun unhide(app: LauncherApp) {
-        viewModelScope.launch { hidden.unhide(app.key) }
-    }
-
-    fun clearUsage() {
-        viewModelScope.launch {
-            usage.clear()
-            events.send(SettingsEvent.Cleared)
-        }
-    }
-
     /**
      * Turns contacts in search on or off. The screen asks for the permission first, and only when
      * turning it on; without the permission the switch stays off.
@@ -244,13 +228,6 @@ class SettingsViewModel @Inject constructor(
     /** Turns NOOR's gesture service off from inside NOOR; Android shows it off at once. */
     fun turnOffGestureService() {
         if (gestureService.turnOff()) events.trySend(SettingsEvent.GestureServiceOff)
-    }
-
-    fun clearSearchHistory() {
-        viewModelScope.launch {
-            searchHistory.clear()
-            events.send(SettingsEvent.Cleared)
-        }
     }
 }
 

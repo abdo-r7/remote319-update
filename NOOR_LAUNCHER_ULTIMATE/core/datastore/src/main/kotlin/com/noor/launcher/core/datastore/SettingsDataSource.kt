@@ -130,7 +130,6 @@ class SettingsDataSource @Inject constructor(
             privacy = PrivacySettings(
                 recordUsageForSuggestions = p[K.recordUsage] ?: d.privacy.recordUsageForSuggestions,
                 keepSearchHistory = p[K.keepSearchHistory] ?: d.privacy.keepSearchHistory,
-                requireAuthForHiddenApps = p[K.authHidden] ?: d.privacy.requireAuthForHiddenApps,
             ),
             performance = PerformanceSettings(
                 refreshRateMode = p.enum(K.refreshRate, d.performance.refreshRateMode),
@@ -370,7 +369,6 @@ class SettingsDataSource @Inject constructor(
         with(s.privacy) {
             p[K.recordUsage] = recordUsageForSuggestions
             p[K.keepSearchHistory] = keepSearchHistory
-            p[K.authHidden] = requireAuthForHiddenApps
         }
         with(s.performance) {
             p[K.refreshRate] = refreshRateMode.name
@@ -495,7 +493,6 @@ class SettingsDataSource @Inject constructor(
 
         val recordUsage = booleanPreferencesKey("privacy.record_usage")
         val keepSearchHistory = booleanPreferencesKey("privacy.search_history")
-        val authHidden = booleanPreferencesKey("privacy.auth_hidden_apps")
 
         val refreshRate = stringPreferencesKey("performance.refresh_rate")
         val reduceMotion = booleanPreferencesKey("performance.reduce_motion")

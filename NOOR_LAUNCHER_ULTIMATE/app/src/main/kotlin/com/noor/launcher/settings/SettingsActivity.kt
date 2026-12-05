@@ -17,6 +17,8 @@ import com.noor.launcher.NoorAppTheme
 import com.noor.launcher.core.common.device.DeviceConditions
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
+import com.noor.launcher.core.data.system.NoorScreens
+import com.noor.launcher.feature.privacy.SettingsGate
 import com.noor.launcher.feature.settings.SettingsDestinations
 import com.noor.launcher.feature.settings.SettingsRoute
 import com.noor.launcher.isDarkTheme
@@ -45,7 +47,10 @@ class SettingsActivity : ComponentActivity() {
             }
             val reduceMotion = current.performance.reduceMotion || powerSave || deviceConditions.systemAnimationsDisabled()
             NoorAppTheme(current, icons, reduceMotion, darkTheme = dark) {
-                SettingsRoute(startPage = start, appVersion = BuildConfig.VERSION_NAME, onFinish = ::finish)
+                // Behind NOOR's lock when the owner chose to lock NOOR's settings.
+                SettingsGate {
+                    SettingsRoute(startPage = start, appVersion = BuildConfig.VERSION_NAME, onFinish = ::finish)
+                }
             }
         }
     }
@@ -53,9 +58,12 @@ class SettingsActivity : ComponentActivity() {
     companion object {
         const val EXTRA_DESTINATION = "com.noor.launcher.extra.SETTINGS_DESTINATION"
 
-        fun intent(context: Context, destination: String?): Intent =
-            Intent(context, SettingsActivity::class.java)
+        /** NOOR's settings at [destination]; the privacy center's pages open in their own screen. */
+        fun intent(context: Context, destination: String?): Intent {
+            SettingsDestinations.privacyPage(destination)?.let { page -> return NoorScreens.privacy(context, page.ifEmpty { null }) }
+            return Intent(context, SettingsActivity::class.java)
                 .putExtra(EXTRA_DESTINATION, destination)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
     }
 }

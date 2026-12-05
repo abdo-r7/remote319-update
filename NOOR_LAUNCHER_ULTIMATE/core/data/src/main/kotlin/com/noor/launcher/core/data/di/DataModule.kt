@@ -32,6 +32,15 @@ import com.noor.launcher.core.data.home.HomeLayoutRepository
 import com.noor.launcher.core.data.home.RoomHomeLayoutRepository
 import com.noor.launcher.core.data.prayer.IcuHijriConverter
 import com.noor.launcher.core.data.search.RoomSearchHistoryRepository
+import com.noor.launcher.core.data.security.AndroidDeviceAuth
+import com.noor.launcher.core.data.security.AndroidNoorPermissions
+import com.noor.launcher.core.data.security.AppLock
+import com.noor.launcher.core.data.security.DeviceAuth
+import com.noor.launcher.core.data.security.ElapsedClock
+import com.noor.launcher.core.data.security.KeystorePepper
+import com.noor.launcher.core.data.security.NoorAppLock
+import com.noor.launcher.core.data.security.NoorPermissions
+import com.noor.launcher.core.data.security.PinHasher
 import com.noor.launcher.core.data.search.SearchHistoryRepository
 import com.noor.launcher.core.data.settings.DataStoreSettingsRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
@@ -93,6 +102,21 @@ interface DataBindingsModule {
     @Binds fun deviceControls(impl: AndroidDeviceControls): DeviceControls
     @Binds fun torch(impl: AndroidTorch): Torch
     @Binds fun media(impl: AndroidMediaControls): MediaControls
+    @Binds fun appLock(impl: NoorAppLock): AppLock
+    @Binds fun deviceAuth(impl: AndroidDeviceAuth): DeviceAuth
+    @Binds fun permissions(impl: AndroidNoorPermissions): NoorPermissions
+}
+
+/** The lock's secrets, on their own so tests can use a hasher without the Android Keystore. */
+@Module
+@InstallIn(SingletonComponent::class)
+object LockModule {
+    @Provides
+    @Singleton
+    fun pinHasher(): PinHasher = PinHasher(KeystorePepper())
+
+    @Provides
+    fun elapsedClock(): ElapsedClock = ElapsedClock { android.os.SystemClock.elapsedRealtime() }
 }
 
 /** Android's widget hosting, on its own so tests can put a fake host in its place. */

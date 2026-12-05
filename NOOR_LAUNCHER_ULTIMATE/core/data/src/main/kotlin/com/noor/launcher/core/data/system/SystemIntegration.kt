@@ -17,10 +17,12 @@ import android.provider.Telephony
 import android.telecom.TelecomManager
 import com.noor.launcher.core.common.di.ApplicationScope
 import com.noor.launcher.core.data.apps.AppsRepository
+import com.noor.launcher.core.data.security.AppLock
 import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.data.usage.UsageRepository
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.LauncherApp
+import com.noor.launcher.core.model.LockTarget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -119,11 +121,19 @@ class LauncherAppActions @Inject constructor(
     private val apps: AppsRepository,
     private val usage: UsageRepository,
     private val settings: SettingsRepository,
+    private val lock: AppLock,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) : AppActions {
     private val launcherApps: LauncherApps? = context.getSystemService(LauncherApps::class.java)
 
+    private fun askFirst(intent: Intent): Boolean =
+        runCatching { context.startActivity(intent, NoorScreens.unlockAnimation(context)) }.isSuccess
+
     override fun launch(key: AppKey, sourceBounds: Rect?, options: Bundle?): Boolean {
+        // A locked app opens behind NOOR's lock screen, which opens it again once unlocked.
+        if (lock.isLocked(LockTarget.App(key.packageName))) {
+            return askFirst(NoorScreens.unlockApp(context, key, sourceBounds))
+        }
         val user = apps.userHandle(key.userSerial) ?: return false
         val component = ComponentName(key.packageName, key.className)
         return try {

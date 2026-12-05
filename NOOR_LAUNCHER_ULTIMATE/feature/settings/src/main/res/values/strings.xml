@@ -11,6 +11,9 @@
     <string name="settings_home">الشاشة الرئيسية</string>
     <string name="settings_prayer">مواقيت الصلاة والتقويم</string>
     <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_privacy_sub">قفل التطبيقات، والمخفية، والأذونات، وما يُحفظ</string>
+    <string name="settings_app_lock">قفل التطبيقات</string>
+    <string name="settings_permissions">أذونات نور</string>
     <string name="settings_performance">الأداء والبطارية</string>
     <string name="settings_about">حول نور</string>
     <string name="stepper_decrease">إنقاص %1$s</string>
@@ -92,18 +95,9 @@
     <string name="location_invalid">قيم غير صالحة. تحقّق من الإحداثيات والمنطقة الزمنية.</string>
 
     <!-- Privacy -->
-    <string name="privacy_on_device">بيانات تبقى على جهازك</string>
     <string name="privacy_usage">سجل الاستخدام للاقتراحات</string>
-    <string name="privacy_usage_sub">يحفظ على هذا الجهاز فقط عدد مرات فتح كل تطبيق من نور، وأوقات الفتح لآخر 28 يومًا</string>
-    <string name="privacy_clear_usage">مسح سجل الاستخدام</string>
     <string name="privacy_search_history">حفظ سجل البحث</string>
-    <string name="privacy_clear_search">مسح سجل البحث</string>
-    <string name="privacy_cleared">تم المسح</string>
     <string name="privacy_hidden_apps">التطبيقات المخفية</string>
-    <string name="privacy_hidden_note">الإخفاء يزيل التطبيق من واجهة نور فقط؛ يبقى مثبّتًا ويمكن فتحه من إعدادات النظام. الإخفاء ليس حماية.</string>
-    <string name="privacy_no_hidden">لا توجد تطبيقات مخفية</string>
-    <string name="privacy_no_hidden_body">اضغط مطولًا على أي تطبيق واختر «إخفاء من نور».</string>
-    <string name="privacy_unhide">إظهار</string>
 
     <!-- Performance -->
     <string name="performance_refresh">معدل تحديث الشاشة</string>

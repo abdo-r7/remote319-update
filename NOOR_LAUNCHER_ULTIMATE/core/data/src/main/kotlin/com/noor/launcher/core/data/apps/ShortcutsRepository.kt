@@ -14,8 +14,11 @@ import android.os.SystemClock
 import android.os.UserHandle
 import android.os.UserManager
 import com.noor.launcher.core.common.di.IoDispatcher
+import com.noor.launcher.core.data.security.AppLock
+import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AppShortcut
+import com.noor.launcher.core.model.LockTarget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
@@ -53,6 +56,7 @@ interface ShortcutsRepository {
 class LauncherShortcutsRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val apps: AppsRepository,
+    private val lock: AppLock,
     @param:IoDispatcher private val io: CoroutineDispatcher,
 ) : ShortcutsRepository {
 
@@ -147,6 +151,11 @@ class LauncherShortcutsRepository @Inject constructor(
     }
 
     override fun launch(shortcut: AppShortcut, sourceBounds: Rect?, options: Bundle?): Boolean {
+        // A shortcut of a locked app is the app: NOOR's lock screen opens it once unlocked.
+        if (lock.isLocked(LockTarget.App(shortcut.packageName))) {
+            val intent = NoorScreens.unlockShortcut(context, shortcut, sourceBounds)
+            return runCatching { context.startActivity(intent, NoorScreens.unlockAnimation(context)) }.isSuccess
+        }
         val user = apps.userHandle(shortcut.userSerial) ?: return false
         return try {
             val la = launcherApps ?: return false

@@ -14,6 +14,7 @@ import com.noor.launcher.core.common.device.DeviceConditions
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.feature.ai.NoorAiSettingsRoute
+import com.noor.launcher.feature.privacy.SettingsGate
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -42,7 +43,10 @@ class NoorAiActivity : ComponentActivity() {
             val current = settings ?: return@setContent
             val reduceMotion = current.performance.reduceMotion || powerSave || deviceConditions.systemAnimationsDisabled()
             NoorAppTheme(current, icons, reduceMotion, darkTheme = true) {
-                NoorAiSettingsRoute(onBack = ::finish)
+                // Part of NOOR's settings: behind NOOR's lock when they are.
+                SettingsGate {
+                    NoorAiSettingsRoute(onBack = ::finish)
+                }
             }
         }
     }

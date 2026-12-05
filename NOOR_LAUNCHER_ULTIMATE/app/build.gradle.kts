@@ -117,6 +117,7 @@ dependencies {
     implementation(project(":feature:ai"))
     implementation(project(":feature:alarms"))
     implementation(project(":feature:controlcenter"))
+    implementation(project(":feature:privacy"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

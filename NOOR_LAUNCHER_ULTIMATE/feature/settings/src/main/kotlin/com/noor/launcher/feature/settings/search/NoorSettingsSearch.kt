@@ -175,10 +175,18 @@ internal object NoorSettingsIndex {
             listOf("location", "city", "مدينة", "gps", "موقعي", "coordinates", "احداثيات"),
         ),
 
-        NoorSetting("privacy", D.PRIVACY, privacy, null, SearchGlyph.PRIVACY, listOf("privacy", "خصوصية")),
+        NoorSetting("privacy", D.PRIVACY, privacy, null, SearchGlyph.PRIVACY, listOf("privacy", "خصوصية", "security", "امان")),
         NoorSetting(
-            "privacy.hidden", D.PRIVACY, R.string.privacy_hidden_apps, privacy, SearchGlyph.PRIVACY,
+            "privacy.app_lock", D.PRIVACY_APP_LOCK, R.string.settings_app_lock, privacy, SearchGlyph.PRIVACY,
+            listOf("app lock", "lock apps", "قفل التطبيقات", "قفل", "fingerprint", "بصمة", "pin", "رمز", "password", "كلمة سر"),
+        ),
+        NoorSetting(
+            "privacy.hidden", D.PRIVACY_HIDDEN, R.string.privacy_hidden_apps, privacy, SearchGlyph.PRIVACY,
             listOf("hidden apps", "hide", "unhide", "اخفاء", "اظهار", "مخفية"),
+        ),
+        NoorSetting(
+            "privacy.permissions", D.PRIVACY, R.string.settings_permissions, privacy, SearchGlyph.PRIVACY,
+            listOf("permissions", "أذونات", "اذونات", "صلاحيات"),
         ),
         NoorSetting(
             "privacy.search_history", D.PRIVACY, R.string.privacy_search_history, privacy, SearchGlyph.PRIVACY,

@@ -15,10 +15,14 @@ import com.noor.launcher.feature.home.HomeDestinations
 import com.noor.launcher.feature.islamic.IslamicDestinations
 import com.noor.launcher.feature.islamic.IslamicScreen
 import com.noor.launcher.feature.islamic.IslamicSettingsLinks
+import com.noor.launcher.feature.privacy.PrivacyPage
+import com.noor.launcher.feature.privacy.privacyPage
 import com.noor.launcher.feature.settings.SettingsDestinations
 import com.noor.launcher.feature.settings.SettingsPage
 import com.noor.launcher.feature.widgets.WidgetDestinations
 import com.noor.launcher.islamic.IslamicActivity
+import com.noor.launcher.privacy.PrivacyActivity
+import com.noor.launcher.security.UnlockActivity
 import org.junit.Test
 
 /** Features name settings pages by id, as they cannot see each other: every id must open its page. */
@@ -89,6 +93,22 @@ class DestinationsTest {
         assertThat(NoorScreens.ALARMS_ACTIVITY).isEqualTo(AlarmsActivity::class.java.name)
         assertThat(NoorScreens.ALARM_RING_ACTIVITY).isEqualTo(AlarmRingActivity::class.java.name)
         assertThat(NoorScreens.ALARM_RING_SERVICE).isEqualTo(AlarmRingService::class.java.name)
+        assertThat(NoorScreens.PRIVACY_ACTIVITY).isEqualTo(PrivacyActivity::class.java.name)
+        assertThat(NoorScreens.UNLOCK_ACTIVITY).isEqualTo(UnlockActivity::class.java.name)
+    }
+
+    @Test
+    fun `every privacy page settings and search open exists`() {
+        mapOf(
+            SettingsDestinations.PRIVACY to PrivacyPage.Center,
+            SettingsDestinations.PRIVACY_APP_LOCK to PrivacyPage.AppLock,
+            SettingsDestinations.PRIVACY_HIDDEN to PrivacyPage.Hidden,
+        ).forEach { (id, page) ->
+            val name = checkNotNull(SettingsDestinations.privacyPage(id)) { id }
+            assertWithMessage(id).that(privacyPage(name.ifEmpty { null })).isEqualTo(page)
+        }
+        // Settings' own pages are not the privacy center's.
+        assertThat(SettingsDestinations.privacyPage(SettingsDestinations.PRAYER)).isNull()
     }
 
     @Test

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The privacy center -->
+    <string name="privacy_title">الخصوصية والأمان</string>
+    <string name="privacy_hero_title">خصوصيتك في نور</string>
+    <string name="privacy_hero_body">تعمل نور على هاتفك، بلا حساب ولا إعلانات ولا تتبّع. ما تعرفه عنك يبقى هنا، وأنت تقرر ما يُحفظ وما يُمسح.</string>
+    <string name="privacy_back">رجوع</string>
+
+    <string name="privacy_section_protection">الحماية</string>
+    <string name="privacy_app_lock">قفل التطبيقات</string>
+    <string name="privacy_off">متوقف</string>
+    <plurals name="privacy_locked_count">
+        <item quantity="zero">لا تطبيقات</item>
+        <item quantity="one">تطبيق واحد</item>
+        <item quantity="two">تطبيقان</item>
+        <item quantity="few">%1$s تطبيقات</item>
+        <item quantity="many">%1$s تطبيقًا</item>
+        <item quantity="other">%1$s تطبيق</item>
+    </plurals>
+    <string name="privacy_hidden_apps">التطبيقات المخفية</string>
+    <string name="privacy_lock_settings">قفل إعدادات نور</string>
+    <string name="privacy_lock_settings_sub">تطلب نور البصمة أو الرمز قبل أن تفتح إعداداتها وإعدادات NOOR AI.</string>
+    <string name="privacy_lock_settings_needs">اضبط طريقة للفتح أولًا من «قفل التطبيقات».</string>
+
+    <string name="privacy_section_permissions">أذونات نور</string>
+    <string name="privacy_permissions_note">يُطلب كل إذن حين تشغّل الميزة التي تحتاجه فقط. اضغط إذنًا لتغييره من إعدادات أندرويد.</string>
+    <string name="perm_allowed">مسموح</string>
+    <string name="perm_off">غير مسموح</string>
+    <string name="perm_location">الموقع التقريبي</string>
+    <string name="perm_location_why">لمواقيت الصلاة حيث أنت: مدينة لا شارع.</string>
+    <string name="perm_contacts">جهات الاتصال</string>
+    <string name="perm_contacts_why">للبحث في جهاتك، إن شغّلته.</string>
+    <string name="perm_notifications">الإشعارات</string>
+    <string name="perm_notifications_why">لتنبيهات الصلاة والمنبهات.</string>
+    <string name="perm_microphone">الميكروفون</string>
+    <string name="perm_microphone_why">لتحدّث NOOR AI حين تضغط زر الميكروفون فقط.</string>
+    <string name="perm_exact_alarms">المنبهات في وقتها</string>
+    <string name="perm_exact_alarms_why">لتنبيهات الصلاة والمنبهات على الدقيقة.</string>
+    <string name="perm_full_screen">شاشة المنبه الكاملة</string>
+    <string name="perm_full_screen_why">ليظهر المنبه فوق شاشة القفل.</string>
+    <string name="perm_notification_access">الوصول إلى الإشعارات</string>
+    <string name="perm_notification_access_why">لعرض ما يُشغَّل في مركز التحكم والتحكم فيه.</string>
+    <string name="perm_system_settings">تعديل إعدادات النظام</string>
+    <string name="perm_system_settings_why">للسطوع والتدوير من مركز التحكم.</string>
+    <string name="perm_accessibility">خدمة الإيماءات</string>
+    <string name="perm_accessibility_why">لفتح التطبيقات الأخيرة والإشعارات وقفل الشاشة بإيماءة.</string>
+    <string name="perm_default_home">الشاشة الرئيسية الافتراضية</string>
+    <string name="perm_default_home_why">ليعود أندرويد إلى نور، ولتظهر اختصارات التطبيقات.</string>
+
+    <string name="privacy_section_data">على هذا الهاتف</string>
+    <string name="privacy_usage">تعلّم من التطبيقات التي أفتحها</string>
+    <string name="privacy_usage_sub">لاقتراح التطبيقات. يُحفظ على هذا الهاتف فقط.</string>
+    <string name="privacy_clear_usage">امسح سجل التطبيقات</string>
+    <string name="privacy_search_history">احفظ سجل البحث</string>
+    <plurals name="privacy_search_count">
+        <item quantity="zero">لا شيء محفوظ</item>
+        <item quantity="one">عملية بحث واحدة محفوظة</item>
+        <item quantity="two">عمليتا بحث محفوظتان</item>
+        <item quantity="few">%1$s عمليات بحث محفوظة</item>
+        <item quantity="many">%1$s عملية بحث محفوظة</item>
+        <item quantity="other">%1$s عملية بحث محفوظة</item>
+    </plurals>
+    <string name="privacy_clear_search">امسح سجل البحث</string>
+    <string name="privacy_ai_conversations">محادثات NOOR AI</string>
+    <string name="privacy_clear_ai">احذف كل المحادثات</string>
+    <string name="privacy_ai_key">مفتاح NOOR AI</string>
+    <string name="privacy_ai_key_stored">محفوظ ومشفّر</string>
+    <string name="privacy_ai_key_none">لا يوجد</string>
+    <string name="privacy_remove_key">احذف المفتاح</string>
+    <string name="privacy_cleared">مُسح.</string>
+    <string name="privacy_confirm_clear_ai_title">حذف كل المحادثات؟</string>
+    <string name="privacy_confirm_clear_ai_body">تُحذف محادثات NOOR AI ومرفقاتها من هذا الهاتف، ولا يمكن التراجع.</string>
+    <string name="privacy_confirm_remove_key_title">حذف مفتاح NOOR AI؟</string>
+    <string name="privacy_confirm_remove_key_body">يعمل NOOR AI على الهاتف فقط حتى تضيف مفتاحًا آخر.</string>
+    <string name="privacy_confirm_delete">احذف</string>
+    <string name="privacy_cancel">إلغاء</string>
+
+    <string name="privacy_section_leaves">ما يغادر الهاتف</string>
+    <string name="privacy_leaves_body">لا شيء، إلا ما ترسله أنت إلى نموذج NOOR AI عبر الإنترنت بمفتاحك: سؤالك وما تختار إرفاقه، عبر اتصال مشفّر إلى Anthropic. مواقيت الصلاة والقبلة والقرآن والبحث تعمل على الهاتف. أما الكتابة بالصوت فتمرّ عبر خدمة التعرّف على الكلام في هاتفك، وتتبع سياستها.</string>
+    <string name="privacy_android_dashboard">لوحة الخصوصية في أندرويد</string>
+    <string name="privacy_android_dashboard_sub">ما استخدمه كل تطبيق مؤخرًا: الموقع والميكروفون والكاميرا.</string>
+
+    <string name="privacy_section_limits">حدود القفل، بصراحة</string>
+    <string name="privacy_limits_body">يعمل قفل نور حين يُفتح التطبيق من نور: الشاشة الرئيسية ومكتبة التطبيقات والبحث ومركز التحكم والإيماءات. أما الإشعارات والتطبيقات الأخيرة والتطبيقات الأخرى وإعدادات أندرويد فتفتحه دونه. وإخفاء تطبيق يزيله من واجهات نور فقط، ولا يحميه. للحماية الكاملة استعمل قفل التطبيق نفسه، أو قفل التطبيقات في نظام هاتفك.</string>
+
+    <!-- App Lock -->
+    <string name="applock_intro">اختر التطبيقات التي تطلب البصمة أو الرمز قبل أن تُفتح من نور.</string>
+    <string name="applock_method">طريقة الفتح</string>
+    <string name="applock_method_phone">البصمة أو قفل الهاتف</string>
+    <string name="applock_method_phone_sub">بصمتك، أو رمز الهاتف أو نمطه.</string>
+    <string name="applock_method_pin">رمز نور</string>
+    <string name="applock_method_pin_sub">رمز لنور وحدها، غير رمز الهاتف: لهاتف يعرف غيرك رمزه.</string>
+    <string name="applock_fingerprint_too">البصمة أيضًا</string>
+    <string name="applock_fingerprint_too_sub">تُعرض البصمة أولًا، والرمز بديلًا.</string>
+    <string name="applock_fingerprint_enroll">سجّل بصمة في إعدادات الهاتف لتستعملها هنا.</string>
+    <string name="applock_pin_set">إنشاء رمز نور</string>
+    <string name="applock_pin_change">تغيير رمز نور</string>
+    <string name="applock_pin_remove">حذف رمز نور</string>
+    <string name="applock_relock">القفل من جديد</string>
+    <string name="relock_every_time">في كل مرة</string>
+    <string name="relock_one_minute">بعد دقيقة</string>
+    <string name="relock_five_minutes">بعد خمس دقائق</string>
+    <string name="relock_screen_off">عند انطفاء الشاشة</string>
+    <string name="applock_relock_note">ويُقفل كل شيء حين تنطفئ الشاشة، وحين تغيب عن نور أطول مما اخترت.</string>
+    <string name="applock_hidden">اطلب الفتح لعرض المخفية</string>
+    <string name="applock_apps">التطبيقات المقفلة</string>
+    <string name="applock_search">ابحث عن تطبيق</string>
+    <string name="applock_needs_title">لا يوجد ما تتحقق به نور</string>
+    <string name="applock_needs_body">اضبط قفلًا لشاشة هاتفك، أو أنشئ رمزًا لنور، ثم اختر التطبيقات.</string>
+    <string name="applock_set_screen_lock">ضبط قفل الشاشة</string>
+    <string name="applock_phone_needs_screen_lock">اضبط قفلًا لشاشة الهاتف أولًا.</string>
+    <string name="applock_unprotected">غير محمي الآن: لا قفل للشاشة ولا رمز لنور.</string>
+
+    <!-- The NOOR PIN -->
+    <string name="pin_new_title">أدخل رمزًا جديدًا</string>
+    <string name="pin_confirm_title">أعد إدخال الرمز</string>
+    <string name="pin_mismatch">الرمزان مختلفان. أعد المحاولة.</string>
+    <string name="pin_weak">رمز سهل التخمين. اختر غيره.</string>
+    <string name="pin_use_four">رمز من أربعة أرقام</string>
+    <string name="pin_use_six">رمز من ستة أرقام</string>
+    <string name="pin_saved">حُفظ رمز نور.</string>
+    <string name="pin_removed">حُذف رمز نور، وعاد القفل إلى قفل الهاتف.</string>
+    <string name="pin_note">لا يُحفظ الرمز نفسه أبدًا، بل بصمة مشفّرة منه لا تفيد إلا على هذا الهاتف. إن نسيته فافتح بقفل الهاتف ثم غيّره.</string>
+
+    <!-- The lock screen -->
+    <string name="unlock_locked_app">مقفل بقفل نور</string>
+    <string name="unlock_enter_pin">أدخل رمز نور</string>
+    <string name="unlock_open">افتح</string>
+    <string name="unlock_cancel">إلغاء</string>
+    <string name="unlock_forgot">نسيت الرمز؟</string>
+    <string name="unlock_prompt_title">افتح «%1$s»</string>
+    <string name="unlock_prompt_subtitle">بقفل نور</string>
+    <string name="unlock_use_pin">رمز نور</string>
+    <string name="unlock_wrong">رمز خاطئ</string>
+    <plurals name="unlock_wrong_tries">
+        <item quantity="zero">رمز خاطئ</item>
+        <item quantity="one">رمز خاطئ. بقيت محاولة واحدة قبل الانتظار.</item>
+        <item quantity="two">رمز خاطئ. بقيت محاولتان قبل الانتظار.</item>
+        <item quantity="few">رمز خاطئ. بقيت %1$s محاولات.</item>
+        <item quantity="many">رمز خاطئ. بقيت %1$s محاولة.</item>
+        <item quantity="other">رمز خاطئ. بقيت %1$s محاولة.</item>
+    </plurals>
+    <string name="unlock_wait">حاول مرة أخرى بعد %1$s</string>
+    <string name="unlock_fingerprint_locked">البصمة متوقفة قليلًا. استعمل رمز نور.</string>
+    <string name="unlock_cant_title">قفل نور لا يحمي شيئًا الآن</string>
+    <string name="unlock_cant_body">لم يعد لهاتفك قفل شاشة، فلا يوجد ما تتحقق به نور. اضبط قفلًا للشاشة، أو أنشئ رمزًا لنور من «الخصوصية والأمان».</string>
+    <string name="unlock_open_anyway">افتح على أي حال</string>
+    <string name="unlock_delete">حذف</string>
+    <string name="unlock_fingerprint">البصمة</string>
+    <string name="unlock_digit">الرقم %1$s</string>
+    <string name="unlock_dots">أُدخل %1$s من %2$s</string>
+    <string name="gate_hidden_title">التطبيقات المخفية مقفلة</string>
+    <string name="gate_settings_title">إعدادات نور مقفلة</string>
+    <string name="gate_lock_title">قفل التطبيقات مقفل</string>
+    <string name="gate_prompt_hidden">التطبيقات المخفية</string>
+    <string name="gate_prompt_settings">إعدادات نور</string>
+    <string name="gate_prompt_lock">قفل التطبيقات</string>
+
+    <!-- Hidden apps -->
+    <string name="hidden_note">إخفاء التطبيق يزيله من الشاشة الرئيسية ومكتبة التطبيقات والبحث في نور فقط: يبقى مثبّتًا، ويظهر في إعدادات أندرويد، وتستطيع تطبيقات أخرى فتحه. للحماية استعمل قفل التطبيقات.</string>
+    <string name="hidden_empty_title">لا تطبيقات مخفية</string>
+    <string name="hidden_empty_body">أخفِ تطبيقًا بالضغط المطوّل على أيقونته، ثم «إخفاء».</string>
+    <string name="hidden_unhide">إظهار</string>
+    <!-- Added with the privacy center screens -->
+    <string name="hidden_open">فتح</string>
+    <string name="applock_no_results">لا تطبيق بهذا الاسم.</string>
+    <string name="pin_title">رمز نور</string>
+    <string name="pin_remove_title">حذف رمز نور؟</string>
+    <string name="pin_remove_body_phone">يُفتح القفل بعدها بالبصمة أو قفل الهاتف.</string>
+    <string name="pin_remove_body_none">لا قفل لشاشة هاتفك، فلن يتحقق قفل نور من أحد حتى تضبط قفلًا للشاشة أو رمزًا جديدًا.</string>
+</resources>

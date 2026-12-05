@@ -68,6 +68,8 @@ class NoorSettingsSearchTest {
     @Test
     fun `every entry opens a real page and has a unique key`() {
         NoorSettingsIndex.entries.forEach { entry ->
+            // The privacy center's pages open in a screen of their own (checked in the app's DestinationsTest).
+            if (SettingsDestinations.privacyPage(entry.destination) != null) return@forEach
             val page = SettingsDestinations.fromId(entry.destination)
             assertThat(page == SettingsPage.Main).isEqualTo(entry.destination == SettingsDestinations.MAIN)
         }

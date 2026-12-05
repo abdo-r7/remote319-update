@@ -20,9 +20,7 @@ import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
 import com.noor.launcher.core.testing.FakeGestureService
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
-import com.noor.launcher.core.testing.FakeSearchHistoryRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
-import com.noor.launcher.core.testing.FakeUsageRepository
 import com.noor.launcher.core.testing.MainDispatcherRule
 import com.noor.launcher.core.testing.awaitUntil
 import com.noor.launcher.core.testing.testApp
@@ -45,8 +43,6 @@ class SettingsViewModelTest {
     private val quran = testApp("com.quran", "القرآن")
     private val apps = FakeAppsRepository(listOf(quran))
     private val hidden = FakeHiddenAppsRepository()
-    private val usage = FakeUsageRepository()
-    private val history = FakeSearchHistoryRepository()
     private val contacts = FakeContacts()
     private val gestureService = FakeGestureService()
     private val context: Application = ApplicationProvider.getApplicationContext()
@@ -62,8 +58,6 @@ class SettingsViewModelTest {
         locationRepository = LocationRepository(context, Dispatchers.Unconfined),
         apps = apps,
         hidden = hidden,
-        usage = usage,
-        searchHistory = history,
         defaultHome = FakeDefaultHomeManager(isDefault = true),
         contactsDirectory = contacts,
         searchFolders = SearchFolders(context, Dispatchers.Unconfined),
@@ -188,24 +182,6 @@ class SettingsViewModelTest {
             assertThat(saved.recommendedMethod).isEqualTo(PrayerMethod.EGYPTIAN)
             cancelAndIgnoreRemainingEvents()
         }
-    }
-
-    @Test
-    fun `hidden apps can be shown again and histories cleared`() = runTest {
-        hidden.hide(quran.key)
-        usage.recordLaunch(quran.key)
-        history.record("قرآن")
-        val vm = viewModel()
-        vm.uiState.test {
-            assertThat(awaitUntil { it.hiddenApps.isNotEmpty() }.hiddenApps).containsExactly(quran)
-            vm.unhide(quran)
-            assertThat(awaitUntil { it.hiddenApps.isEmpty() }.hiddenApps).isEmpty()
-            cancelAndIgnoreRemainingEvents()
-        }
-        vm.clearUsage()
-        vm.clearSearchHistory()
-        assertThat(usage.recentApps(5).first()).isEmpty()
-        assertThat(history.recent(5).first()).isEmpty()
     }
 
     @Test

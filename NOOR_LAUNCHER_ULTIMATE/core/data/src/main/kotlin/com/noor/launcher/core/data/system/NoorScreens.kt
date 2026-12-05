@@ -1,7 +1,12 @@
 package com.noor.launcher.core.data.system
 
+import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
+import android.os.Bundle
+import com.noor.launcher.core.model.AppKey
+import com.noor.launcher.core.model.AppShortcut
 
 /**
  * Screens of the app module that code beneath it opens by name, since it cannot see their classes.
@@ -59,4 +64,52 @@ object NoorScreens {
         Intent()
             .setClassName(context, ALARM_RING_ACTIVITY)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+
+    const val PRIVACY_ACTIVITY = "com.noor.launcher.privacy.PrivacyActivity"
+
+    /** Which page PrivacyActivity opens first: [PRIVACY_APP_LOCK], [PRIVACY_HIDDEN], or its center. */
+    const val EXTRA_PRIVACY_PAGE = "com.noor.launcher.extra.PRIVACY_PAGE"
+    const val PRIVACY_APP_LOCK = "app_lock"
+    const val PRIVACY_HIDDEN = "hidden"
+
+    /** NOOR's privacy center, or one of its pages, from NOOR's settings and search. */
+    fun privacy(context: Context, page: String? = null): Intent =
+        Intent(Intent.ACTION_VIEW)
+            .setClassName(context, PRIVACY_ACTIVITY)
+            .putExtra(EXTRA_PRIVACY_PAGE, page)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    const val UNLOCK_ACTIVITY = "com.noor.launcher.security.UnlockActivity"
+
+    /** The app to open once unlocked: an [AppKey], flattened. */
+    const val EXTRA_UNLOCK_APP = "com.noor.launcher.extra.UNLOCK_APP"
+
+    /** The shortcut to open once unlocked: its package, id and profile. */
+    const val EXTRA_UNLOCK_SHORTCUT_PACKAGE = "com.noor.launcher.extra.UNLOCK_SHORTCUT_PACKAGE"
+    const val EXTRA_UNLOCK_SHORTCUT_ID = "com.noor.launcher.extra.UNLOCK_SHORTCUT_ID"
+    const val EXTRA_UNLOCK_SHORTCUT_USER = "com.noor.launcher.extra.UNLOCK_SHORTCUT_USER"
+
+    /** Where the tapped icon was, for the app's opening animation. */
+    const val EXTRA_UNLOCK_BOUNDS = "com.noor.launcher.extra.UNLOCK_BOUNDS"
+
+    /** NOOR's lock screen for a locked app, in a task of its own that leaves no trace in Recents. */
+    fun unlockApp(context: Context, key: AppKey, bounds: Rect?): Intent =
+        unlock(context).putExtra(EXTRA_UNLOCK_APP, key.flatten()).putExtra(EXTRA_UNLOCK_BOUNDS, bounds)
+
+    /** NOOR's lock screen for a shortcut of a locked app. */
+    fun unlockShortcut(context: Context, shortcut: AppShortcut, bounds: Rect?): Intent =
+        unlock(context)
+            .putExtra(EXTRA_UNLOCK_SHORTCUT_PACKAGE, shortcut.packageName)
+            .putExtra(EXTRA_UNLOCK_SHORTCUT_ID, shortcut.id)
+            .putExtra(EXTRA_UNLOCK_SHORTCUT_USER, shortcut.userSerial)
+            .putExtra(EXTRA_UNLOCK_BOUNDS, bounds)
+
+    /** The lock screen fades in over whatever NOOR showed. */
+    fun unlockAnimation(context: Context): Bundle =
+        ActivityOptions.makeCustomAnimation(context, android.R.anim.fade_in, android.R.anim.fade_out).toBundle()
+
+    private fun unlock(context: Context): Intent =
+        Intent()
+            .setClassName(context, UNLOCK_ACTIVITY)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }

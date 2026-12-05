@@ -26,9 +26,7 @@ import com.noor.launcher.core.testing.FakeDefaultHomeManager
 import com.noor.launcher.core.testing.FakeGestureService
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeIconRepository
-import com.noor.launcher.core.testing.FakeSearchHistoryRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
-import com.noor.launcher.core.testing.FakeUsageRepository
 import com.noor.launcher.core.testing.testApp
 import com.noor.launcher.core.ui.LocalIconRepository
 import kotlinx.coroutines.Dispatchers
@@ -66,8 +64,6 @@ class GestureSettingsScreenTest {
             locationRepository = LocationRepository(context, Dispatchers.Unconfined),
             apps = FakeAppsRepository(listOf(quran)),
             hidden = FakeHiddenAppsRepository(),
-            usage = FakeUsageRepository(),
-            searchHistory = FakeSearchHistoryRepository(),
             defaultHome = FakeDefaultHomeManager(isDefault = true),
             contactsDirectory = NoContacts,
             searchFolders = SearchFolders(context, Dispatchers.Unconfined),

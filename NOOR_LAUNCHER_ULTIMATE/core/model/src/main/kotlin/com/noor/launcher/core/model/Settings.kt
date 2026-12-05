@@ -89,7 +89,6 @@ data class HomeSettings(
 data class PrivacySettings(
     val recordUsageForSuggestions: Boolean = true,
     val keepSearchHistory: Boolean = true,
-    val requireAuthForHiddenApps: Boolean = true,
 )
 
 /**

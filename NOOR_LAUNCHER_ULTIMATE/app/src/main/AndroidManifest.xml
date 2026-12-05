@@ -136,6 +136,24 @@
             android:label="@string/noor_ai_label"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- NOOR's privacy center: the lock, the hidden apps, NOOR's permissions and what it keeps.
+             Opened from NOOR's settings and search. Not exported: only NOOR opens it. -->
+        <activity
+            android:name=".privacy.PrivacyActivity"
+            android:exported="false"
+            android:label="@string/privacy_label"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- NOOR's lock screen for an app locked in NOOR. A task of its own that Recents doesn't
+             list; it opens the app once unlocked and goes. Not exported: only NOOR opens it. -->
+        <activity
+            android:name=".security.UnlockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/unlock_label"
+            android:launchMode="singleInstance"
+            android:taskAffinity="" />
+
         <!-- Adds an app's widget to Smart Tools: Android's consent dialog, then the widget's setup. -->
         <activity
             android:name=".widgets.AddWidgetActivity"

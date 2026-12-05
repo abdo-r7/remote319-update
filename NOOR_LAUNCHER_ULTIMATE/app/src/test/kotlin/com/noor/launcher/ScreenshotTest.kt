@@ -197,7 +197,6 @@ class ScreenshotTest {
     @Test fun settings_main() = settingsShot("settings_main_ar", SettingsPage.Main)
     @Test fun settings_prayer() = settingsShot("settings_prayer_ar", SettingsPage.Prayer)
     @Test fun settings_location() = settingsShot("settings_location_ar", SettingsPage.Location)
-    @Test fun settings_privacy() = settingsShot("settings_privacy_ar", SettingsPage.Privacy)
     @Test fun settings_search() = settingsShot("settings_search_ar", SettingsPage.Search, Searches.settings, listOf(Searches.documents))
 
     /** Every home gesture and what it does. The optional gesture service is off, as on a new phone. */

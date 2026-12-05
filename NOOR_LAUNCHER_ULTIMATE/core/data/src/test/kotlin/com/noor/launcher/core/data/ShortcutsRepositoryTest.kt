@@ -13,6 +13,10 @@ import com.noor.launcher.core.data.apps.AppsRepository
 import com.noor.launcher.core.data.apps.LauncherShortcutsRepository
 import com.noor.launcher.core.data.apps.ShortcutsRepository
 import com.noor.launcher.core.model.LauncherApp
+import com.noor.launcher.core.data.system.NoorScreens
+import com.noor.launcher.core.model.AppShortcut
+import com.noor.launcher.core.model.LockSettings
+import com.noor.launcher.core.testing.FakeAppLock
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.testApp
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +24,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.util.ReflectionHelpers
@@ -31,6 +36,7 @@ class ShortcutsRepositoryTest {
     private val launcherApps: ShadowPublishedShortcuts = Shadow.extract(context.getSystemService(LauncherApps::class.java))
     private val chat = testApp("com.chat", "Chat")
     private val camera = testApp("com.camera", "Camera")
+    private val lock = FakeAppLock()
 
     // The fake knows no user handles; these tests run as the phone's main user.
     private val apps: AppsRepository = object : AppsRepository by FakeAppsRepository(listOf(chat, camera)) {
@@ -50,7 +56,7 @@ class ShortcutsRepositoryTest {
     private fun add(info: ShortcutInfo, manifest: Boolean = false, enabled: Boolean = true) =
         launcherApps.addDynamicShortcut(published(info, manifest, enabled))
 
-    private fun repository() = LauncherShortcutsRepository(context, apps, Dispatchers.Unconfined)
+    private fun repository() = LauncherShortcutsRepository(context, apps, lock, Dispatchers.Unconfined)
 
     @Test
     fun `nothing is read while NOOR is not the default home app`() = runTest {
@@ -84,5 +90,16 @@ class ShortcutsRepositoryTest {
         assertThat(forChat).hasSize(ShortcutsRepository.MAX_PER_APP)
         assertThat(forChat.map { it.shortLabel }).containsExactly("Chat 1", "Chat 2", "Chat 3", "Chat 4").inOrder()
         assertThat(repository().shortcutsFor(camera.key).map { it.shortLabel }).containsExactly("Selfie")
+    }
+
+    @Test
+    fun `a shortcut of a locked app opens NOOR's lock screen, not the app`() = runTest {
+        lock.update { LockSettings(lockedApps = setOf(chat.packageName)) }
+        val shortcut = AppShortcut(chat.packageName, "new", 0, chat.key.className, "New chat", null)
+        assertThat(repository().launch(shortcut)).isTrue()
+        val started = shadowOf(context).nextStartedActivity
+        assertThat(started.component?.className).isEqualTo(NoorScreens.UNLOCK_ACTIVITY)
+        assertThat(started.getStringExtra(NoorScreens.EXTRA_UNLOCK_SHORTCUT_ID)).isEqualTo("new")
+        assertThat(started.getStringExtra(NoorScreens.EXTRA_UNLOCK_SHORTCUT_PACKAGE)).isEqualTo(chat.packageName)
     }
 }

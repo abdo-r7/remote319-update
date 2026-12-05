@@ -112,7 +112,7 @@ import kotlin.math.abs
 /** Pages of the settings flow. Names are stable: they are saved across process death. */
 enum class SettingsPage {
     Main, Appearance, Home, Gestures, GestureAction, GestureApp, Search, Prayer, Method, Location, CityPicker, ManualLocation,
-    Privacy, Performance, About, PrayerAlerts, Licenses, LicenseText, ControlCenter, ControlCenterApps,
+    Performance, About, PrayerAlerts, Licenses, LicenseText, ControlCenter, ControlCenterApps,
 }
 
 /** Stable ids of the pages that can be opened directly: from the home screen and from search. */
@@ -125,7 +125,10 @@ object SettingsDestinations {
     const val PRAYER = "prayer"
     const val METHOD = "prayer_method"
     const val LOCATION = "prayer_location"
+    /** The privacy center and its pages, which open in a screen of their own ([privacyPage]). */
     const val PRIVACY = "privacy"
+    const val PRIVACY_APP_LOCK = "privacy_app_lock"
+    const val PRIVACY_HIDDEN = "privacy_hidden"
     const val PERFORMANCE = "performance"
     const val ABOUT = "about"
     const val PRAYER_ALERTS = "prayer_alerts"
@@ -141,7 +144,6 @@ object SettingsDestinations {
         PRAYER to SettingsPage.Prayer,
         METHOD to SettingsPage.Method,
         LOCATION to SettingsPage.Location,
-        PRIVACY to SettingsPage.Privacy,
         PERFORMANCE to SettingsPage.Performance,
         ABOUT to SettingsPage.About,
         PRAYER_ALERTS to SettingsPage.PrayerAlerts,
@@ -150,6 +152,17 @@ object SettingsDestinations {
     )
 
     fun fromId(id: String?): SettingsPage = pages[id] ?: SettingsPage.Main
+
+    /**
+     * The privacy center's page [id] names, as a [NoorScreens] page ("" for the center itself), or
+     * null when [id] is not one of the privacy center's.
+     */
+    fun privacyPage(id: String?): String? = when (id) {
+        PRIVACY -> ""
+        PRIVACY_APP_LOCK -> NoorScreens.PRIVACY_APP_LOCK
+        PRIVACY_HIDDEN -> NoorScreens.PRIVACY_HIDDEN
+        else -> null
+    }
 }
 
 @Composable
@@ -192,7 +205,6 @@ fun SettingsRoute(
                 SettingsEvent.PermissionMissing -> context.getString(R.string.location_permission_denied)
                 SettingsEvent.LocationDisabled -> context.getString(R.string.location_disabled)
                 SettingsEvent.LocationUnavailable -> context.getString(R.string.location_unavailable)
-                SettingsEvent.Cleared -> context.getString(R.string.privacy_cleared)
                 SettingsEvent.InvalidInput -> context.getString(R.string.location_invalid)
                 SettingsEvent.ContactsPermissionDenied -> context.getString(R.string.search_contacts_denied)
                 SettingsEvent.FolderNotKept -> context.getString(R.string.search_folder_not_kept)
@@ -258,7 +270,7 @@ fun SettingsRoute(
                         }
                     },
                     onRemoveFolder = viewModel::removeSearchFolder,
-                    onSearchHistory = { push(SettingsPage.Privacy) },
+                    onSearchHistory = { context.startSafely(NoorScreens.privacy(context)) },
                 )
                 SettingsPage.Prayer -> PrayerPage(state, update, push)
                 SettingsPage.Method -> MethodPage(state, update)
@@ -276,7 +288,6 @@ fun SettingsRoute(
                     CityPickerPage(state, viewModel::onCityQuery, viewModel::chooseCity)
                 }
                 SettingsPage.ManualLocation -> ManualLocationPage(state, viewModel::saveManual)
-                SettingsPage.Privacy -> PrivacyPage(state, update, viewModel::clearUsage, viewModel::clearSearchHistory, viewModel::unhide)
                 SettingsPage.Performance -> PerformancePage(state.settings, update)
                 SettingsPage.About -> AboutPage(appVersion, push)
                 SettingsPage.PrayerAlerts -> PrayerAlertsPage(onOpenLocation = { push(SettingsPage.Location) })
@@ -323,7 +334,6 @@ private fun SettingsPage.titleRes(): Int = when (this) {
     SettingsPage.Location -> R.string.location_title
     SettingsPage.CityPicker -> R.string.location_choose_city
     SettingsPage.ManualLocation -> R.string.location_manual
-    SettingsPage.Privacy -> R.string.settings_privacy
     SettingsPage.Performance -> R.string.settings_performance
     SettingsPage.About -> R.string.settings_about
     SettingsPage.PrayerAlerts -> R.string.settings_prayer_alerts
@@ -394,8 +404,15 @@ private fun MainPage(state: SettingsUiState, push: (SettingsPage) -> Unit, onDef
     }
     item { SectionHeader(stringResource(R.string.section_system)) }
     item {
+        val context = LocalContext.current
         GlassGroup {
-            NavigationRow(stringResource(R.string.settings_privacy), icon = NoorIcons.Shield, onClick = { push(SettingsPage.Privacy) })
+            NavigationRow(
+                stringResource(R.string.settings_privacy),
+                subtitle = stringResource(R.string.settings_privacy_sub),
+                icon = NoorIcons.Shield,
+                iconTint = Noor.colors.islamic,
+                onClick = { context.startSafely(NoorScreens.privacy(context)) },
+            )
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_performance), icon = NoorIcons.Gauge, onClick = { push(SettingsPage.Performance) })
             GroupDivider()
@@ -875,57 +892,6 @@ private fun FolderRow(folder: SearchFolder, onRemove: () -> Unit) {
             if (!folder.readable) Text(stringResource(R.string.search_folder_unreadable), style = Noor.type.caption, color = Noor.colors.danger)
         }
         NoorIconButton(NoorIcons.Close, stringResource(R.string.search_remove_folder, folder.name), onClick = onRemove)
-    }
-}
-
-@Composable
-private fun PrivacyPage(
-    state: SettingsUiState,
-    update: ((NoorSettings) -> NoorSettings) -> Unit,
-    onClearUsage: () -> Unit,
-    onClearSearch: () -> Unit,
-    onUnhide: (com.noor.launcher.core.model.LauncherApp) -> Unit,
-) = SettingsList {
-    val pr = state.settings.privacy
-    fun set(block: (com.noor.launcher.core.model.PrivacySettings) -> com.noor.launcher.core.model.PrivacySettings) = update { it.copy(privacy = block(it.privacy)) }
-    item { SectionHeader(stringResource(R.string.privacy_on_device)) }
-    item {
-        GlassGroup {
-            ToggleRow(stringResource(R.string.privacy_usage), pr.recordUsageForSuggestions, { v -> set { it.copy(recordUsageForSuggestions = v) } }, subtitle = stringResource(R.string.privacy_usage_sub))
-            GroupDivider()
-            NavigationRow(stringResource(R.string.privacy_clear_usage), icon = NoorIcons.Trash, iconTint = Noor.colors.danger, onClick = onClearUsage)
-            GroupDivider()
-            ToggleRow(stringResource(R.string.privacy_search_history), pr.keepSearchHistory, { v -> set { it.copy(keepSearchHistory = v) } })
-            GroupDivider()
-            NavigationRow(stringResource(R.string.privacy_clear_search), icon = NoorIcons.Trash, iconTint = Noor.colors.danger, onClick = onClearSearch)
-        }
-    }
-    item { SectionHeader(stringResource(R.string.privacy_hidden_apps)) }
-    item {
-        Text(
-            stringResource(R.string.privacy_hidden_note), style = Noor.type.caption, color = Noor.colors.textTertiary,
-            modifier = Modifier.padding(horizontal = NoorSpacing.xl).padding(bottom = NoorSpacing.sm),
-        )
-    }
-    if (state.hiddenApps.isEmpty()) {
-        item { EmptyState(stringResource(R.string.privacy_no_hidden), stringResource(R.string.privacy_no_hidden_body), icon = NoorIcons.EyeOff) }
-    } else {
-        item {
-            GlassGroup {
-                state.hiddenApps.forEachIndexed { i, app ->
-                    if (i > 0) GroupDivider()
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = NoorSpacing.lg),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        AppIcon(app.key, 40.dp)
-                        Spacer(Modifier.width(NoorSpacing.md))
-                        Text(app.label, style = Noor.type.body, color = Noor.colors.textPrimary, modifier = Modifier.weight(1f))
-                        NoorSecondaryButton(stringResource(R.string.privacy_unhide), { onUnhide(app) }, icon = NoorIcons.Eye)
-                    }
-                }
-            }
-        }
     }
 }
 

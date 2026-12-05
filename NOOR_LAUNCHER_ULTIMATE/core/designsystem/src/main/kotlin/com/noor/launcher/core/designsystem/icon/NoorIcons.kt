@@ -501,6 +501,30 @@ object NoorIcons {
         }
     }
 
+    /** A fingerprint, for NOOR's lock: open arcs around a core line. */
+    val Fingerprint by lazy {
+        icon("Fingerprint") {
+            stroke {
+                moveTo(6.6f, 5.4f); arcTo(9.6f, 9.6f, 0f, false, true, 17.4f, 5.4f)
+                moveTo(4.6f, 13.5f); verticalLineTo(12f); arcTo(7.4f, 7.4f, 0f, false, true, 19.4f, 12f); verticalLineTo(14f)
+                moveTo(7.8f, 19.2f); verticalLineTo(12f); arcTo(4.2f, 4.2f, 0f, false, true, 16.2f, 12f); verticalLineTo(15f)
+                curveTo(16.2f, 16.9f, 15.7f, 18.6f, 14.8f, 20f)
+                moveTo(12f, 12f); verticalLineTo(15.2f); curveTo(12f, 17.2f, 11.3f, 19f, 10.2f, 20.5f)
+            }
+        }
+    }
+
+    /** Delete the last digit: a tag pointing back, with a cross. Mirrors in RTL, as the text does. */
+    val Backspace by lazy {
+        icon("Backspace", autoMirror = true) {
+            stroke {
+                moveTo(9f, 5.5f); lineTo(19.5f, 5.5f); arcTo(1.5f, 1.5f, 0f, false, true, 21f, 7f); lineTo(21f, 17f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 19.5f, 18.5f); lineTo(9f, 18.5f); lineTo(3f, 12f); close()
+                line(11.8f, 9.6f, 16.6f, 14.4f); line(16.6f, 9.6f, 11.8f, 14.4f)
+            }
+        }
+    }
+
     /** A new conversation: a page and a pen. */
     val Compose by lazy {
         icon("Compose") {
