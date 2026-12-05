@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -45,6 +46,7 @@ fun ControlCenterRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val view = LocalView.current
     val haptics = LocalHapticsEnabled.current
     val current by rememberUpdatedState(state)
@@ -133,7 +135,7 @@ fun ControlCenterRoute(
             if (viewModel.launch(app, bounds?.toAndroidRect(), launchOptions(view, bounds))) {
                 onClose()
             } else {
-                context.toast(context.getString(R.string.cc_launch_failed, app.label))
+                context.toast(resources.getString(R.string.cc_launch_failed, app.label))
             }
         },
         onCustomize = { onOpenSettings(ControlCenterDestinations.SETTINGS_CONTROL_CENTER) },

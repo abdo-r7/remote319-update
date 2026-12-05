@@ -1,5 +1,7 @@
 package com.noor.launcher.core.data.di
 
+import com.noor.launcher.core.data.backup.BackupRepository
+import com.noor.launcher.core.data.backup.DefaultBackupRepository
 import com.noor.launcher.core.data.islamic.AdhkarRepository
 import com.noor.launcher.core.data.islamic.AndroidIslamicAssets
 import com.noor.launcher.core.data.islamic.AssetAdhkarRepository
@@ -108,6 +110,7 @@ interface DataBindingsModule {
     @Binds fun deviceAuth(impl: AndroidDeviceAuth): DeviceAuth
     @Binds fun permissions(impl: AndroidNoorPermissions): NoorPermissions
     @Binds fun startupHistory(impl: AndroidStartupHistory): StartupHistory
+    @Binds fun backup(impl: DefaultBackupRepository): BackupRepository
 }
 
 /** The lock's secrets, on their own so tests can use a hasher without the Android Keystore. */

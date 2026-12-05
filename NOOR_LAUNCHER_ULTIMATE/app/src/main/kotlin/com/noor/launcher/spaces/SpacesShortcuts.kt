@@ -26,7 +26,9 @@ object SpacesShortcuts {
         @StringRes val longLabel: Int,
         @DrawableRes val icon: Int,
         val destination: String = space.id,
-    )
+    ) {
+        val id: String get() = "space_${space.id}"
+    }
 
     private val entries = listOf(
         Entry(NoorSpace.DRIVING, R.string.shortcut_driving, R.string.shortcut_driving_long, R.drawable.ic_shortcut_driving),
@@ -35,10 +37,13 @@ object SpacesShortcuts {
         Entry(NoorSpace.TASKS, R.string.shortcut_new_task, R.string.shortcut_new_task_long, R.drawable.ic_shortcut_tasks, SpacesDestinations.TASKS_NEW),
     )
 
+    /** The shortcut that opens [destination] (a space id, or a page of one), if one does. */
+    fun idFor(destination: String?): String? = entries.firstOrNull { it.destination == destination }?.id
+
     fun shortcuts(context: Context): List<ShortcutInfoCompat> {
         val activity = ComponentName(context, LAUNCHER_ALIAS)
         return entries.mapIndexed { rank, entry ->
-            ShortcutInfoCompat.Builder(context, "space_${entry.space.id}")
+            ShortcutInfoCompat.Builder(context, entry.id)
                 .setShortLabel(context.getString(entry.shortLabel))
                 .setLongLabel(context.getString(entry.longLabel))
                 .setIcon(IconCompat.createWithResource(context, entry.icon))

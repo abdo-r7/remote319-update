@@ -17,8 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -136,7 +137,7 @@ private fun ActionRow(action: SheetAction, onClick: () -> Unit) {
 fun NoorBottomSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = FullHeightSheet),
         containerColor = Noor.colors.sheet,
         contentColor = Noor.colors.textPrimary,
         scrimColor = Noor.colors.scrim,
@@ -145,6 +146,10 @@ fun NoorBottomSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         Column(Modifier.navigationBarsPadding()) { content() }
     }
 }
+
+/** A NOOR sheet opens straight to its full height: no half-open step on the way. */
+@OptIn(ExperimentalMaterial3Api::class)
+private val FullHeightSheet = setOf(SheetValue.Hidden, SheetValue.Expanded)
 
 /** Mutable holder for an element's window bounds; read only inside click handlers. */
 class BoundsHolder {

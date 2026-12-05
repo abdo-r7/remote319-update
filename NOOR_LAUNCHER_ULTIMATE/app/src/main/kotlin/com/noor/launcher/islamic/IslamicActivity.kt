@@ -12,7 +12,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.noor.launcher.NoorAppTheme
+import com.noor.launcher.NoorShortcuts
 import com.noor.launcher.core.common.device.DeviceConditions
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
@@ -22,6 +24,8 @@ import com.noor.launcher.isDarkTheme
 import com.noor.launcher.settings.SettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * NOOR's Islamic Center: Quran, adhkar, tasbih, prayer times, Qibla, Hijri calendar and the night
@@ -38,6 +42,9 @@ class IslamicActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val start = intent.getStringExtra(EXTRA_DESTINATION)
+        if (savedInstanceState == null) {
+            IslamicShortcuts.idFor(start)?.let { id -> lifecycleScope.launch(Dispatchers.IO) { NoorShortcuts.reportUsed(applicationContext, id) } }
+        }
         setContent {
             val settings by remember { settingsRepository.settings }.collectAsStateWithLifecycle(initialValue = null)
             val powerSave by remember { deviceConditions.powerSaveMode }.collectAsStateWithLifecycle(initialValue = false)

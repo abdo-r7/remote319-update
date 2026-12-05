@@ -157,7 +157,7 @@ class IslamicScreenshotTest {
     @Test
     fun adhkar_chapter() {
         val vm = AdhkarViewModel(AssetAdhkarRepository(DiskAssets, Dispatchers.Unconfined))
-        shot("islamic_adhkar_chapter_ar") { AdhkarChapterPage(id = 27, onBack = {}, viewModel = vm) }
+        shot("islamic_adhkar_chapter_ar") { AdhkarChapterPage(id = 27, onBack = {}, onShowAll = {}, viewModel = vm) }
     }
 
     /** In English each dhikr adds the source's transliteration and translation. */
@@ -165,7 +165,7 @@ class IslamicScreenshotTest {
     @Config(qualifiers = "en-rUS-w408dp-h907dp-xxhdpi")
     fun adhkar_chapter_english() {
         val vm = AdhkarViewModel(AssetAdhkarRepository(DiskAssets, Dispatchers.Unconfined))
-        shot("islamic_adhkar_chapter_en") { AdhkarChapterPage(id = 27, onBack = {}, viewModel = vm) }
+        shot("islamic_adhkar_chapter_en") { AdhkarChapterPage(id = 27, onBack = {}, onShowAll = {}, viewModel = vm) }
     }
 
     @Test

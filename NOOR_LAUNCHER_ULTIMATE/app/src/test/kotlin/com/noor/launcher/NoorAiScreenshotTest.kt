@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalRoborazziApi::class)
+
 package com.noor.launcher
 
 import android.Manifest
@@ -10,15 +12,16 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import com.noor.launcher.Shots.cairo
 import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.Shots.cairo
 import com.noor.launcher.Shots.cairoTime
 import com.noor.launcher.core.ai.NoorAssistant
 import com.noor.launcher.core.ai.cloud.ClaudeClient
@@ -153,6 +156,7 @@ class NoorAiScreenshotTest {
     private fun shot(name: String) {
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name.png")
+        compose.assertAccessible(name)
     }
 
     /**

@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +75,7 @@ import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.currentLocale
 import com.noor.launcher.core.ui.displayName
 import com.noor.launcher.core.ui.isArabicUi
+import com.noor.launcher.core.ui.rememberSyncedTextFieldState
 import com.noor.launcher.core.ui.use24HourClock
 
 @Composable
@@ -99,15 +102,15 @@ internal fun FolderSheet(
                 val focus = remember { FocusRequester() }
                 val hint = stringResource(R.string.home_folder_name_hint)
                 BasicTextField(
-                    value = draft,
-                    onValueChange = { draft = it.take(HomeViewModel.FOLDER_TITLE_MAX) },
-                    singleLine = true,
+                    state = rememberSyncedTextFieldState(draft) { draft = it },
+                    inputTransformation = InputTransformation.maxLengthTrim(HomeViewModel.FOLDER_TITLE_MAX),
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = Noor.type.title.copy(color = Noor.colors.textPrimary),
                     cursorBrush = SolidColor(Noor.colors.accentGlow),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Sentences),
-                    keyboardActions = KeyboardActions(onDone = { save() }),
+                    onKeyboardAction = { save() },
                     modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = hint },
-                    decorationBox = { inner ->
+                    decorator = { inner ->
                         Box(contentAlignment = Alignment.CenterStart) {
                             if (draft.isEmpty()) Text(untitled, style = Noor.type.title, color = Noor.colors.textTertiary)
                             inner()

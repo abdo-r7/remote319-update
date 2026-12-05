@@ -20,8 +20,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +49,7 @@ import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSizes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.ui.rememberSyncedTextFieldState
 
 /** What the composer shows besides the text. */
 internal data class ComposerState(
@@ -110,23 +111,23 @@ internal fun Composer(
                     Listening(state, callbacks)
                 } else {
                     val placeholder = stringResource(R.string.ai_composer_hint)
+                    val field = rememberSyncedTextFieldState(text, callbacks.onText)
                     BasicTextField(
-                        value = text,
-                        onValueChange = callbacks.onText,
+                        state = field,
                         textStyle = Noor.type.body.copy(color = colors.textPrimary),
                         cursorBrush = SolidColor(colors.accentGlow),
-                        maxLines = MAX_LINES,
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = MAX_LINES),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { if (!state.working) callbacks.onSend() }),
+                        onKeyboardAction = { if (!state.working) callbacks.onSend() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(focus)
                             .semantics { contentDescription = placeholder }
                             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
-                        decorationBox = { field ->
+                        decorator = { inner ->
                             Box {
-                                if (text.isEmpty()) Text(placeholder, style = Noor.type.body, color = colors.textTertiary, maxLines = 1)
-                                field()
+                                if (field.text.isEmpty()) Text(placeholder, style = Noor.type.body, color = colors.textTertiary, maxLines = 1)
+                                inner()
                             }
                         },
                     )

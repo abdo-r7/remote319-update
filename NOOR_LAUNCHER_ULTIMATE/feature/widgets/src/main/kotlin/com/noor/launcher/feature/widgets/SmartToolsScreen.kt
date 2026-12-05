@@ -173,7 +173,7 @@ internal fun SmartToolsScreen(
     val motion = Noor.motion
     val density = LocalDensity.current
     var closeOffset by remember { mutableFloatStateOf(0f) }
-    var width by remember { mutableStateOf(0f) }
+    var width by remember { mutableFloatStateOf(0f) }
     var viewport by remember { mutableStateOf<Rect?>(null) }
     val currentEditing by rememberUpdatedState(editing)
     val currentCallbacks by rememberUpdatedState(callbacks)

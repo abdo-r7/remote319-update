@@ -6,7 +6,6 @@
     <string name="tools_edit">تعديل</string>
     <string name="tools_done">تم</string>
     <string name="tools_add">إضافة أداة</string>
-    <string name="tools_close">إغلاق الأدوات الذكية</string>
     <string name="tools_empty_title">لا توجد أدوات بعد</string>
     <string name="tools_empty_body">أضف أدوات نور أو أدوات تطبيقاتك لترى ما يهمّك بنظرة واحدة.</string>
     <string name="tools_options">خيارات الأداة</string>
@@ -60,7 +59,6 @@
     <string name="prayer_description">الصلاة القادمة %1$s، %2$s، %3$s</string>
 
     <!-- Clock -->
-    <string name="clock_alarm">المنبّه</string>
     <string name="clock_tomorrow">غدًا</string>
     <string name="clock_description">الساعة %1$s، %2$s</string>
     <string name="clock_alarm_description">المنبّه القادم %1$s</string>
@@ -101,7 +99,6 @@
     <string name="tasbih_count_of">%1$s من %2$s</string>
     <string name="tasbih_total">المجموع %1$s</string>
     <string name="tasbih_tap">المس للعدّ</string>
-    <string name="tasbih_count">العدّ</string>
     <string name="tasbih_description">%1$s، %2$s</string>
 
     <!-- Widget gallery -->

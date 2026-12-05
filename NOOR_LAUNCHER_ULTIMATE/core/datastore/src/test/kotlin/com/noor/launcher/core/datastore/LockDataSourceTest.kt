@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package com.noor.launcher.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -10,6 +12,7 @@ import com.noor.launcher.core.model.LockRecord
 import com.noor.launcher.core.model.LockSettings
 import com.noor.launcher.core.model.RelockAfter
 import com.noor.launcher.core.model.StoredPin
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

@@ -3,10 +3,10 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha12 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
-و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) و9 (Privacy &
-Security) و10 (Performance) و11 (مساحات نور) مبنية ومختبرة آليًا، ومعها منبهات الفجر والجمعة والعمل (840 اختبارًا
-ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
+**الإصدار 1.0.0 — المراحل الاثنتا عشرة كلها مبنية ومختبرة آليًا: 1 (Core Launcher) و2 (Design System)
+و3 (App Library & Search) و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control
+Center) و9 (Privacy & Security) و10 (Performance) و11 (مساحات نور) و12 (التكامل والإصدار: النسخ الاحتياطي
+والنقل)، ومعها منبهات الفجر والجمعة والعمل (881 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
 وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
@@ -36,6 +36,10 @@ Security) و10 (Performance) و11 (مساحات نور) مبنية ومختبر�
 | الخصوصية والأمان | قفل التطبيقات | رمز نور | تطبيق مقفل | المخفية خلف القفل | Privacy |
 |---|---|---|---|---|---|
 | ![الخصوصية والأمان](app/src/test/screenshots/privacy_center_ar.png) | ![قفل التطبيقات](app/src/test/screenshots/privacy_app_lock_ar.png) | ![رمز نور](app/src/test/screenshots/privacy_pin_setup_ar.png) | ![تطبيق مقفل](app/src/test/screenshots/unlock_app_pin_ar.png) | ![المخفية](app/src/test/screenshots/privacy_hidden_locked_ar.png) | ![Privacy](app/src/test/screenshots/privacy_center_en.png) |
+
+| النسخ الاحتياطي والنقل | قبل الاستعادة | بعد الاستعادة | ملف مرفوض | Restore preview | Backup saved |
+|---|---|---|---|---|---|
+| ![النسخ الاحتياطي](app/src/test/screenshots/settings_backup_ar.png) | ![قبل الاستعادة](app/src/test/screenshots/settings_backup_preview_ar.png) | ![بعد الاستعادة](app/src/test/screenshots/settings_backup_restored_ar.png) | ![ملف مرفوض](app/src/test/screenshots/settings_backup_refused_ar.png) | ![Restore preview](app/src/test/screenshots/settings_backup_preview_en.png) | ![Backup saved](app/src/test/screenshots/settings_backup_saved_en.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -84,15 +88,22 @@ Security) و10 (Performance) و11 (مساحات نور) مبنية ومختبر�
   أندرويد الرسمية) أو رمز نور قبل أن يُفتح من نور، على شاشة لا تُلتقط ولا تظهر في التطبيقات الحديثة. رمز
   نور لا يُحفظ أبدًا، بل أثره المشفّر. وقائمة المخفية وإعدادات نور يمكن قفلها أيضًا. ونور يقول بصدق ما لا
   يحميه القفل: ما يُفتح من خارج نور.
+- **النسخ الاحتياطي والنقل:** ملف واحد تحفظه حيث تشاء (في الهاتف أو Google Drive أو ذاكرة خارجية) عبر نافذة
+  أندرويد، بلا صلاحية تخزين ولا خادم: الإعدادات، والرئيسية والشريط والمجلدات، وأدوات نور، وموضع القراءة وعلامات
+  القرآن، والتسبيح، والمهام، والتصنيفات. قبل الاستعادة يعرض نور ما في الملف ويعرض حفظ نسختك الحالية أولًا،
+  والاستعادة كلها أو لا شيء. ولا يحمل الملف أبدًا مفتاح NOOR AI، ولا قفل نور، ولا التطبيقات المخفية والمقفلة،
+  ولا المحادثات وسجل البحث ([BACKUP_RESTORE](docs/BACKUP_RESTORE.md#3-ملف-نسخة-نور)).
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
 - **الإعدادات:** المظهر، والرئيسية، والإيماءات، ومركز التحكم، والبحث، وNOOR AI، والمنبهات، والصلاة والموقع،
-  والخصوصية والأمان، والأداء (أزمنة فتح نور كما قاسها هاتفك، ومعدل تحديث سلس أو توفير 60Hz).
+  والخصوصية والأمان، والأداء (أزمنة فتح نور كما قاسها هاتفك، ومعدل تحديث سلس أو توفير 60Hz)، والنسخ
+  الاحتياطي والنقل.
 - **الخصوصية:** لا إعلانات ولا تحليلات. الإنترنت لمساعد NOOR AI السحابي وحده، ولا يعمل إلا بعد تفعيله
   وموافقتك ومفتاحك. لا مفتاح في التطبيق، وفحص آلي يمنع بناء نسخة إصدار فيها مفتاح. الموقع التقريبي وجهات
   الاتصال والإشعارات والميكروفون لا تُطلب إلا عند استخدام ميزتها، وخدمة الإيماءات مطفأة حتى تشغّلها
   ([الأسباب](docs/PERMISSIONS.md)).
 - **نظام تصميم محروس:** تباين نص مقيس (WCAG 2.2، ‏4.5:1 على كل سطح)، ولقطات بخط حتى 200%
-  وبالإنجليزية، وكتالوج مكونات، واختبار يمنع أي لون أو خط أو حركة خارج الرموز ([DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)).
+  وبالإنجليزية، وكتالوج مكونات، واختبار يمنع أي لون أو خط أو حركة خارج الرموز، وفحص وصولية يُفشل البناء إن
+  ظهر زر أو حقل بلا اسم يقرؤه TalkBack أو بمساحة لمس أقل من 48dp ([DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)).
 
 القائمة الكاملة بحالة كل ميزة، بما فيها ما لم يُبنَ بعد: [docs/FEATURES.md](docs/FEATURES.md).
 
@@ -118,7 +129,7 @@ Security) و10 (Performance) و11 (مساحات نور) مبنية ومختبر�
 | [TESTING](docs/TESTING.md) | الاختبارات وقائمة فحص الجهاز |
 | [TEST_REPORT](docs/TEST_REPORT.md) | نتائج هذا الإصدار |
 | [INSTALL](docs/INSTALL.md) | التثبيت والإعداد الأول |
-| [BACKUP_RESTORE](docs/BACKUP_RESTORE.md) | النسخ الاحتياطي والاستعادة |
+| [BACKUP_RESTORE](docs/BACKUP_RESTORE.md) | النسخ الاحتياطي والنقل: ما يحمله ملف النسخة وما لا يحمله أبدًا |
 | [CHANGELOG](docs/CHANGELOG.md) | سجل التغييرات |
 
 ## المصادر والتراخيص
@@ -142,7 +153,7 @@ Room and DataStore, split into 22 modules. It has no ads and no analytics. Only 
 assistant uses the internet, and only after the user turns it on, accepts what it sends and adds
 their own key.
 
-Version 1.0.0-alpha12 delivers Phase 1, Core Launcher:
+Version 1.0.0 delivers all twelve phases. Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -241,6 +252,20 @@ And Phase 11, NOOR Spaces:
 - a tasks page (the same tasks NOOR AI adds) and two new widgets, Tasks and Music,
 - no new permission, and no button for a space that is not built yet.
 
+And Phase 12, Final Integration & Release:
+- backup and transfer to a single file the user saves where they choose, through Android's own document
+  picker, with no storage permission and no server: every setting, the home pages, dock and folders,
+  NOOR's widgets, the Quran reading position and bookmarks, tasbih counters, tasks and chosen app
+  categories,
+- a restore that first shows what the file holds and offers to save the current setup, then replaces
+  everything or nothing; a file that is not NOOR's, is from a newer version, is damaged or is over 2 MiB
+  is refused with the reason,
+- never in the file: the NOOR AI key, NOOR's lock and PIN, hidden and locked apps, search and usage
+  history, or conversations,
+- an accessibility check in the tests on every screen: each button, switch and field has a name TalkBack
+  reads and a touch target of at least 48 dp,
+- a security review of everything another app can reach, and a release build with no lint errors.
+
 And alarms the owner asked for:
 - a Fajr alarm that follows the adhan where the user is, every day, with snoozes that end before
   sunrise and an optional "are you awake?" check,
@@ -248,5 +273,5 @@ And alarms the owner asked for:
 - a work alarm on the user's country's work days, or the days they choose,
 - a ring screen over the lock screen that works before the first unlock after a restart.
 
-All 840 automated tests pass. On-device QA is pending. Start with
+All 881 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

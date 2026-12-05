@@ -50,6 +50,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -527,7 +528,7 @@ private fun PagerSync(pagerState: PagerState, drag: HomeDragController) {
 
 @Composable
 private fun haloPulse(active: Boolean): State<Float> {
-    if (!active) return remember { mutableStateOf(0.5f) }
+    if (!active) return remember { mutableFloatStateOf(0.5f) }
     val transition = rememberInfiniteTransition(label = "halo")
     return transition.animateFloat(
         initialValue = 0f,
@@ -842,7 +843,7 @@ private fun Dock(
     val iconSize = NoorSizes.dockIcon
     val density = LocalDensity.current
     val reduceMotion = Noor.motion.reduced
-    val halo = remember { mutableStateOf(0.5f) }
+    val halo = remember { mutableFloatStateOf(0.5f) }
     BoxWithConstraints(
         modifier
             .fillMaxWidth()

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalRoborazziApi::class)
+
 package com.noor.launcher
 
 import android.content.Context
@@ -14,12 +16,13 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.room.Room
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.noor.launcher.Shots.cairo
 import com.noor.launcher.Shots.cairoTime
@@ -199,6 +202,7 @@ class SmartToolsScreenshotTest {
     private fun shot(name: String) {
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name.png")
+        compose.assertAccessible(name)
     }
 
     /** The first-run stack: next prayer, clock and battery, the Quran, the tasbih and the date. */

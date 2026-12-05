@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
@@ -248,7 +249,8 @@ fun ToggleRow(
 
 /**
  * NOOR's switch, for a toggle that is not a whole row (on a card). Pass a null
- * [onCheckedChange] when the row around it does the toggling, as [ToggleRow] does.
+ * [onCheckedChange] when the row around it does the toggling, as [ToggleRow] does. A switch that
+ * toggles by itself says what it switches through [label], as TalkBack reads it.
  */
 @Composable
 fun NoorSwitch(
@@ -256,12 +258,13 @@ fun NoorSwitch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    label: String? = null,
 ) {
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
-        modifier = modifier,
+        modifier = if (label == null) modifier else modifier.semantics { contentDescription = label },
         colors = SwitchDefaults.colors(
             checkedThumbColor = Noor.colors.onAccent,
             checkedTrackColor = Noor.colors.accent,
@@ -361,6 +364,23 @@ fun NoorSecondaryButton(
             Spacer(Modifier.width(NoorSpacing.sm))
         }
         Text(text, style = Noor.type.body, color = contentColor)
+    }
+}
+
+/** A button that removes or replaces something: red, so it is never taken for the safe choice. */
+@Composable
+fun NoorDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Row(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(NoorShapes.pill)
+            .background(if (enabled) Noor.colors.danger else Noor.colors.glassStrong)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = NoorSpacing.xl),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Text(text, style = Noor.type.titleSmall, color = if (enabled) Noor.colors.onDanger else Noor.colors.textTertiary)
     }
 }
 

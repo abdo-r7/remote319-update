@@ -30,4 +30,5 @@ object DatabaseModule {
     @Provides fun smartToolDao(db: NoorDatabase) = db.smartToolDao()
     @Provides fun firstRunDao(db: NoorDatabase) = db.firstRunDao()
     @Provides fun aiDao(db: NoorDatabase) = db.aiDao()
+    @Provides fun backupDao(db: NoorDatabase) = db.backupDao()
 }

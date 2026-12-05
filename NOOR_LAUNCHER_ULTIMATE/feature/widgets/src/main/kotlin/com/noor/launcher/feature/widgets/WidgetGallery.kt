@@ -21,8 +21,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -68,6 +68,7 @@ import com.noor.launcher.core.model.WidgetFrame
 import com.noor.launcher.core.model.WidgetSize
 import com.noor.launcher.core.ui.AppIcon
 import com.noor.launcher.core.ui.NoorBottomSheet
+import com.noor.launcher.core.ui.rememberSyncedTextFieldState
 import kotlinx.coroutines.launch
 
 /** An app in the gallery, as one string so the open page survives rotation. */
@@ -340,13 +341,12 @@ private fun GallerySearchField(value: String, onValueChange: (String) -> Unit, h
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) Text(hint, style = Noor.type.body, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
+                state = rememberSyncedTextFieldState(value, onValueChange),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = Noor.type.body.copy(color = colors.textPrimary),
                 cursorBrush = SolidColor(colors.accentGlow),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+                onKeyboardAction = { focus.clearFocus() },
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = hint },
             )
         }

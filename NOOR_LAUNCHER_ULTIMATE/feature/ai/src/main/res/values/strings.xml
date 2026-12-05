@@ -104,7 +104,14 @@
     <string name="ai_notice_file_unsupported">يقرأ NOOR AI ملفات PDF والنصوص والصور فقط.</string>
     <string name="ai_notice_file_too_large">الملف أكبر من المسموح (PDF حتى ١٠ ميغابايت، والنص حتى ٥١٢ كيلوبايت).</string>
     <string name="ai_notice_file_unreadable">تعذّرت قراءة الملف.</string>
-    <string name="ai_notice_too_many_files">يمكن إرفاق %1$d ملفات على الأكثر مع الرسالة الواحدة.</string>
+    <plurals name="ai_notice_too_many_files">
+        <item quantity="zero">لا يمكن إرفاق ملفات مع الرسالة.</item>
+        <item quantity="one">يمكن إرفاق ملف واحد على الأكثر مع الرسالة الواحدة.</item>
+        <item quantity="two">يمكن إرفاق ملفين على الأكثر مع الرسالة الواحدة.</item>
+        <item quantity="few">يمكن إرفاق %1$d ملفات على الأكثر مع الرسالة الواحدة.</item>
+        <item quantity="many">يمكن إرفاق %1$d ملفًا على الأكثر مع الرسالة الواحدة.</item>
+        <item quantity="other">يمكن إرفاق %1$d ملف على الأكثر مع الرسالة الواحدة.</item>
+    </plurals>
     <string name="ai_notice_app_missing">لم يعد هذا التطبيق موجودًا على هاتفك.</string>
     <string name="ai_notice_tool_added">أُضيفت إلى الأدوات الذكية.</string>
     <string name="ai_voice_nothing_heard">لم أسمع شيئًا. اضغط على الميكروفون وتحدّث.</string>

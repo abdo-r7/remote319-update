@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,6 +93,7 @@ import com.noor.launcher.core.ui.BoundsHolder
 import com.noor.launcher.core.ui.LocalAppearance
 import com.noor.launcher.core.ui.NoorConfirmDialog
 import com.noor.launcher.core.ui.SecureWindow
+import com.noor.launcher.core.ui.rememberSyncedTextFieldState
 import com.noor.launcher.core.ui.toAndroidRect
 import com.noor.launcher.feature.privacy.unlock.LockGate
 
@@ -707,17 +709,17 @@ private fun AppLockRow(app: LauncherApp, locked: Boolean, enabled: Boolean, onTo
 
 @Composable
 private fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) {
+    val field = rememberSyncedTextFieldState(value, onChange)
     BasicTextField(
-        value = value,
-        onValueChange = onChange,
-        singleLine = true,
+        state = field,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = Noor.type.body.copy(color = Noor.colors.textPrimary),
         cursorBrush = SolidColor(Noor.colors.accentGlow),
         modifier = Modifier
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md)
             .fillMaxWidth()
             .semantics { contentDescription = hint },
-        decorationBox = { inner ->
+        decorator = { inner ->
             Row(
                 Modifier.heightIn(min = 48.dp).glass(Noor.colors, NoorShapes.pill).padding(horizontal = NoorSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
@@ -725,7 +727,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) {
                 Icon(NoorIcons.Search, null, tint = Noor.colors.textSecondary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(NoorSpacing.md))
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(hint, style = Noor.type.body, color = Noor.colors.textSecondary)
+                    if (field.text.isEmpty()) Text(hint, style = Noor.type.body, color = Noor.colors.textSecondary)
                     inner()
                 }
             }

@@ -1,13 +1,16 @@
+@file:OptIn(ExperimentalRoborazziApi::class)
+
 package com.noor.launcher
 
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.room.Room
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.noor.launcher.Shots.cairo
 import com.noor.launcher.Shots.cairoTime
@@ -144,6 +147,7 @@ class AlarmsScreenshotTest {
     private fun shot(name: String) {
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name.png")
+        compose.assertAccessible(name)
     }
 
     /** The three alarms on: Fajr leads, as the soonest; the Jumu'ah alarm before tomorrow's adhan. */

@@ -7,7 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -24,10 +24,10 @@ import com.noor.launcher.core.search.files.SearchFolders
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
 import com.noor.launcher.core.testing.FakeGestureService
-import com.noor.launcher.core.testing.FakeStartupHistory
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeIconRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
+import com.noor.launcher.core.testing.FakeStartupHistory
 import com.noor.launcher.core.testing.testApp
 import com.noor.launcher.core.ui.LocalIconRepository
 import kotlinx.coroutines.Dispatchers
@@ -84,8 +84,12 @@ class GestureSettingsScreenTest {
 
     private fun saved() = runBlocking { settings.settings.first().gestures }
 
-    /** Scrolls the page's list to the row holding [text], so it can be seen and tapped. */
-    private fun scrollTo(text: String) = compose.onNode(hasScrollAction()).performScrollToNode(hasText(text, substring = true))
+    /**
+     * Scrolls the page's list to the row holding [text], so it can be seen and tapped. A one-line
+     * search field scrolls too (sideways, under a long text), so the list is the one that is not a field.
+     */
+    private fun scrollTo(text: String) =
+        compose.onNode(hasScrollAction() and !hasSetTextAction()).performScrollToNode(hasText(text, substring = true))
 
     private fun tap(text: String) {
         scrollTo(text)

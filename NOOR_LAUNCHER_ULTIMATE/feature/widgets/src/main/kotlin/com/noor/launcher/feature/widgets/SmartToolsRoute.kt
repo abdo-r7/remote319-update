@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -62,6 +63,7 @@ fun SmartToolsRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val view = LocalView.current
     val locale = currentLocale()
     val motion = Noor.motion
@@ -201,7 +203,7 @@ fun SmartToolsRoute(
                 host = host,
                 loadApps = { viewModel.galleryApps(locale) },
                 loadPreview = { provider ->
-                    val metrics = context.resources.displayMetrics
+                    val metrics = resources.displayMetrics
                     viewModel.galleryPreview(provider, metrics.densityDpi, metrics.widthPixels)
                 },
                 onAddNoor = { kind, size ->

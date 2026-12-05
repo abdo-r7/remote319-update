@@ -1,7 +1,10 @@
+@file:OptIn(ExperimentalRoborazziApi::class)
+
 package com.noor.launcher
 
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.noor.launcher.Shots.cairoTime
 import com.noor.launcher.Shots.callbacks
@@ -49,5 +52,6 @@ class SheetScreenshotTest {
         }
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/gesture_service_sheet_ar.png")
+        compose.assertAccessible("gesture_service_sheet_ar")
     }
 }

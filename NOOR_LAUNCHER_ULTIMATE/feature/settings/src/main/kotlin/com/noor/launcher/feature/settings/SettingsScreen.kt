@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,6 +67,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.common.text.Numerals
 import com.noor.launcher.core.data.location.City
+import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
@@ -76,13 +79,14 @@ import com.noor.launcher.core.designsystem.component.NoorTopBar
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.component.glass
-import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
 import com.noor.launcher.core.model.AsrMadhab
+import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HighLatitudeMode
+import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.IconShape
 import com.noor.launcher.core.model.IslamicAccent
 import com.noor.launcher.core.model.NoorSettings
@@ -93,14 +97,13 @@ import com.noor.launcher.core.model.SearchSettings
 import com.noor.launcher.core.model.ThemeMode
 import com.noor.launcher.core.model.WallpaperMode
 import com.noor.launcher.core.search.files.SearchFolder
-import com.noor.launcher.core.model.GestureAction
-import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.ui.GestureServiceSheet
-import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.NoorFormat
+import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.currentLocale
 import com.noor.launcher.core.ui.displayName
 import com.noor.launcher.core.ui.isArabicUi
+import com.noor.launcher.core.ui.rememberSyncedTextFieldState
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.abs
@@ -108,7 +111,7 @@ import kotlin.math.abs
 /** Pages of the settings flow. Names are stable: they are saved across process death. */
 enum class SettingsPage {
     Main, Appearance, Home, Gestures, GestureAction, GestureApp, Search, Prayer, Method, Location, CityPicker, ManualLocation,
-    Performance, About, PrayerAlerts, Licenses, LicenseText, ControlCenter, ControlCenterApps,
+    Performance, About, PrayerAlerts, Licenses, LicenseText, ControlCenter, ControlCenterApps, Backup,
 }
 
 /** Stable ids of the pages that can be opened directly: from the home screen and from search. */
@@ -130,6 +133,7 @@ object SettingsDestinations {
     const val PRAYER_ALERTS = "prayer_alerts"
     const val LICENSES = "licenses"
     const val CONTROL_CENTER = "control_center"
+    const val BACKUP = "backup"
 
     private val pages = mapOf(
         MAIN to SettingsPage.Main,
@@ -145,6 +149,7 @@ object SettingsDestinations {
         PRAYER_ALERTS to SettingsPage.PrayerAlerts,
         LICENSES to SettingsPage.Licenses,
         CONTROL_CENTER to SettingsPage.ControlCenter,
+        BACKUP to SettingsPage.Backup,
     )
 
     fun fromId(id: String?): SettingsPage = pages[id] ?: SettingsPage.Main
@@ -170,6 +175,7 @@ fun SettingsRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val locale = currentLocale()
     var stack by rememberSaveable { mutableStateOf(listOf(startPage.name)) }
     val page = SettingsPage.valueOf(stack.last())
@@ -197,14 +203,14 @@ fun SettingsRoute(
     LaunchedEffect(viewModel) {
         viewModel.settingsEvents.collect { event ->
             val text = when (event) {
-                is SettingsEvent.LocationSaved -> context.getString(R.string.location_saved, event.name.ifEmpty { context.getString(R.string.location_here) })
-                SettingsEvent.PermissionMissing -> context.getString(R.string.location_permission_denied)
-                SettingsEvent.LocationDisabled -> context.getString(R.string.location_disabled)
-                SettingsEvent.LocationUnavailable -> context.getString(R.string.location_unavailable)
-                SettingsEvent.InvalidInput -> context.getString(R.string.location_invalid)
-                SettingsEvent.ContactsPermissionDenied -> context.getString(R.string.search_contacts_denied)
-                SettingsEvent.FolderNotKept -> context.getString(R.string.search_folder_not_kept)
-                SettingsEvent.GestureServiceOff -> context.getString(UiR.string.gesture_service_turned_off)
+                is SettingsEvent.LocationSaved -> resources.getString(R.string.location_saved, event.name.ifEmpty { resources.getString(R.string.location_here) })
+                SettingsEvent.PermissionMissing -> resources.getString(R.string.location_permission_denied)
+                SettingsEvent.LocationDisabled -> resources.getString(R.string.location_disabled)
+                SettingsEvent.LocationUnavailable -> resources.getString(R.string.location_unavailable)
+                SettingsEvent.InvalidInput -> resources.getString(R.string.location_invalid)
+                SettingsEvent.ContactsPermissionDenied -> resources.getString(R.string.search_contacts_denied)
+                SettingsEvent.FolderNotKept -> resources.getString(R.string.search_folder_not_kept)
+                SettingsEvent.GestureServiceOff -> resources.getString(UiR.string.gesture_service_turned_off)
             }
             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
             val top = SettingsPage.valueOf(stack.last())
@@ -297,6 +303,7 @@ fun SettingsRoute(
                     onGestures = { push(SettingsPage.Gestures) },
                 )
                 SettingsPage.ControlCenterApps -> ControlCenterAppsPage()
+                SettingsPage.Backup -> BackupPage()
             }
         }
     }
@@ -338,6 +345,7 @@ private fun SettingsPage.titleRes(): Int = when (this) {
     SettingsPage.LicenseText -> R.string.settings_licenses
     SettingsPage.ControlCenter -> R.string.settings_control_center
     SettingsPage.ControlCenterApps -> R.string.cc_settings_quick_apps
+    SettingsPage.Backup -> R.string.settings_backup
 }
 
 @Composable
@@ -408,6 +416,13 @@ private fun MainPage(state: SettingsUiState, push: (SettingsPage) -> Unit, onDef
                 icon = NoorIcons.Shield,
                 iconTint = Noor.colors.islamic,
                 onClick = { context.startSafely(NoorScreens.privacy(context)) },
+            )
+            GroupDivider()
+            NavigationRow(
+                stringResource(R.string.settings_backup),
+                subtitle = stringResource(R.string.settings_backup_sub),
+                icon = NoorIcons.Document,
+                onClick = { push(SettingsPage.Backup) },
             )
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_performance), icon = NoorIcons.Gauge, onClick = { push(SettingsPage.Performance) })
@@ -751,9 +766,8 @@ private fun LabeledField(label: String, value: String, onChange: (String) -> Uni
     Column(Modifier.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.xs)) {
         Text(label, style = Noor.type.label, color = Noor.colors.textSecondary, modifier = Modifier.padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.xs))
         BasicTextField(
-            value = value,
-            onValueChange = onChange,
-            singleLine = true,
+            state = rememberSyncedTextFieldState(value, onChange),
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = Noor.type.body.copy(color = Noor.colors.textPrimary),
             cursorBrush = SolidColor(Noor.colors.accentGlow),
             keyboardOptions = KeyboardOptions(keyboardType = type),
@@ -765,14 +779,14 @@ private fun LabeledField(label: String, value: String, onChange: (String) -> Uni
 
 @Composable
 internal fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) {
+    val field = rememberSyncedTextFieldState(value, onChange)
     BasicTextField(
-        value = value,
-        onValueChange = onChange,
-        singleLine = true,
+        state = field,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = Noor.type.body.copy(color = Noor.colors.textPrimary),
         cursorBrush = SolidColor(Noor.colors.accentGlow),
         modifier = Modifier.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm).fillMaxWidth().semantics { contentDescription = hint },
-        decorationBox = { inner ->
+        decorator = { inner ->
             Row(
                 Modifier.heightIn(min = 52.dp).glass(Noor.colors, NoorShapes.pill).padding(horizontal = NoorSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
@@ -780,7 +794,7 @@ internal fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) 
                 Icon(NoorIcons.Search, null, tint = Noor.colors.textSecondary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(NoorSpacing.md))
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(hint, style = Noor.type.body, color = Noor.colors.textSecondary)
+                    if (field.text.isEmpty()) Text(hint, style = Noor.type.body, color = Noor.colors.textSecondary)
                     inner()
                 }
             }

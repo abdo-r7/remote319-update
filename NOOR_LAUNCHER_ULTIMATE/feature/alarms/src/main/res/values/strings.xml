@@ -99,7 +99,6 @@
     <string name="alarms_later">أبعد</string>
     <string name="alarms_jumuah_before">قبل أذان الجمعة</string>
     <string name="alarms_jumuah_hint">يرن يوم الجمعة، ويتبع وقت الظهر في موقعك.</string>
-    <string name="alarms_work_time">وقت الرنين</string>
     <string name="alarms_hour">الساعة</string>
     <string name="alarms_minute">الدقيقة</string>
     <string name="alarms_region_days_hint">الآن: %1$s</string>

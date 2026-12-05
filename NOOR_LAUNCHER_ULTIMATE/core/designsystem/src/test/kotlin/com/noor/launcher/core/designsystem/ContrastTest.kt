@@ -181,7 +181,7 @@ class ContrastTest {
             rows += "| ${scheme.name} | onAccent on accent | ${fmt(contrast(c.onAccent.over(Rgb.of(c.accent)), Rgb.of(c.accent)))} | — |"
         }
         val out = File("build/reports/contrast/contrast.md")
-        out.parentFile.mkdirs()
+        out.parentFile?.mkdirs()
         out.writeText(
             "| Scheme | Text colour | Lowest ratio | Where |\n|---|---|---|---|\n" + rows.joinToString("\n") + "\n",
         )

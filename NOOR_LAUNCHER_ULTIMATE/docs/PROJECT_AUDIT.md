@@ -134,9 +134,9 @@ NOOR_LAUNCHER_ULTIMATE/
 
 | 1 Core ✅ | 2 Design ✅ | 3 Library & Search ✅ | 4 Gestures ✅ | 5 Islamic Center ✅ | 6 Widgets ✅ |
 |---|---|---|---|---|---|
-| 7 NOOR AI ✅ | 8 Control Center ✅ | **9 Privacy** | **10 Performance** | **11 Ecosystem** | **12 Release** |
+| 7 NOOR AI ✅ | 8 Control Center ✅ | 9 Privacy ✅ | 10 Performance ✅ | 11 Ecosystem ✅ | 12 Release ✅ |
 
-✅ = مبنية ومختبرة آليًا حتى 1.0.0-alpha09، ومعها منبهات الفجر والجمعة والعمل بطلب المالك. فحص الهاتف الفعلي لكل المراحل لم يُجرَ بعد
+✅ = مبنية ومختبرة آليًا حتى 1.0.0، ومعها منبهات الفجر والجمعة والعمل بطلب المالك. فحص الهاتف الفعلي لكل المراحل لم يُجرَ بعد
 ([TESTING.md §3](TESTING.md#3-فحص-الجهاز-الفعلي-infinix-hot-60-pro)).
 
 ## 7. تنفيذ المرحلة 1

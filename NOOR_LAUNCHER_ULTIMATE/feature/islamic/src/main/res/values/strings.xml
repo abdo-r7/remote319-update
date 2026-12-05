@@ -42,14 +42,11 @@
     <string name="prayers_previous_day">اليوم السابق</string>
     <string name="prayers_next_day">اليوم التالي</string>
     <string name="prayers_back_to_today">العودة إلى اليوم</string>
-    <string name="prayers_method">%1$s</string>
     <string name="prayers_alerts">تنبيهات الصلاة</string>
     <string name="prayers_alerts_on">مفعّلة</string>
     <string name="prayers_alerts_off">متوقفة</string>
     <string name="prayers_alert_for">تنبيه %1$s</string>
     <string name="prayers_settings">إعدادات المواقيت</string>
-    <string name="prayers_settings_sub">طريقة الحساب والمذهب والتعديلات</string>
-    <string name="prayers_next">التالية</string>
 
     <!-- Quran -->
     <string name="quran_title">القرآن الكريم</string>
@@ -68,7 +65,6 @@
     <string name="quran_surah_name">سورة %1$s</string>
     <string name="quran_juz">الجزء %1$s</string>
     <string name="quran_juz_starts">من سورة %1$s · الآية %2$s</string>
-    <string name="quran_page">الصفحة %1$s</string>
     <string name="quran_no_bookmarks_title">لا علامات بعد</string>
     <string name="quran_no_bookmarks_message">أثناء القراءة المس أي آية مطوّلًا لتضع عليها علامة</string>
     <string name="quran_bookmark">وضع علامة</string>
@@ -86,7 +82,6 @@
     <string name="quran_source">نص القرآن الكريم: مشروع تنزيل (tanzil.net)، بالرسم العثماني، دون أي تعديل</string>
     <string name="quran_ayah_description">الآية %1$s</string>
     <string name="quran_bookmarked">عليها علامة</string>
-    <string name="quran_ayah_actions">المس للخيارات، والمس مطوّلًا لوضع علامة</string>
     <plurals name="quran_ayah_count">
         <item quantity="zero">%1$s آية</item>
         <item quantity="one">آية واحدة</item>
@@ -103,6 +98,8 @@
     <string name="adhkar_all">كل الأبواب</string>
     <string name="adhkar_none_title">لا أبواب بهذا الاسم</string>
     <string name="adhkar_none_message">جرّب كلمة أخرى، مثل «النوم» أو «السفر»</string>
+    <string name="adhkar_missing_title">لا يوجد هذا الباب</string>
+    <string name="adhkar_missing_message">لعل رقمه تغيّر. اختره من قائمة الأبواب.</string>
     <string name="adhkar_reference">حصن المسلم · %1$s</string>
     <string name="adhkar_remaining">المتبقي %1$s</string>
     <string name="adhkar_done">تمّ</string>
@@ -149,7 +146,6 @@
     <string name="qibla_no_sensor_title">لا بوصلة في هذا الهاتف</string>
     <string name="qibla_no_sensor_message">القبلة من موقعك على %1$s° من الشمال الحقيقي. استعن بمعلَم تعرف اتجاهه.</string>
     <string name="qibla_true_north">الاتجاه مصحَّح إلى الشمال الحقيقي</string>
-    <string name="qibla_kaaba">الكعبة المشرفة</string>
     <string name="qibla_north">ش</string>
     <string name="qibla_east">ق</string>
     <string name="qibla_south">ج</string>
@@ -157,7 +153,6 @@
     <string name="qibla_from">من %1$s</string>
 
     <!-- Night screen -->
-    <string name="night_title">شاشة الليل</string>
     <string name="night_leave">خروج</string>
     <string name="night_dim">تعتيم الشاشة</string>
     <string name="night_hint">المس الشاشة لإظهار الخيارات</string>

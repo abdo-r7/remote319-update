@@ -160,7 +160,7 @@ class AndroidWidgetHost @Inject constructor(
     /** Lock-screen-only widgets, and those their app hides from pickers, are not offered. */
     private fun AppWidgetProviderInfo.isForHomeScreen(): Boolean {
         if (widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN == 0) return false
-        val hidden = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER != 0
+        val hidden = widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER != 0
         return !hidden
     }
 
@@ -177,7 +177,6 @@ class AndroidWidgetHost @Inject constructor(
     private fun AppWidgetProviderInfo.toProvider(serial: Long): WidgetProvider {
         val density = context.resources.displayMetrics.density
         val pm = context.packageManager
-        val features = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) widgetFeatures else 0
         return WidgetProvider(
             component = provider,
             userSerial = serial,
@@ -195,7 +194,7 @@ class AndroidWidgetHost @Inject constructor(
                 targetRows = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) targetCellHeight else 0,
             ),
             configures = configure != null,
-            configurationOptional = configure != null && features and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0,
+            configurationOptional = configure != null && widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0,
         )
     }
 
@@ -227,13 +226,12 @@ class AndroidWidgetHost @Inject constructor(
     override fun needsConfiguration(appWidgetId: Int): Boolean {
         val info = manager.getAppWidgetInfo(appWidgetId) ?: return false
         if (info.configure == null) return false
-        val features = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.widgetFeatures else 0
-        return features and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL == 0
+        return info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL == 0
     }
 
     override fun canReconfigure(appWidgetId: Int): Boolean {
         val info = manager.getAppWidgetInfo(appWidgetId) ?: return false
-        if (info.configure == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
+        if (info.configure == null) return false
         return info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
     }
 

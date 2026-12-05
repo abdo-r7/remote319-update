@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
-import android.os.Build
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
@@ -68,7 +67,7 @@ class AndroidBatteryStatus @Inject constructor(
             else -> null
         }
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING
-        val toFull = if (charging && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val toFull = if (charging) {
             battery?.computeChargeTimeRemaining()?.takeIf { it > 0 }?.let { ((it + 59_999) / 60_000).toInt() }
         } else {
             null

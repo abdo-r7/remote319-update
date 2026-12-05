@@ -21,17 +21,24 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -44,11 +51,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import com.noor.launcher.core.ai.key.KeyStatus
 import com.noor.launcher.core.designsystem.component.ButtonRow
+import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
@@ -58,7 +64,6 @@ import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.NoorTopBar
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
-import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
@@ -69,6 +74,7 @@ import com.noor.launcher.core.model.AiDepth
 import com.noor.launcher.core.model.AiModel
 import com.noor.launcher.core.ui.NoorBottomSheet
 import com.noor.launcher.core.ui.NoorConfirmDialog
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** Where the user creates an API key for NOOR AI. */
@@ -332,9 +338,11 @@ private fun ConsentSheet(alreadyOn: Boolean, onAccept: () -> Unit, onDismiss: ()
 private fun KeySheet(status: KeyStatus?, callbacks: AiSettingsCallbacks, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var key by rememberSaveable { mutableStateOf("") }
+    // Not saveable: a key being typed stays in memory only, never in the saved state Android may write out.
+    val key = remember { TextFieldState() }
     var visible by rememberSaveable { mutableStateOf(false) }
     var invalid by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(key) { snapshotFlow { key.text.toString() }.drop(1).collect { invalid = false } }
     NoorBottomSheet(onDismiss = onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.sm),
@@ -362,22 +370,18 @@ private fun KeySheet(status: KeyStatus?, callbacks: AiSettingsCallbacks, onDismi
                 Modifier.fillMaxWidth().heightIn(min = NoorSizes.touchTarget).glass(Noor.colors, NoorShapes.medium),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicTextField(
-                    value = key,
-                    onValueChange = {
-                        key = it.trim()
-                        invalid = false
-                    },
-                    singleLine = true,
+                BasicSecureTextField(
+                    state = key,
+                    inputTransformation = NoWhitespace,
+                    textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                     textStyle = Noor.type.body.copy(color = Noor.colors.textPrimary, textDirection = TextDirection.Ltr),
                     cursorBrush = SolidColor(Noor.colors.accentGlow),
-                    visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done, autoCorrectEnabled = false),
                     modifier = Modifier.weight(1f).semantics { contentDescription = hint }.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
-                    decorationBox = { field ->
+                    decorator = { inner ->
                         Box {
-                            if (key.isEmpty()) Text(hint, style = Noor.type.body, color = Noor.colors.textTertiary, maxLines = 1)
-                            field()
+                            if (key.text.isEmpty()) Text(hint, style = Noor.type.body, color = Noor.colors.textTertiary, maxLines = 1)
+                            inner()
                         }
                     },
                 )
@@ -390,12 +394,12 @@ private fun KeySheet(status: KeyStatus?, callbacks: AiSettingsCallbacks, onDismi
             if (invalid) Text(stringResource(R.string.ai_key_invalid), style = Noor.type.bodySmall, color = Noor.colors.danger)
             NoorPrimaryButton(
                 stringResource(R.string.ai_key_save),
-                enabled = key.isNotBlank(),
+                enabled = key.text.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     scope.launch {
-                        if (callbacks.onSaveKey(key)) {
-                            key = ""
+                        if (callbacks.onSaveKey(key.text.toString())) {
+                            key.clearText()
                             onDismiss()
                         } else {
                             invalid = true
@@ -419,6 +423,12 @@ private fun KeySheet(status: KeyStatus?, callbacks: AiSettingsCallbacks, onDismi
             Spacer(Modifier.height(NoorSpacing.sm))
         }
     }
+}
+
+/** A key has no spaces: any around a pasted key, or a line break inside it, are dropped as they come in. */
+private val NoWhitespace = InputTransformation {
+    val typed = asCharSequence()
+    if (typed.any(Char::isWhitespace)) replace(0, length, typed.filterNot(Char::isWhitespace))
 }
 
 private fun AiModel.titleRes(): Int = when (this) {

@@ -176,7 +176,7 @@ private fun IslamicPage(
         IslamicScreen.Quran -> QuranIndexPage(navigate, onBack)
         is IslamicScreen.Reader -> ReaderPage(screen.surah, screen.ayah, onBack, onOpenSurah = { replace(IslamicScreen.Reader(it, 1)) })
         IslamicScreen.Adhkar -> AdhkarIndexPage(navigate, onBack)
-        is IslamicScreen.AdhkarChapter -> AdhkarChapterPage(screen.id, onBack)
+        is IslamicScreen.AdhkarChapter -> AdhkarChapterPage(screen.id, onBack, onShowAll = { replace(IslamicScreen.Adhkar) })
         IslamicScreen.Tasbih -> TasbihPage(onBack)
         IslamicScreen.Calendar -> CalendarPage(onBack, onOpenSettings)
         IslamicScreen.Qibla -> QiblaPage(onBack, onOpenSettings)

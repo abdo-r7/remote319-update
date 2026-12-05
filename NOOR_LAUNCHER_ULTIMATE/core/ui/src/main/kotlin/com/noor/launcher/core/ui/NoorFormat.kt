@@ -7,7 +7,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.core.os.ConfigurationCompat
 import com.noor.launcher.core.common.text.Numerals
 import com.noor.launcher.core.islamic.HijriNames
 import com.noor.launcher.core.model.HijriDate
@@ -40,10 +39,10 @@ object NoorFormat {
     fun number(value: Long, numerals: NumeralStyle): String = Numerals.format(value.toString(), numerals)
 }
 
+/** The language the screen is shown in, read so that a change of language redraws what uses it. */
 @Composable
 @ReadOnlyComposable
-fun currentLocale(): Locale =
-    ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
 
 @Composable
 @ReadOnlyComposable

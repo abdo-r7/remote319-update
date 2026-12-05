@@ -120,7 +120,7 @@ private fun DrawScope.drawStars(stars: List<Star>, alpha: Float, time: Float) {
     val limitY = size.height * 0.62f
     for (s in stars) {
         val y = s.y * limitY
-        val flicker = if (time == 0f) 1f else (0.65f + 0.35f * sin(time * s.speed + s.phase).toFloat())
+        val flicker = if (time == 0f) 1f else (0.65f + 0.35f * sin(time * s.speed + s.phase))
         drawCircle(
             color = NoorPalette.PearlWhite.copy(alpha = (s.brightness * alpha * flicker).coerceIn(0f, 1f)),
             radius = s.radius * size.minDimension * 0.0032f,

@@ -154,7 +154,8 @@ class IslamicContentTest {
         assertThat(next.prayer).isEqualTo(Prayer.DHUHR)
         val scheduled = shadowOf(alarms).scheduledAlarms
         assertThat(scheduled).hasSize(1)
-        assertThat(scheduled.single().triggerAtTime).isEqualTo(next.at.toInstant().toEpochMilli())
+        assertThat(scheduled.single().triggerAtMs).isEqualTo(next.at.toInstant().toEpochMilli())
+        @Suppress("DEPRECATION") // Robolectric shows a scheduled alarm's PendingIntent only through this field.
         val intent = shadowOf(scheduled.single().operation).savedIntent
         assertThat(intent.action).isEqualTo(AlarmPrayerAlertScheduler.ACTION_PRAYER_ALERT)
         assertThat(intent.`package`).isEqualTo(ApplicationProvider.getApplicationContext<Context>().packageName)

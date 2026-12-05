@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -86,6 +87,7 @@ fun HomeRoute(
     // NOOR takes to be usable on this phone: its "fully drawn" time, shown on the Performance page.
     ReportDrawnWhen { !state.isLoading }
     val context = LocalContext.current
+    val resources = LocalResources.current
     val view = LocalView.current
     var menu by remember { mutableStateOf<Triple<LauncherApp, HomeEntry?, HomeSurface>?>(null) }
     var openFolder by remember { mutableStateOf<HomeEntry.Folder?>(null) }
@@ -138,12 +140,12 @@ fun HomeRoute(
         viewModel.homeEvents.collect { event ->
             val text = when (event) {
                 HomeEvent.DockFull -> dockFull
-                is HomeEvent.LaunchFailed -> context.getString(UiR.string.event_launch_failed, event.label)
-                is HomeEvent.AddedToHome -> context.getString(UiR.string.event_added_home, event.label)
-                is HomeEvent.AddedToDock -> context.getString(UiR.string.event_added_dock, event.label)
-                is HomeEvent.Hidden -> context.getString(UiR.string.event_hidden, event.label)
-                HomeEvent.GestureAppMissing -> context.getString(R.string.home_gesture_app_missing)
-                is HomeEvent.FlashlightUnavailable -> context.getString(if (event.present) UiR.string.flashlight_busy else UiR.string.flashlight_missing)
+                is HomeEvent.LaunchFailed -> resources.getString(UiR.string.event_launch_failed, event.label)
+                is HomeEvent.AddedToHome -> resources.getString(UiR.string.event_added_home, event.label)
+                is HomeEvent.AddedToDock -> resources.getString(UiR.string.event_added_dock, event.label)
+                is HomeEvent.Hidden -> resources.getString(UiR.string.event_hidden, event.label)
+                HomeEvent.GestureAppMissing -> resources.getString(R.string.home_gesture_app_missing)
+                is HomeEvent.FlashlightUnavailable -> resources.getString(if (event.present) UiR.string.flashlight_busy else UiR.string.flashlight_missing)
             }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
@@ -181,7 +183,7 @@ fun HomeRoute(
                             SystemActionResult.SERVICE_OFF -> serviceNeeded = action
                             SystemActionResult.FAILED -> Toast.makeText(
                                 context,
-                                context.getString(R.string.home_gesture_failed, context.getString(action.labelRes())),
+                                resources.getString(R.string.home_gesture_failed, resources.getString(action.labelRes())),
                                 Toast.LENGTH_SHORT,
                             ).show()
                         }

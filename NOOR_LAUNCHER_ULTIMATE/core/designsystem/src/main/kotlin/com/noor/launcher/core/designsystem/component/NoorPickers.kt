@@ -11,7 +11,6 @@ import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -398,7 +397,7 @@ fun HoldToConfirmButton(
     var done by remember { mutableStateOf(false) }
     val fill = Noor.colors.accent
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    BoxWithConstraints(
+    Box(
         modifier
             .heightIn(min = 60.dp)
             .fillMaxWidth()

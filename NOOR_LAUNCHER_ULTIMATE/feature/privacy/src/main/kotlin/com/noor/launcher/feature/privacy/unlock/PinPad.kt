@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.common.text.Numerals
@@ -57,7 +58,7 @@ fun PinDots(length: Int, filled: Int, shakes: Int, modifier: Modifier = Modifier
     val spoken = stringResource(R.string.unlock_dots, Numerals.format(filled.toString(), numerals), Numerals.format(length.toString(), numerals))
     Row(
         modifier
-            .offset(x = offset.value.dp)
+            .offset { IntOffset(offset.value.dp.roundToPx(), 0) }
             .semantics {
                 contentDescription = spoken
                 liveRegion = LiveRegionMode.Polite

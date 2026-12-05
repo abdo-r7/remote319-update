@@ -6,7 +6,6 @@
     <string name="tools_edit">Edit</string>
     <string name="tools_done">Done</string>
     <string name="tools_add">Add a widget</string>
-    <string name="tools_close">Close Smart Tools</string>
     <string name="tools_empty_title">No widgets yet</string>
     <string name="tools_empty_body">Add NOOR\'s widgets or your apps\' widgets to see what matters at a glance.</string>
     <string name="tools_options">Widget options</string>
@@ -60,7 +59,6 @@
     <string name="prayer_description">Next prayer %1$s, %2$s, %3$s</string>
 
     <!-- Clock -->
-    <string name="clock_alarm">Alarm</string>
     <string name="clock_tomorrow">Tomorrow</string>
     <string name="clock_description">It\'s %1$s, %2$s</string>
     <string name="clock_alarm_description">Next alarm %1$s</string>
@@ -97,7 +95,6 @@
     <string name="tasbih_count_of">%1$s of %2$s</string>
     <string name="tasbih_total">Total %1$s</string>
     <string name="tasbih_tap">Tap to count</string>
-    <string name="tasbih_count">Count</string>
     <string name="tasbih_description">%1$s, %2$s</string>
 
     <!-- Widget gallery -->

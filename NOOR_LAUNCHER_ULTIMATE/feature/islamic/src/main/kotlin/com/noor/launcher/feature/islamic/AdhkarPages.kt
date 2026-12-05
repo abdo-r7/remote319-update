@@ -44,6 +44,7 @@ import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
 import com.noor.launcher.core.designsystem.component.NoorIconButton
+import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
@@ -117,21 +118,31 @@ private const val WAKING = 1
 private const val MORNING_EVENING = 27
 private const val SLEEP = 28
 
+/**
+ * One chapter of the book, counted dhikr by dhikr. A number the book does not have (from an old
+ * shortcut, or another app) says so and offers every chapter, instead of loading without end.
+ */
 @Composable
 fun AdhkarChapterPage(
     id: Int,
     onBack: () -> Unit,
+    onShowAll: () -> Unit,
     viewModel: AdhkarViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(id) { viewModel.open(id) }
-    val chapter by viewModel.chapter.collectAsStateWithLifecycle()
+    val opened by viewModel.chapter.collectAsStateWithLifecycle()
     val counts by viewModel.counts.collectAsStateWithLifecycle()
-    val current = chapter?.takeIf { it.id == id }
+    val read = opened?.takeIf { it.id == id }
+    val current = read?.chapter
     val arabic = isArabicUi()
     val view = LocalView.current
     val haptics = hapticsOn()
     IslamicPageScaffold(
-        title = current?.let { if (arabic) it.arabicTitle else it.englishTitle }.orEmpty(),
+        title = when {
+            current != null -> if (arabic) current.arabicTitle else current.englishTitle
+            read != null -> stringResource(R.string.adhkar_title)
+            else -> ""
+        },
         onBack = onBack,
         actions = {
             if (current != null && current.adhkar.any { (counts[it.number] ?: 0) > 0 }) {
@@ -139,8 +150,18 @@ fun AdhkarChapterPage(
             }
         },
     ) {
-        if (current == null) {
+        if (read == null) {
             LoadingBlock()
+            return@IslamicPageScaffold
+        }
+        if (current == null) {
+            EmptyState(
+                title = stringResource(R.string.adhkar_missing_title),
+                message = stringResource(R.string.adhkar_missing_message),
+                icon = NoorIcons.Hand,
+                modifier = Modifier.fillMaxWidth(),
+                action = { NoorSecondaryButton(stringResource(R.string.adhkar_all), onClick = onShowAll) },
+            )
             return@IslamicPageScaffold
         }
         IslamicList {

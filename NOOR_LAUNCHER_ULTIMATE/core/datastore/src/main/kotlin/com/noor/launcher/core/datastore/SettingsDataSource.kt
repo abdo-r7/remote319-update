@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.noor.launcher.core.model.AiSettings
@@ -39,6 +40,7 @@ import com.noor.launcher.core.model.PrivacySettings
 import com.noor.launcher.core.model.SearchSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.DayOfWeek
 import javax.inject.Inject
@@ -59,6 +61,43 @@ class SettingsDataSource @Inject constructor(
             val updated = transform(read(prefs))
             write(prefs, updated)
         }
+    }
+
+    /**
+     * The settings a NOOR backup file carries: every choice the user made, under its key, as this
+     * version stores it (values a newer version would not read are first read as their defaults).
+     */
+    suspend fun backupSettings(): List<StoredSetting> {
+        val stored = mutablePreferencesOf().also { write(it, read(dataStore.data.first())) }.asMap()
+        return K.carried.mapNotNull { typed -> stored[typed.key]?.let { StoredSetting(typed.key.name, typed.type, it) } }
+    }
+
+    /**
+     * Puts [values] from a backup file in place of the carried settings, in one write. A value under a
+     * key this version does not carry, of another type, or out of bounds is left out, and a value this
+     * version cannot read reads as its default, as after an update. A carried setting the file does not
+     * have returns to its default; what a backup does not carry stays as it is. Returns how many values
+     * were used.
+     */
+    suspend fun restoreSettings(values: List<StoredSetting>): Int {
+        val byName = K.carried.associateBy { it.key.name }
+        var used = 0
+        dataStore.edit { p ->
+            K.carried.forEach { p.remove(it.key) }
+            for (value in values) {
+                val typed = byName[value.key] ?: continue
+                if (typed.type != value.type || !value.isAcceptable()) continue
+                @Suppress("UNCHECKED_CAST")
+                p[typed.key as Preferences.Key<Any>] = value.value
+                used++
+            }
+            // A backup holds settings as this version writes them, so its gestures already mean
+            // what they say: "nothing" on the left edge is a choice, not a value from before alpha08.
+            p[K.gEdgeLeftSince8] = true
+            p[K.gTwoFingerSince9] = true
+            write(p, read(p))
+        }
+        return used
     }
 
     internal fun read(p: Preferences): NoorSettings {
@@ -100,13 +139,13 @@ class SettingsDataSource @Inject constructor(
                 madhab = p.enum(K.madhab, d.prayer.madhab),
                 highLatitudeMode = p.enum(K.highLatitude, d.prayer.highLatitudeMode),
                 offsets = PrayerOffsets(
-                    fajr = p[K.offFajr] ?: 0, sunrise = p[K.offSunrise] ?: 0, dhuhr = p[K.offDhuhr] ?: 0,
-                    asr = p[K.offAsr] ?: 0, maghrib = p[K.offMaghrib] ?: 0, isha = p[K.offIsha] ?: 0,
+                    fajr = p.offset(K.offFajr), sunrise = p.offset(K.offSunrise), dhuhr = p.offset(K.offDhuhr),
+                    asr = p.offset(K.offAsr), maghrib = p.offset(K.offMaghrib), isha = p.offset(K.offIsha),
                 ),
                 customAngles = CustomAngles(
-                    fajrAngle = p[K.customFajr] ?: d.prayer.customAngles.fajrAngle,
-                    ishaAngle = p[K.customIsha] ?: d.prayer.customAngles.ishaAngle,
-                    ishaIntervalMinutes = p[K.customIshaInterval] ?: d.prayer.customAngles.ishaIntervalMinutes,
+                    fajrAngle = p.angle(K.customFajr, d.prayer.customAngles.fajrAngle),
+                    ishaAngle = p.angle(K.customIsha, d.prayer.customAngles.ishaAngle),
+                    ishaIntervalMinutes = (p[K.customIshaInterval] ?: d.prayer.customAngles.ishaIntervalMinutes).coerceIn(0, MAX_ISHA_INTERVAL),
                 ),
                 hijriAdjustmentDays = (p[K.hijriAdjust] ?: 0).coerceIn(-2, 2),
                 alerts = PrayerAlerts(
@@ -204,6 +243,12 @@ class SettingsDataSource @Inject constructor(
     }
 
     /** A stored number that is not one of the [choices] offered (an old or damaged value) reads as [default]. */
+    /** A prayer's offset, within what the settings screen offers. */
+    private fun Preferences.offset(key: Preferences.Key<Int>): Int = (this[key] ?: 0).coerceIn(-MAX_OFFSET, MAX_OFFSET)
+
+    private fun Preferences.angle(key: Preferences.Key<Double>, default: Double): Double =
+        this[key]?.takeIf { it.isFinite() && it in 0.0..MAX_ANGLE } ?: default
+
     private fun Preferences.choice(key: Preferences.Key<Int>, choices: List<Int>, default: Int): Int =
         this[key]?.takeIf { it in choices } ?: default
 
@@ -440,136 +485,174 @@ class SettingsDataSource @Inject constructor(
     }
 
     private object K {
-        val themeMode = stringPreferencesKey("appearance.theme")
-        val wallpaperMode = stringPreferencesKey("appearance.wallpaper")
-        val animatedWallpaper = booleanPreferencesKey("appearance.wallpaper_animated")
-        val iconShape = stringPreferencesKey("appearance.icon_shape")
-        val iconScale = intPreferencesKey("appearance.icon_scale")
-        val showLabels = booleanPreferencesKey("appearance.labels")
-        val numerals = stringPreferencesKey("appearance.numerals")
-        val clock24 = stringPreferencesKey("appearance.clock_24h")
-        val islamicAccent = stringPreferencesKey("appearance.islamic_accent")
-        val language = stringPreferencesKey("appearance.language")
+        /** Every key, with its type, in the order declared below. */
+        val all = mutableListOf<TypedKey>()
 
-        val gridColumns = intPreferencesKey("home.grid_columns")
-        val showSearchBar = booleanPreferencesKey("home.search_bar")
-        val showPrayerCard = booleanPreferencesKey("home.prayer_card")
-        val showIslamicShortcuts = booleanPreferencesKey("home.islamic_shortcuts")
-        val smartSuggestions = booleanPreferencesKey("home.smart_suggestions")
-        val legacySmartToolsPanel = booleanPreferencesKey("home.smart_tools")
-        val legacyAiPanel = booleanPreferencesKey("home.ai_panel")
-        val legacyLayoutSeeded = booleanPreferencesKey("home.layout_seeded")
+        private fun <T> typed(key: Preferences.Key<T>, type: StoredType): Preferences.Key<T> = key.also { all += TypedKey(it, type) }
+        fun str(name: String) = typed(stringPreferencesKey(name), StoredType.STRING)
+        fun bool(name: String) = typed(booleanPreferencesKey(name), StoredType.BOOLEAN)
+        fun int(name: String) = typed(intPreferencesKey(name), StoredType.INT)
+        fun long(name: String) = typed(longPreferencesKey(name), StoredType.LONG)
+        fun double(name: String) = typed(doublePreferencesKey(name), StoredType.DOUBLE)
+        fun strings(name: String) = typed(stringSetPreferencesKey(name), StoredType.STRING_SET)
+        fun sound(prefix: String) = SoundKeys(
+            uri = str("$prefix.sound_uri"),
+            title = str("$prefix.sound_title"),
+            vibrate = bool("$prefix.vibrate"),
+            rise = int("$prefix.rise_seconds"),
+        )
 
-        val gSwipeUp = stringPreferencesKey("gesture.swipe_up")
-        val gSwipeDown = stringPreferencesKey("gesture.swipe_down")
-        val gTwoFinger = stringPreferencesKey("gesture.two_finger_down")
-        val gDoubleTap = stringPreferencesKey("gesture.double_tap")
-        val gLongPress = stringPreferencesKey("gesture.long_press")
-        val gPinch = stringPreferencesKey("gesture.pinch")
-        val gEdgeRight = stringPreferencesKey("gesture.edge_right")
-        val gEdgeLeft = stringPreferencesKey("gesture.edge_left")
-        val gEdgeLeftSince8 = booleanPreferencesKey("gesture.edge_left_saved_since_alpha08")
-        val gTwoFingerSince9 = booleanPreferencesKey("gesture.two_finger_saved_since_alpha09")
-        val legacyPastFirst = stringPreferencesKey("gesture.past_first_page")
-        val legacyPastLast = stringPreferencesKey("gesture.past_last_page")
-        val haptics = booleanPreferencesKey("gesture.haptics")
+        val themeMode = str("appearance.theme")
+        val wallpaperMode = str("appearance.wallpaper")
+        val animatedWallpaper = bool("appearance.wallpaper_animated")
+        val iconShape = str("appearance.icon_shape")
+        val iconScale = int("appearance.icon_scale")
+        val showLabels = bool("appearance.labels")
+        val numerals = str("appearance.numerals")
+        val clock24 = str("appearance.clock_24h")
+        val islamicAccent = str("appearance.islamic_accent")
+        val language = str("appearance.language")
 
-        val locName = stringPreferencesKey("prayer.location.name")
-        val locLat = doublePreferencesKey("prayer.location.lat")
-        val locLon = doublePreferencesKey("prayer.location.lon")
-        val locZone = stringPreferencesKey("prayer.location.zone")
-        val locSource = stringPreferencesKey("prayer.location.source")
-        val method = stringPreferencesKey("prayer.method")
-        val madhab = stringPreferencesKey("prayer.madhab")
-        val highLatitude = stringPreferencesKey("prayer.high_latitude")
-        val offFajr = intPreferencesKey("prayer.offset.fajr")
-        val offSunrise = intPreferencesKey("prayer.offset.sunrise")
-        val offDhuhr = intPreferencesKey("prayer.offset.dhuhr")
-        val offAsr = intPreferencesKey("prayer.offset.asr")
-        val offMaghrib = intPreferencesKey("prayer.offset.maghrib")
-        val offIsha = intPreferencesKey("prayer.offset.isha")
-        val customFajr = doublePreferencesKey("prayer.custom.fajr_angle")
-        val customIsha = doublePreferencesKey("prayer.custom.isha_angle")
-        val customIshaInterval = intPreferencesKey("prayer.custom.isha_interval")
-        val hijriAdjust = intPreferencesKey("prayer.hijri_adjustment")
-        val alertPrayers = stringSetPreferencesKey("prayer.alerts.prayers")
-        val alertReminder = intPreferencesKey("prayer.alerts.reminder_minutes")
-        val alertsMaster = booleanPreferencesKey("prayer.alerts.enabled")
+        val gridColumns = int("home.grid_columns")
+        val showSearchBar = bool("home.search_bar")
+        val showPrayerCard = bool("home.prayer_card")
+        val showIslamicShortcuts = bool("home.islamic_shortcuts")
+        val smartSuggestions = bool("home.smart_suggestions")
+        val legacySmartToolsPanel = bool("home.smart_tools")
+        val legacyAiPanel = bool("home.ai_panel")
+        val legacyLayoutSeeded = bool("home.layout_seeded")
 
-        val recordUsage = booleanPreferencesKey("privacy.record_usage")
-        val keepSearchHistory = booleanPreferencesKey("privacy.search_history")
+        val gSwipeUp = str("gesture.swipe_up")
+        val gSwipeDown = str("gesture.swipe_down")
+        val gTwoFinger = str("gesture.two_finger_down")
+        val gDoubleTap = str("gesture.double_tap")
+        val gLongPress = str("gesture.long_press")
+        val gPinch = str("gesture.pinch")
+        val gEdgeRight = str("gesture.edge_right")
+        val gEdgeLeft = str("gesture.edge_left")
+        val gEdgeLeftSince8 = bool("gesture.edge_left_saved_since_alpha08")
+        val gTwoFingerSince9 = bool("gesture.two_finger_saved_since_alpha09")
+        val legacyPastFirst = str("gesture.past_first_page")
+        val legacyPastLast = str("gesture.past_last_page")
+        val haptics = bool("gesture.haptics")
 
-        val refreshRate = stringPreferencesKey("performance.refresh_rate")
-        val reduceMotion = booleanPreferencesKey("performance.reduce_motion")
+        val locName = str("prayer.location.name")
+        val locLat = double("prayer.location.lat")
+        val locLon = double("prayer.location.lon")
+        val locZone = str("prayer.location.zone")
+        val locSource = str("prayer.location.source")
+        val method = str("prayer.method")
+        val madhab = str("prayer.madhab")
+        val highLatitude = str("prayer.high_latitude")
+        val offFajr = int("prayer.offset.fajr")
+        val offSunrise = int("prayer.offset.sunrise")
+        val offDhuhr = int("prayer.offset.dhuhr")
+        val offAsr = int("prayer.offset.asr")
+        val offMaghrib = int("prayer.offset.maghrib")
+        val offIsha = int("prayer.offset.isha")
+        val customFajr = double("prayer.custom.fajr_angle")
+        val customIsha = double("prayer.custom.isha_angle")
+        val customIshaInterval = int("prayer.custom.isha_interval")
+        val hijriAdjust = int("prayer.hijri_adjustment")
+        val alertPrayers = strings("prayer.alerts.prayers")
+        val alertReminder = int("prayer.alerts.reminder_minutes")
+        val alertsMaster = bool("prayer.alerts.enabled")
 
-        val searchSettings = booleanPreferencesKey("search.settings")
-        val searchCalculator = booleanPreferencesKey("search.calculator")
-        val searchShortcuts = booleanPreferencesKey("search.shortcuts")
-        val searchContacts = booleanPreferencesKey("search.contacts")
-        val searchFiles = booleanPreferencesKey("search.files")
-        val searchFolders = stringSetPreferencesKey("search.file_folders")
-        val searchIslamic = booleanPreferencesKey("search.islamic")
-        val searchAssistant = booleanPreferencesKey("search.assistant")
+        val recordUsage = bool("privacy.record_usage")
+        val keepSearchHistory = bool("privacy.search_history")
 
-        val quranScale = intPreferencesKey("islamic.quran_text_scale")
-        val tasbihPhrase = stringPreferencesKey("islamic.tasbih_phrase")
-        val tasbihHaptics = booleanPreferencesKey("islamic.tasbih_haptics")
-        val nightDim = booleanPreferencesKey("islamic.night_dim")
+        val refreshRate = str("performance.refresh_rate")
+        val reduceMotion = bool("performance.reduce_motion")
 
-        val aiCloud = booleanPreferencesKey("ai.cloud_enabled")
-        val aiConsent = intPreferencesKey("ai.consent_version")
-        val aiModel = stringPreferencesKey("ai.model")
-        val aiDepth = stringPreferencesKey("ai.depth")
-        val aiVoiceAutoSend = booleanPreferencesKey("ai.voice_auto_send")
+        val searchSettings = bool("search.settings")
+        val searchCalculator = bool("search.calculator")
+        val searchShortcuts = bool("search.shortcuts")
+        val searchContacts = bool("search.contacts")
+        val searchFiles = bool("search.files")
+        val searchFolders = strings("search.file_folders")
+        val searchIslamic = bool("search.islamic")
+        val searchAssistant = bool("search.assistant")
 
-        val fajrOn = booleanPreferencesKey("alarm.fajr.enabled")
-        val fajrOffset = intPreferencesKey("alarm.fajr.offset_minutes")
-        val fajrDays = stringSetPreferencesKey("alarm.fajr.days")
-        val fajrSound = SoundKeys("alarm.fajr")
-        val fajrSnooze = intPreferencesKey("alarm.fajr.snooze_minutes")
-        val fajrMaxSnoozes = intPreferencesKey("alarm.fajr.max_snoozes")
-        val fajrChallenge = stringPreferencesKey("alarm.fajr.challenge")
-        val fajrWakeCheck = intPreferencesKey("alarm.fajr.wake_check_minutes")
-        val jumuahOn = booleanPreferencesKey("alarm.jumuah.enabled")
-        val jumuahBefore = intPreferencesKey("alarm.jumuah.minutes_before")
-        val jumuahSound = SoundKeys("alarm.jumuah")
-        val jumuahSnooze = intPreferencesKey("alarm.jumuah.snooze_minutes")
-        val jumuahMaxSnoozes = intPreferencesKey("alarm.jumuah.max_snoozes")
-        val jumuahChallenge = stringPreferencesKey("alarm.jumuah.challenge")
-        val jumuahKahf = intPreferencesKey("alarm.jumuah.kahf_at")
-        val workOn = booleanPreferencesKey("alarm.work.enabled")
-        val workTime = intPreferencesKey("alarm.work.time")
-        val workDays = stringSetPreferencesKey("alarm.work.days")
-        val workSound = SoundKeys("alarm.work")
-        val workSnooze = intPreferencesKey("alarm.work.snooze_minutes")
-        val workMaxSnoozes = intPreferencesKey("alarm.work.max_snoozes")
-        val workChallenge = stringPreferencesKey("alarm.work.challenge")
-        val skipFajr = longPreferencesKey("alarm.fajr.skipped_day")
-        val skipJumuah = longPreferencesKey("alarm.jumuah.skipped_day")
-        val skipWork = longPreferencesKey("alarm.work.skipped_day")
-        val bedtime = intPreferencesKey("alarm.bedtime_hours")
+        val quranScale = int("islamic.quran_text_scale")
+        val tasbihPhrase = str("islamic.tasbih_phrase")
+        val tasbihHaptics = bool("islamic.tasbih_haptics")
+        val nightDim = bool("islamic.night_dim")
 
-        val ccQuickApps = stringPreferencesKey("control_center.quick_apps")
-        val driveNavigation = stringPreferencesKey("driving.navigation_app")
-        val driveMedia = stringPreferencesKey("driving.media_app")
-        val driveCar = stringPreferencesKey("driving.car_app")
-        val driveKeepOn = booleanPreferencesKey("driving.keep_screen_on")
+        val aiCloud = bool("ai.cloud_enabled")
+        val aiConsent = int("ai.consent_version")
+        val aiModel = str("ai.model")
+        val aiDepth = str("ai.depth")
+        val aiVoiceAutoSend = bool("ai.voice_auto_send")
 
-        val onboarding = booleanPreferencesKey("onboarding.completed")
+        val fajrOn = bool("alarm.fajr.enabled")
+        val fajrOffset = int("alarm.fajr.offset_minutes")
+        val fajrDays = strings("alarm.fajr.days")
+        val fajrSound = sound("alarm.fajr")
+        val fajrSnooze = int("alarm.fajr.snooze_minutes")
+        val fajrMaxSnoozes = int("alarm.fajr.max_snoozes")
+        val fajrChallenge = str("alarm.fajr.challenge")
+        val fajrWakeCheck = int("alarm.fajr.wake_check_minutes")
+        val jumuahOn = bool("alarm.jumuah.enabled")
+        val jumuahBefore = int("alarm.jumuah.minutes_before")
+        val jumuahSound = sound("alarm.jumuah")
+        val jumuahSnooze = int("alarm.jumuah.snooze_minutes")
+        val jumuahMaxSnoozes = int("alarm.jumuah.max_snoozes")
+        val jumuahChallenge = str("alarm.jumuah.challenge")
+        val jumuahKahf = int("alarm.jumuah.kahf_at")
+        val workOn = bool("alarm.work.enabled")
+        val workTime = int("alarm.work.time")
+        val workDays = strings("alarm.work.days")
+        val workSound = sound("alarm.work")
+        val workSnooze = int("alarm.work.snooze_minutes")
+        val workMaxSnoozes = int("alarm.work.max_snoozes")
+        val workChallenge = str("alarm.work.challenge")
+        val skipFajr = long("alarm.fajr.skipped_day")
+        val skipJumuah = long("alarm.jumuah.skipped_day")
+        val skipWork = long("alarm.work.skipped_day")
+        val bedtime = int("alarm.bedtime_hours")
+
+        val ccQuickApps = str("control_center.quick_apps")
+        val driveNavigation = str("driving.navigation_app")
+        val driveMedia = str("driving.media_app")
+        val driveCar = str("driving.car_app")
+        val driveKeepOn = bool("driving.keep_screen_on")
+
+        val onboarding = bool("onboarding.completed")
+
+        /**
+         * What a backup file leaves out: the online assistant's switch and the consent given to it
+         * (agreed to again on the phone that imports), the folders the files search reads (Android's
+         * grant to read them stays on this phone), what describes this phone and not a choice (the
+         * first run, an alarm skipped today, that a default changed after an update) and old keys.
+         */
+        private val notCarried: Set<Preferences.Key<*>> = setOf(
+            aiCloud, aiConsent, searchFolders, skipFajr, skipJumuah, skipWork, onboarding,
+            gEdgeLeftSince8, gTwoFingerSince9,
+            legacySmartToolsPanel, legacyAiPanel, legacyLayoutSeeded, legacyPastFirst, legacyPastLast,
+        )
+
+        /** The keys a backup file carries. */
+        val carried: List<TypedKey> by lazy { all.filter { it.key !in notCarried } }
     }
 
-    /** The keys of one alarm's sound, under [prefix]. */
-    private class SoundKeys(prefix: String) {
-        val uri = stringPreferencesKey("$prefix.sound_uri")
-        val title = stringPreferencesKey("$prefix.sound_title")
-        val vibrate = booleanPreferencesKey("$prefix.vibrate")
-        val rise = intPreferencesKey("$prefix.rise_seconds")
-    }
+    private class TypedKey(val key: Preferences.Key<*>, val type: StoredType)
+
+    /** The keys of one alarm's sound. */
+    private class SoundKeys(
+        val uri: Preferences.Key<String>,
+        val title: Preferences.Key<String>,
+        val vibrate: Preferences.Key<Boolean>,
+        val rise: Preferences.Key<Int>,
+    )
 
     private companion object {
         const val CLOCK_SYSTEM = "system"
         const val CLOCK_24 = "24"
         const val CLOCK_12 = "12"
+
+        const val MAX_OFFSET = 30
+        const val MAX_ANGLE = 30.0
+        const val MAX_ISHA_INTERVAL = 180
 
         /** Between the apps of a stored list. An app key never holds a line break. */
         const val LIST_SEPARATOR = "\n"

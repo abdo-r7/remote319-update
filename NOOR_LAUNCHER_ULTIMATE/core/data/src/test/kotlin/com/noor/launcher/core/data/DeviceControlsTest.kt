@@ -58,6 +58,7 @@ class DeviceControlsTest {
     @Test
     fun `connectivity reads airplane mode, Wi-Fi, Bluetooth and mobile data`() = runTest {
         Settings.Global.putInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 1)
+        @Suppress("DEPRECATION") // Robolectric's way to turn Wi-Fi on for the test; NOOR itself never switches it.
         context.getSystemService(WifiManager::class.java).isWifiEnabled = true
         shadowOf(context.getSystemService(BluetoothManager::class.java).adapter).setEnabled(true)
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_TELEPHONY, true)

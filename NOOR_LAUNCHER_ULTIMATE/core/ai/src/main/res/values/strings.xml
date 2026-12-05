@@ -121,8 +121,6 @@
     <string name="ai_suggest_morning_adhkar">أذكار الصباح</string>
     <string name="ai_suggest_qibla">افتح القبلة</string>
     <string name="ai_suggest_tasks">مهامي</string>
-    <string name="ai_suggest_hijri">التاريخ الهجري</string>
-    <string name="ai_suggest_kahf">سورة الكهف</string>
     <string name="ai_suggest_calculation">كم 15 × 4</string>
 
     <string name="ai_now">الآن</string>

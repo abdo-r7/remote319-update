@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -107,6 +108,7 @@ fun NoorAiRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val motion = Noor.motion
     val keyboard = LocalSoftwareKeyboardController.current
     var page by rememberSaveable { mutableStateOf(AiPage.CHAT) }
@@ -142,7 +144,7 @@ fun NoorAiRoute(
         }
     }
 
-    val voiceProblem: (VoiceProblem) -> Unit = { problem -> say(context.getString(problem.messageRes())) }
+    val voiceProblem: (VoiceProblem) -> Unit = { problem -> say(resources.getString(problem.messageRes())) }
     val systemVoice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let(::heard)
@@ -181,7 +183,7 @@ fun NoorAiRoute(
     DisposableEffect(voice) { onDispose { voice.cancel() } }
     LaunchedEffect(viewModel) {
         viewModel.notice.collect { n ->
-            say(if (n == ChatNotice.TOO_MANY_FILES) context.getString(n.messageRes(), MAX_FILES) else context.getString(n.messageRes()))
+            say(n.message(resources))
         }
     }
     // What a reply does as it appears (the app or page asked for), only while it is on screen.
@@ -286,7 +288,7 @@ fun NoorAiRoute(
                         onDismissFailure = viewModel::dismissFailure,
                         onCopy = { text ->
                             context.copy(text)
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) say(context.getString(R.string.ai_copied))
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) say(resources.getString(R.string.ai_copied))
                         },
                         onShare = { text -> context.share(text) },
                         onOpenSettings = { page = AiPage.SETTINGS },

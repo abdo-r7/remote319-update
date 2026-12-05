@@ -85,7 +85,6 @@
     <string name="alarms_later">Later</string>
     <string name="alarms_jumuah_before">Before the Jumu\'ah adhan</string>
     <string name="alarms_jumuah_hint">Rings on Friday and follows the Dhuhr time where you are.</string>
-    <string name="alarms_work_time">Ring time</string>
     <string name="alarms_hour">Hour</string>
     <string name="alarms_minute">Minute</string>
     <string name="alarms_region_days_hint">Now: %1$s</string>

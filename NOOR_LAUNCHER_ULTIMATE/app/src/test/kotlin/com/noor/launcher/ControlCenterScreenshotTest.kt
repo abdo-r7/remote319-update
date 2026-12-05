@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalRoborazziApi::class)
+
 package com.noor.launcher
 
 import android.content.Context
@@ -11,7 +13,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.noor.launcher.Shots.cairo
 import com.noor.launcher.Shots.cairoTime
@@ -126,6 +129,7 @@ class ControlCenterScreenshotTest {
     private fun shot(name: String) {
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name.png")
+        compose.assertAccessible(name)
     }
 
     /** A drawn cover: NOOR's blues, no picture. */

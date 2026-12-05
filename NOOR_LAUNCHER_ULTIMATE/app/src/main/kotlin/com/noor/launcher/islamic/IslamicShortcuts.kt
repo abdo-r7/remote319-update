@@ -42,6 +42,9 @@ object IslamicShortcuts {
         ),
     )
 
+    /** The shortcut that opens [destination], if one does. */
+    fun idFor(destination: String?): String? = entries.firstOrNull { it.destination == destination }?.id
+
     fun shortcuts(context: Context): List<ShortcutInfoCompat> {
         val activity = ComponentName(context, LAUNCHER_ALIAS)
         return entries.mapIndexed { rank, entry ->

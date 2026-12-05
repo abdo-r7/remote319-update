@@ -242,6 +242,9 @@ data class AdhkarIndexState(
     val all: List<AdhkarChapter> = emptyList(),
 )
 
+/** The chapter numbered [id], once read: [chapter] is null when the book has none by that number. */
+data class OpenedChapter(val id: Int, val chapter: AdhkarChapter?)
+
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AdhkarViewModel @Inject constructor(
@@ -270,8 +273,10 @@ class AdhkarViewModel @Inject constructor(
     }
 
     private val chapterId = MutableStateFlow<Int?>(null)
-    val chapter: StateFlow<AdhkarChapter?> = chapterId.filterNotNull().distinctUntilChanged()
-        .mapLatest { adhkar.chapter(it) }
+
+    /** The chapter [open] asked for; null until it is read. */
+    val chapter: StateFlow<OpenedChapter?> = chapterId.filterNotNull().distinctUntilChanged()
+        .mapLatest { id -> OpenedChapter(id, adhkar.chapter(id)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     fun open(id: Int) {

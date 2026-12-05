@@ -7,6 +7,7 @@ import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.noor.launcher.core.database.dao.AiDao
 import com.noor.launcher.core.database.dao.AppOverrideDao
+import com.noor.launcher.core.database.dao.BackupDao
 import com.noor.launcher.core.database.dao.FirstRunDao
 import com.noor.launcher.core.database.dao.HiddenAppDao
 import com.noor.launcher.core.database.dao.LaunchEventDao
@@ -81,6 +82,7 @@ abstract class NoorDatabase : RoomDatabase() {
     abstract fun smartToolDao(): SmartToolDao
     abstract fun firstRunDao(): FirstRunDao
     abstract fun aiDao(): AiDao
+    abstract fun backupDao(): BackupDao
 
     /**
      * A database of alpha01–06 has had its first-run dock (or the user emptied the dock since): it

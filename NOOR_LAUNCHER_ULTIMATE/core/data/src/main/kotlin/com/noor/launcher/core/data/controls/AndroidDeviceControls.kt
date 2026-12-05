@@ -252,10 +252,16 @@ class AndroidDeviceControls @Inject constructor(
         if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) return null
         val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
         if (subscription == SubscriptionManager.INVALID_SUBSCRIPTION_ID) return null
-        return runCatching {
+        // NOOR holds ACCESS_NETWORK_STATE, one of the permissions this read takes, from install;
+        // a phone that refuses it all the same shows the tile as it does without a SIM ready.
+        return try {
             val sim = manager.createForSubscriptionId(subscription)
             if (sim.simState != TelephonyManager.SIM_STATE_READY) null else sim.isDataEnabled
-        }.getOrNull()
+        } catch (e: SecurityException) {
+            null
+        } catch (e: RuntimeException) {
+            null // a telephony service that is not there yet
+        }
     }
 
     /**

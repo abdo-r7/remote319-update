@@ -26,4 +26,18 @@ object NoorShortcuts {
             Log.w(TAG, "NOOR's shortcuts not published", e)
         }
     }
+
+    /**
+     * Tells Android the user did what the shortcut [id] does, however they got there (the shortcut,
+     * search, a gesture or NOOR AI), so launchers and Android's suggestions can put the shortcuts
+     * the user reaches for first. Call off the main thread.
+     */
+    fun reportUsed(context: Context, id: String) {
+        try {
+            ShortcutManagerCompat.reportShortcutUsed(context, id)
+        } catch (e: IllegalStateException) {
+            // The user is locked (Direct Boot): nothing is lost but this one hint.
+            Log.w(TAG, "Shortcut use not reported", e)
+        }
+    }
 }

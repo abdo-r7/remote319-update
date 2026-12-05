@@ -1,9 +1,9 @@
 package com.noor.launcher.feature.appdrawer
 
 import android.app.SearchManager
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -37,8 +37,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +67,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -97,6 +98,7 @@ import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.SheetAction
 import com.noor.launcher.core.ui.isArabicUi
 import com.noor.launcher.core.ui.launchOptions
+import com.noor.launcher.core.ui.rememberSyncedTextFieldState
 import com.noor.launcher.core.ui.toAndroidRect
 import kotlinx.coroutines.launch
 
@@ -123,6 +125,7 @@ fun AppLibraryRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(viewModel) { viewModel.onOpen() }
@@ -143,12 +146,12 @@ fun AppLibraryRoute(
     LaunchedEffect(viewModel) {
         viewModel.libraryEvents.collect { event ->
             val message = when (event) {
-                LibraryEvent.DockFull -> context.getString(UiR.string.event_dock_full)
-                is LibraryEvent.LaunchFailed -> context.getString(UiR.string.event_launch_failed, event.label)
-                is LibraryEvent.AddedToHome -> context.getString(UiR.string.event_added_home, event.label)
-                is LibraryEvent.AddedToDock -> context.getString(UiR.string.event_added_dock, event.label)
-                is LibraryEvent.Hidden -> context.getString(UiR.string.event_hidden, event.label)
-                is LibraryEvent.CategoryChanged -> context.getString(
+                LibraryEvent.DockFull -> resources.getString(UiR.string.event_dock_full)
+                is LibraryEvent.LaunchFailed -> resources.getString(UiR.string.event_launch_failed, event.label)
+                is LibraryEvent.AddedToHome -> resources.getString(UiR.string.event_added_home, event.label)
+                is LibraryEvent.AddedToDock -> resources.getString(UiR.string.event_added_dock, event.label)
+                is LibraryEvent.Hidden -> resources.getString(UiR.string.event_hidden, event.label)
+                is LibraryEvent.CategoryChanged -> resources.getString(
                     UiR.string.event_category_changed,
                     event.label,
                     if (arabic) event.category.arabicLabel else event.category.englishLabel,
@@ -174,7 +177,7 @@ fun AppLibraryRoute(
                 if (viewModel.open(target.intent)) {
                     onClose()
                 } else {
-                    Toast.makeText(context, context.getString(R.string.search_open_failed), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, resources.getString(R.string.search_open_failed), Toast.LENGTH_SHORT).show()
                 }
             }
             is SearchTarget.NoorSettings -> {
@@ -346,19 +349,19 @@ fun AppLibraryScreen(
 private fun SearchField(text: String, onTextChange: (String) -> Unit, onGo: () -> Unit, focus: FocusRequester, modifier: Modifier) {
     val colors = Noor.colors
     val hint = stringResource(R.string.library_search_hint)
+    val field = rememberSyncedTextFieldState(text, onTextChange)
     BasicTextField(
-        value = text,
-        onValueChange = onTextChange,
-        singleLine = true,
+        state = field,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = Noor.type.body.copy(color = colors.textPrimary),
         cursorBrush = SolidColor(colors.accentGlow),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-        keyboardActions = KeyboardActions(onGo = { onGo() }),
+        onKeyboardAction = { onGo() },
         modifier = modifier
             .height(NoorSizes.searchBarHeight)
             .focusRequester(focus)
             .semantics { contentDescription = hint },
-        decorationBox = { inner ->
+        decorator = { inner ->
             Row(
                 Modifier.fillMaxSize().glass(colors, NoorShapes.pill).padding(horizontal = NoorSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
@@ -366,10 +369,10 @@ private fun SearchField(text: String, onTextChange: (String) -> Unit, onGo: () -
                 Icon(NoorIcons.Search, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(NoorSpacing.md))
                 Box(Modifier.weight(1f)) {
-                    if (text.isEmpty()) Text(hint, style = Noor.type.body, color = colors.textSecondary)
+                    if (field.text.isEmpty()) Text(hint, style = Noor.type.body, color = colors.textSecondary)
                     inner()
                 }
-                if (text.isNotEmpty()) {
+                if (field.text.isNotEmpty()) {
                     val clear = stringResource(R.string.library_clear)
                     Box(
                         Modifier.size(36.dp).clip(NoorShapes.pill).clickable(role = Role.Button, onClickLabel = clear) { onTextChange("") },

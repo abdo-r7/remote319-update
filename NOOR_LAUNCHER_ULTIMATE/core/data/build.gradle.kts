@@ -18,4 +18,6 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.room.runtime)
+    // The backup test restores settings into a real settings file.
+    testImplementation(libs.androidx.datastore.preferences)
 }

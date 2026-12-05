@@ -112,8 +112,6 @@
     <string name="ai_suggest_morning_adhkar">Morning adhkar</string>
     <string name="ai_suggest_qibla">Open Qibla</string>
     <string name="ai_suggest_tasks">My tasks</string>
-    <string name="ai_suggest_hijri">Hijri date</string>
-    <string name="ai_suggest_kahf">Surah Al-Kahf</string>
     <string name="ai_suggest_calculation">15 × 4</string>
 
     <string name="ai_now">now</string>

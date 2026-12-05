@@ -198,6 +198,22 @@ internal object NoorSettingsIndex {
         ),
 
         NoorSetting(
+            "backup", D.BACKUP, R.string.settings_backup, null, SearchGlyph.DOCUMENT,
+            listOf(
+                "backup", "back up", "restore", "transfer", "new phone", "export", "import", "move settings",
+                "نسخ احتياطي", "نسخة احتياطية", "استعادة", "نقل", "هاتف جديد", "تصدير", "استيراد", "نقل الاعدادات",
+            ),
+        ),
+        NoorSetting(
+            "backup.export", D.BACKUP, R.string.backup_export, R.string.settings_backup, SearchGlyph.DOCUMENT,
+            listOf("save backup", "export settings", "حفظ نسخة", "تصدير الاعدادات"),
+        ),
+        NoorSetting(
+            "backup.import", D.BACKUP, R.string.backup_import, R.string.settings_backup, SearchGlyph.DOCUMENT,
+            listOf("restore backup", "import settings", "استرجاع", "استيراد الاعدادات"),
+        ),
+
+        NoorSetting(
             "performance", D.PERFORMANCE, performance, null, SearchGlyph.PERFORMANCE,
             listOf("performance", "battery", "بطارية", "اداء", "speed", "سرعة"),
         ),

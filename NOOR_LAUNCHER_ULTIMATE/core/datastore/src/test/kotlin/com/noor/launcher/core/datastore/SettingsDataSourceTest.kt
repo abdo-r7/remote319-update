@@ -1,20 +1,30 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package com.noor.launcher.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.core.model.AiDepth
 import com.noor.launcher.core.model.AiModel
 import com.noor.launcher.core.model.AiSettings
+import com.noor.launcher.core.model.AlarmChallenge
+import com.noor.launcher.core.model.AlarmKind
+import com.noor.launcher.core.model.AlarmSettings
+import com.noor.launcher.core.model.AlarmSound
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AsrMadhab
 import com.noor.launcher.core.model.ControlCenterSettings
 import com.noor.launcher.core.model.DrivingSettings
+import com.noor.launcher.core.model.FajrAlarm
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.IconShape
+import com.noor.launcher.core.model.JumuahAlarm
 import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.NumeralStyle
@@ -22,6 +32,8 @@ import com.noor.launcher.core.model.Prayer
 import com.noor.launcher.core.model.PrayerLocation
 import com.noor.launcher.core.model.PrayerMethod
 import com.noor.launcher.core.model.SearchSettings
+import com.noor.launcher.core.model.WorkAlarm
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -30,16 +42,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import com.noor.launcher.core.model.AlarmChallenge
-import com.noor.launcher.core.model.AlarmKind
-import com.noor.launcher.core.model.AlarmSettings
-import com.noor.launcher.core.model.AlarmSound
-import com.noor.launcher.core.model.FajrAlarm
-import com.noor.launcher.core.model.JumuahAlarm
-import com.noor.launcher.core.model.WorkAlarm
 import java.time.DayOfWeek
-import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.stringSetPreferencesKey
 
 class SettingsDataSourceTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -305,5 +308,125 @@ class SettingsDataSourceTest {
 
         ds.update { it.copy(controlCenter = ControlCenterSettings()) }
         assertThat(SettingsDataSource(store).settings.first().controlCenter.quickApps).isNull()
+    }
+
+    /** Settings with every optional value set, so a backup of them holds every key that can be stored. */
+    private fun everything(): NoorSettings {
+        val app = AppKey("com.example", "com.example.Main", 0)
+        val d = NoorSettings()
+        return d.copy(
+            appearance = d.appearance.copy(iconShape = IconShape.CIRCLE, numerals = NumeralStyle.EASTERN_ARABIC, use24HourClock = true, iconScalePercent = 110),
+            home = d.home.copy(gridColumns = 5, showSearchBar = false),
+            gestures = d.gestures.copy(doubleTap = GestureAction.LaunchApp(app), haptics = false),
+            prayer = d.prayer.copy(
+                location = PrayerLocation("القاهرة", 30.0444, 31.2357, "Africa/Cairo", LocationSource.CITY_LIST),
+                method = PrayerMethod.EGYPTIAN,
+                madhab = AsrMadhab.HANAFI,
+                hijriAdjustmentDays = -1,
+                offsets = d.prayer.offsets.copy(fajr = 2, isha = -3),
+                alerts = d.prayer.alerts.copy(enabled = setOf(Prayer.FAJR, Prayer.MAGHRIB), reminderMinutesBefore = 10, masterEnabled = true),
+            ),
+            search = d.search.copy(contacts = true, files = true, fileFolders = listOf("content://docs/tree/primary%3ADocuments")),
+            islamic = d.islamic.copy(tasbihPhrase = "سبحان الله", nightDimScreen = false),
+            ai = d.ai.copy(cloudEnabled = true, consentVersion = 2, model = AiModel.entries.last(), depth = AiDepth.entries.last(), voiceAutoSend = true),
+            alarms = AlarmSettings(
+                fajr = FajrAlarm(
+                    enabled = true, offsetMinutes = -20, days = setOf(DayOfWeek.FRIDAY),
+                    sound = AlarmSound(uri = "content://media/internal/audio/media/7", title = "Dawn", vibrate = false, riseSeconds = 120),
+                ),
+                jumuah = JumuahAlarm(enabled = true, minutesBefore = 90, kahfReminderAt = 9 * 60 + 30),
+                work = WorkAlarm(enabled = true, timeOfDay = 6 * 60 + 45, days = setOf(DayOfWeek.SUNDAY)),
+                skippedDays = mapOf(AlarmKind.FAJR to 20_500L),
+                bedtimeHours = 7,
+            ),
+            controlCenter = ControlCenterSettings(quickApps = listOf(app)),
+            driving = DrivingSettings(navigationApp = app, mediaApp = app, carApp = app, keepScreenOn = false),
+            onboardingCompleted = true,
+        )
+    }
+
+    @Test
+    fun `a backup carries every choice, but not the online assistant's consent, the search folders or what belongs to this phone`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        ds.update { everything() }
+        val keys = ds.backupSettings().map { it.key }
+        assertThat(keys).containsAtLeast("appearance.icon_shape", "prayer.location.lat", "alarm.fajr.sound_uri", "driving.car_app", "control_center.quick_apps")
+        assertThat(keys).containsNoneOf(
+            "ai.cloud_enabled", "ai.consent_version", "search.file_folders", "onboarding.completed", "alarm.fajr.skipped_day",
+        )
+    }
+
+    @Test
+    fun `restoring a backup puts back every choice and keeps this phone's own`() = runTest(UnconfinedTestDispatcher()) {
+        val from = source(tmp.newFile("from.preferences_pb").also { it.delete() })
+        from.update { everything() }
+        val backup = from.backupSettings()
+
+        val to = source(tmp.newFile("to.preferences_pb").also { it.delete() })
+        to.update { it.copy(ai = it.ai.copy(cloudEnabled = false, consentVersion = 0), onboardingCompleted = true, home = it.home.copy(showPrayerCard = false)) }
+        assertThat(to.restoreSettings(backup)).isEqualTo(backup.size)
+
+        val restored = to.settings.first()
+        val expected = everything()
+        // The assistant stays off until it is agreed to on this phone, the files search has no
+        // folders here, and no alarm is skipped today because it was on the other phone.
+        assertThat(restored.ai).isEqualTo(expected.ai.copy(cloudEnabled = false, consentVersion = 0))
+        assertThat(restored.search).isEqualTo(expected.search.copy(fileFolders = emptyList()))
+        assertThat(restored.alarms).isEqualTo(expected.alarms.copy(skippedDays = emptyMap()))
+        // Everything else is as it was chosen, including the prayer card this phone had hidden.
+        assertThat(restored.copy(ai = expected.ai, search = expected.search, alarms = expected.alarms)).isEqualTo(expected)
+    }
+
+    @Test
+    fun `a gesture set to nothing stays nothing when restored on a phone that never saved its settings`() = runTest(UnconfinedTestDispatcher()) {
+        val from = source(tmp.newFile("from.preferences_pb").also { it.delete() })
+        from.update { it.copy(gestures = it.gestures.copy(edgeSwipeLeft = GestureAction.None, twoFingerSwipeDown = GestureAction.OpenQuickSettings)) }
+        val backup = from.backupSettings()
+
+        val fresh = source(tmp.newFile("fresh.preferences_pb").also { it.delete() })
+        fresh.restoreSettings(backup)
+        val gestures = fresh.settings.first().gestures
+        assertThat(gestures.edgeSwipeLeft).isEqualTo(GestureAction.None)
+        assertThat(gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenQuickSettings)
+    }
+
+    @Test
+    fun `restoring an empty backup brings every carried setting back to its default`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        ds.update { everything() }
+        assertThat(ds.restoreSettings(emptyList())).isEqualTo(0)
+        val s = ds.settings.first()
+        val d = NoorSettings()
+        assertThat(s.appearance).isEqualTo(d.appearance)
+        assertThat(s.prayer).isEqualTo(d.prayer)
+        assertThat(s.driving).isEqualTo(d.driving)
+        // What is not in a backup is this phone's own and stays.
+        assertThat(s.ai.cloudEnabled).isTrue()
+        assertThat(s.onboardingCompleted).isTrue()
+        assertThat(s.search.fileFolders).isEqualTo(everything().search.fileFolders)
+    }
+
+    @Test
+    fun `a backup value of another type, under an unknown key, out of bounds or a sound that is a file is left out`() = runTest(UnconfinedTestDispatcher()) {
+        val ds = source()
+        val used = ds.restoreSettings(
+            listOf(
+                StoredSetting("home.grid_columns", StoredType.STRING, "five"),
+                StoredSetting("no.such.key", StoredType.BOOLEAN, true),
+                StoredSetting("alarm.fajr.sound_uri", StoredType.STRING, "file:///data/data/com.noor.launcher/databases/noor.db"),
+                StoredSetting("ai.cloud_enabled", StoredType.BOOLEAN, true),
+                StoredSetting("prayer.offset.fajr", StoredType.INT, 500),
+                StoredSetting("prayer.custom.fajr_angle", StoredType.DOUBLE, Double.NaN),
+                StoredSetting("appearance.icon_scale", StoredType.INT, 120),
+            ),
+        )
+        assertThat(used).isEqualTo(2)
+        val s = ds.settings.first()
+        assertThat(s.home.gridColumns).isEqualTo(NoorSettings().home.gridColumns)
+        assertThat(s.alarms.fajr.sound.uri).isNull()
+        assertThat(s.ai.cloudEnabled).isFalse()
+        assertThat(s.prayer.offsets.fajr).isEqualTo(30)
+        assertThat(s.prayer.customAngles).isEqualTo(NoorSettings().prayer.customAngles)
+        assertThat(s.appearance.iconScalePercent).isEqualTo(120)
     }
 }

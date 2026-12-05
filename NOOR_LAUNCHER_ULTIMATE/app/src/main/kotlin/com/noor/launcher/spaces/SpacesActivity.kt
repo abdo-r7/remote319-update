@@ -12,7 +12,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.noor.launcher.NoorAppTheme
+import com.noor.launcher.NoorShortcuts
 import com.noor.launcher.core.common.device.DeviceConditions
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.data.settings.SettingsRepository
@@ -25,6 +27,8 @@ import com.noor.launcher.islamic.IslamicActivity
 import com.noor.launcher.settings.SettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * NOOR's spaces: driving mode, travel and entertainment. Its own task, so driving mode sits in
@@ -45,6 +49,9 @@ class SpacesActivity : ComponentActivity() {
             startActivity(IslamicActivity.intent(this, SpacesLinks.ISLAMIC_NIGHT))
             finish()
             return
+        }
+        if (savedInstanceState == null) {
+            SpacesShortcuts.idFor(start)?.let { id -> lifecycleScope.launch(Dispatchers.IO) { NoorShortcuts.reportUsed(applicationContext, id) } }
         }
         setContent {
             val settings by remember { settingsRepository.settings }.collectAsStateWithLifecycle(initialValue = null)

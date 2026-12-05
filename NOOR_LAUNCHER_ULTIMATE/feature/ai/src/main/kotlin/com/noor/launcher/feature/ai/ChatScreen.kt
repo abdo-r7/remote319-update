@@ -1,5 +1,6 @@
 package com.noor.launcher.feature.ai
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -364,15 +365,14 @@ internal fun CloudFailure.messageRes(): Int = when (this) {
     CloudFailure.UNEXPECTED -> R.string.ai_failure_unexpected
 }
 
-/** What a [ChatNotice] says. */
-@StringRes
-internal fun ChatNotice.messageRes(): Int = when (this) {
-    ChatNotice.FILE_UNSUPPORTED -> R.string.ai_notice_file_unsupported
-    ChatNotice.FILE_TOO_LARGE -> R.string.ai_notice_file_too_large
-    ChatNotice.FILE_UNREADABLE -> R.string.ai_notice_file_unreadable
-    ChatNotice.TOO_MANY_FILES -> R.string.ai_notice_too_many_files
-    ChatNotice.APP_MISSING -> R.string.ai_notice_app_missing
-    ChatNotice.TOOL_ADDED -> R.string.ai_notice_tool_added
+/** What a [ChatNotice] says. The most files a message takes is counted as the user's language counts. */
+internal fun ChatNotice.message(resources: Resources): String = when (this) {
+    ChatNotice.FILE_UNSUPPORTED -> resources.getString(R.string.ai_notice_file_unsupported)
+    ChatNotice.FILE_TOO_LARGE -> resources.getString(R.string.ai_notice_file_too_large)
+    ChatNotice.FILE_UNREADABLE -> resources.getString(R.string.ai_notice_file_unreadable)
+    ChatNotice.TOO_MANY_FILES -> resources.getQuantityString(R.plurals.ai_notice_too_many_files, MAX_FILES, MAX_FILES)
+    ChatNotice.APP_MISSING -> resources.getString(R.string.ai_notice_app_missing)
+    ChatNotice.TOOL_ADDED -> resources.getString(R.string.ai_notice_tool_added)
 }
 
 @StringRes

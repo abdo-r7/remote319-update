@@ -97,7 +97,10 @@
     <string name="ai_notice_file_unsupported">NOOR AI reads PDF, text and picture files only.</string>
     <string name="ai_notice_file_too_large">The file is too large (PDF up to 10 MB, text up to 512 KB).</string>
     <string name="ai_notice_file_unreadable">The file can\'t be read.</string>
-    <string name="ai_notice_too_many_files">At most %1$d files can go with one message.</string>
+    <plurals name="ai_notice_too_many_files">
+        <item quantity="one">At most one file can go with one message.</item>
+        <item quantity="other">At most %1$d files can go with one message.</item>
+    </plurals>
     <string name="ai_notice_app_missing">This app is no longer on your phone.</string>
     <string name="ai_notice_tool_added">Added to Smart Tools.</string>
     <string name="ai_voice_nothing_heard">I didn\'t hear anything. Tap the microphone and speak.</string>

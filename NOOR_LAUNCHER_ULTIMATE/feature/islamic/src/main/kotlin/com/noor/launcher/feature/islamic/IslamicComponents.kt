@@ -43,8 +43,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,6 +70,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.NoorTopBar
@@ -83,6 +84,7 @@ import com.noor.launcher.core.model.NumeralStyle
 import com.noor.launcher.core.ui.LocalAppearance
 import com.noor.launcher.core.ui.LocalHapticsEnabled
 import com.noor.launcher.core.ui.NoorFormat
+import com.noor.launcher.core.ui.rememberSyncedTextFieldState
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -187,13 +189,12 @@ internal fun IslamicSearchField(
                 Text(hint, style = Noor.type.body, color = Noor.colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
+                state = rememberSyncedTextFieldState(value, onValueChange),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = textStyle.copy(color = Noor.colors.textPrimary),
                 cursorBrush = SolidColor(Noor.colors.accentGlow),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+                onKeyboardAction = { focus.clearFocus() },
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = hint },
             )
         }
@@ -225,7 +226,7 @@ internal fun SegmentedControl(
         val offset by animateDpAsState(segment * selected, Noor.motion.gentleSpring(), label = "segment")
         Box(
             Modifier
-                .offset(x = offset)
+                .offset { IntOffset(offset.roundToPx(), 0) }
                 .width(segment)
                 .heightIn(min = 34.dp)
                 .clip(NoorShapes.pill)

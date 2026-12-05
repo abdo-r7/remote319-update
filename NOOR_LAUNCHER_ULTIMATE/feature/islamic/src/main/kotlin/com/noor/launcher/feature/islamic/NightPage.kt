@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -96,7 +97,7 @@ fun NightPage(onBack: () -> Unit, viewModel: IslamicViewModel = hiltViewModel())
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(Modifier.offset(x, y), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.offset { IntOffset(x.roundToPx(), y.roundToPx()) }, horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(NoorFormat.clock(clock, use24, numerals), style = Noor.type.nightClock, color = colors.nightText)
                 if (!use24) {

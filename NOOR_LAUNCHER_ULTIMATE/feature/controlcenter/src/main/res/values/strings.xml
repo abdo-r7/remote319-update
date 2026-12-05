@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cc_title">مركز التحكم</string>
-    <string name="cc_close">إغلاق مركز التحكم</string>
 
     <string name="cc_airplane">وضع الطيران</string>
     <string name="cc_mobile_data">بيانات الجوال</string>

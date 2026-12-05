@@ -371,15 +371,16 @@ private fun AlarmCard(
                     Icon(kind.icon(), contentDescription = null, tint = tint, modifier = Modifier.size(NoorSizes.iconSmall + 2.dp))
                 }
                 Spacer(Modifier.width(NoorSpacing.md))
+                val name = stringResource(kind.nameRes())
                 Text(
-                    stringResource(kind.nameRes()),
+                    name,
                     style = Noor.type.titleSmall,
                     color = Noor.colors.textPrimary,
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                NoorSwitch(checked = card.enabled, onCheckedChange = onEnable, enabled = !needsLocation || card.enabled)
+                NoorSwitch(checked = card.enabled, onCheckedChange = onEnable, enabled = !needsLocation || card.enabled, label = name)
             }
             if (needsLocation) {
                 Spacer(Modifier.heightIn(min = NoorSpacing.sm))
