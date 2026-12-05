@@ -28,14 +28,14 @@ import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NoorIconButton
-import com.noor.launcher.core.designsystem.component.NoorTopBar
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.ui.LocalAppearance
 import com.noor.launcher.core.ui.NoorConfirmDialog
 import com.noor.launcher.core.ui.NoorFormat
-import com.noor.launcher.core.ui.LocalAppearance
 import com.noor.launcher.core.ui.currentLocale
 import com.noor.launcher.core.ui.use24HourClock
 import java.time.Instant
@@ -86,8 +86,7 @@ internal fun ConversationsPage(
     val locale = currentLocale()
     val numerals = LocalAppearance.current.numerals
     val use24h = use24HourClock()
-    Column(modifier.fillMaxSize()) {
-        NoorTopBar(stringResource(R.string.ai_conversations), onBack = onBack, backLabel = stringResource(R.string.ai_back))
+    NoorPage(stringResource(R.string.ai_conversations), onBack = onBack, backLabel = stringResource(R.string.ai_back), modifier = modifier.fillMaxSize()) {
         when {
             conversations == null -> Unit
             conversations.isEmpty() -> EmptyState(

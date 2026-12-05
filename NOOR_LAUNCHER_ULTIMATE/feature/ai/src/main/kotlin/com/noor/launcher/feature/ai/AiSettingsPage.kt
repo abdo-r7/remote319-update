@@ -59,9 +59,10 @@ import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
 import com.noor.launcher.core.designsystem.component.NoorIconButton
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
-import com.noor.launcher.core.designsystem.component.NoorTopBar
+import com.noor.launcher.core.designsystem.component.RowIcon
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.component.glass
@@ -107,8 +108,7 @@ internal fun AiSettingsPage(
     var keySheet by rememberSaveable { mutableStateOf(false) }
     var deleteAll by rememberSaveable { mutableStateOf(false) }
     val motion = Noor.motion
-    Column(modifier.fillMaxSize()) {
-        NoorTopBar(stringResource(R.string.ai_settings_title), onBack = onBack, backLabel = stringResource(R.string.ai_back))
+    NoorPage(stringResource(R.string.ai_settings_title), onBack = onBack, backLabel = stringResource(R.string.ai_back), modifier = modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = NoorSpacing.xxxl)) {
             SectionHeader(stringResource(R.string.ai_settings_local))
             GlassGroup {
@@ -275,8 +275,9 @@ private fun InfoRow(icon: ImageVector, title: String, body: String) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
         horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = Noor.colors.accentGlow, modifier = Modifier.size(NoorSizes.icon))
+        RowIcon(icon, Noor.colors.accentGlow)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NoorSpacing.xxs)) {
             Text(title, style = Noor.type.body, color = Noor.colors.textPrimary)
             Text(body, style = Noor.type.bodySmall, color = Noor.colors.textSecondary)

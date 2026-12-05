@@ -2,12 +2,6 @@ package com.noor.launcher.feature.islamic
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.noor.launcher.core.designsystem.theme.Noor
-import com.noor.launcher.core.designsystem.theme.NoorMotion
+import com.noor.launcher.core.designsystem.theme.pagePush
 import com.noor.launcher.core.islamic.quran.AyahRef
 
 /** A screen of the Islamic Center. */
@@ -136,7 +130,7 @@ fun IslamicRoute(
     AnimatedContent(
         targetState = entry,
         modifier = modifier.fillMaxSize().background(Noor.colors.background),
-        transitionSpec = { pageTransition(motion, forward, rtl) },
+        transitionSpec = { motion.pagePush(forward, rtl) },
         label = "islamic-page",
     ) { key ->
         val id = key.substringAfter('|')
@@ -152,14 +146,6 @@ fun IslamicRoute(
             }
         }
     }
-}
-
-/** iOS-style push: the new page comes in from the end side, the old one drifts back a little. */
-private fun pageTransition(motion: NoorMotion, forward: Boolean, rtl: Boolean): ContentTransform {
-    val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
-    val enter = slideInHorizontally(motion.emphasized()) { width -> sign * width / 3 } + fadeIn(motion.standard())
-    val exit = slideOutHorizontally(motion.emphasized()) { width -> -sign * width / 8 } + fadeOut(motion.quick())
-    return enter togetherWith exit
 }
 
 @Composable

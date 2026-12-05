@@ -2,12 +2,6 @@ package com.noor.launcher.feature.spaces
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +19,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.data.controls.MediaCommand
 import com.noor.launcher.core.designsystem.theme.Noor
-import com.noor.launcher.core.designsystem.theme.NoorMotion
+import com.noor.launcher.core.designsystem.theme.pagePush
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.NoorSpace
 import com.noor.launcher.core.model.NoorTask
@@ -181,7 +175,7 @@ fun SpacesScreen(
     AnimatedContent(
         targetState = entry,
         modifier = modifier.fillMaxSize().background(Noor.colors.background),
-        transitionSpec = { pageTransition(motion, forward, rtl) },
+        transitionSpec = { motion.pagePush(forward, rtl) },
         label = "spaces-page",
     ) { key ->
         holder.SaveableStateProvider(key) {
@@ -214,10 +208,3 @@ fun SpacesScreen(
     }
 }
 
-/** iOS-style push: the new page comes in from the end side, the old one drifts back a little. */
-private fun pageTransition(motion: NoorMotion, forward: Boolean, rtl: Boolean): ContentTransform {
-    val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
-    val enter = slideInHorizontally(motion.emphasized()) { width -> sign * width / 3 } + fadeIn(motion.standard())
-    val exit = slideOutHorizontally(motion.emphasized()) { width -> -sign * width / 8 } + fadeOut(motion.quick())
-    return enter togetherWith exit
-}

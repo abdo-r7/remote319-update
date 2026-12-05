@@ -42,9 +42,9 @@ import com.noor.launcher.core.designsystem.component.ChipsRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.NoorTimeWheel
-import com.noor.launcher.core.designsystem.component.NoorTopBar
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.StepperRow
 import com.noor.launcher.core.designsystem.component.ToggleRow
@@ -84,8 +84,7 @@ internal fun AlarmPage(
     val card = state.card(kind)
     val common = state.alarms.common(kind)
     val needsLocation = kind != AlarmKind.WORK && !state.hasLocation
-    Column(modifier.fillMaxSize()) {
-        NoorTopBar(stringResource(kind.nameRes()), onBack = onBack, backLabel = stringResource(R.string.alarms_back))
+    NoorPage(stringResource(kind.nameRes()), onBack = onBack, backLabel = stringResource(R.string.alarms_back), modifier = modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = NoorSpacing.xxxl)) {
             PageHero(card, state)
             if (needsLocation) {

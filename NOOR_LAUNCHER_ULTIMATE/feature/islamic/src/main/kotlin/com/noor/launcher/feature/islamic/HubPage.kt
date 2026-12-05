@@ -43,6 +43,7 @@ import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.glass
+import com.noor.launcher.core.designsystem.component.pressScale
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes

@@ -117,13 +117,18 @@ class HomeScreenEditTest {
         compose.waitForIdle()
     }
 
-    /** Moves to [to] and rests there long enough for the preview to settle. */
+    /**
+     * Moves to [to] and rests there long enough for the preview to settle. The rest is counted from
+     * the frame that sees the finger arrive, so the screen catches up first; the test clock moving
+     * on its own does not run that frame unless something else happens to be animating.
+     */
     private fun dragTo(to: Offset) {
         compose.onRoot().performTouchInput {
             moveTo(to)
             advanceEventTime(600)
             moveBy(Offset(1f, 0f))
         }
+        compose.waitForIdle()
         compose.mainClock.advanceTimeBy(600)
         compose.waitForIdle()
     }

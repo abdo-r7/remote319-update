@@ -3,11 +3,12 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0 — المراحل الاثنتا عشرة كلها مبنية ومختبرة آليًا: 1 (Core Launcher) و2 (Design System)
-و3 (App Library & Search) و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control
-Center) و9 (Privacy & Security) و10 (Performance) و11 (مساحات نور) و12 (التكامل والإصدار: النسخ الاحتياطي
-والنقل)، ومعها منبهات الفجر والجمعة والعمل (881 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
-وقائمته في [docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.1.0 — واجهة بنكهة أبل:** عنوان iOS الكبير الذي ينطوي في الشريط مع التمرير، ولمسة تضيء بهدوء بدل
+التموّج، ومفتاح iOS، وأداة اختيار مقسّمة، ونوافذ تأكيد كتنبيهات iOS، وانتقال واحد بين الصفحات. **وتحتها المراحل
+الاثنتا عشرة كلها مبنية ومختبرة آليًا: 1 (Core Launcher) و2 (Design System) و3 (App Library & Search) و4 (Gesture
+Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) و9 (Privacy & Security) و10 (Performance)
+و11 (مساحات نور) و12 (التكامل والإصدار: النسخ الاحتياطي والنقل)، ومعها منبهات الفجر والجمعة والعمل (912 اختبارًا
+ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
 |---|---|---|---|---|---|
@@ -153,7 +154,7 @@ Room and DataStore, split into 22 modules. It has no ads and no analytics. Only 
 assistant uses the internet, and only after the user turns it on, accepts what it sends and adds
 their own key.
 
-Version 1.0.0 delivers all twelve phases. Phase 1, Core Launcher:
+Version 1.0.0 delivered all twelve phases. Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -273,5 +274,15 @@ And alarms the owner asked for:
 - a work alarm on the user's country's work days, or the days they choose,
 - a ring screen over the lock screen that works before the first unlock after a restart.
 
-All 881 automated tests pass. On-device QA is pending. Start with
+Version 1.1.0 is a release for the interface, in Apple's manner:
+- large titles that fold into the bar as a page scrolls, on every NOOR page, and stay small in the
+  Quran reader, where the surah's frame heads the page,
+- touch feedback in Apple's manner instead of Material's ripple: a quiet highlight under the finger,
+  and buttons and cards that give a little and spring back,
+- a switch drawn as iOS draws it, a segmented control in the App Library and the Quran index, and
+  confirmations laid out as iOS alerts,
+- settings rows with icons in tinted chips, one page transition across NOOR, and one setting for
+  light haptics everywhere.
+
+All 912 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -3,6 +3,7 @@ package com.noor.launcher.core.designsystem.component
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -277,6 +278,8 @@ fun NoorWheel(
     Box(
         modifier
             .height(WheelItemHeight * WHEEL_VISIBLE)
+            // The drum's turn is its own: the page's large title does not fold with it.
+            .holdsTopBar(turning = state.isScrollInProgress)
             .semantics {
                 contentDescription = label
                 stateDescription = values[selected.coerceIn(0, count - 1)]
@@ -453,3 +456,64 @@ private const val RELEASE_MILLIS = 220
 private const val MINUTES_PER_HOUR = 60
 private const val HOURS_PER_DAY = 24
 private const val HALF_DAY = 12
+
+/**
+ * A choice between a few views of the same thing, as iOS's segmented control: the options side by
+ * side in a glass pill, the chosen one on an accent thumb that slides across when another is
+ * picked, with a light tick. TalkBack reads each option as a tab, and which one is selected.
+ */
+@Composable
+fun NoorSegmentedControl(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (options.isEmpty()) return
+    val colors = Noor.colors
+    val haptics = LocalHapticFeedback.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val thumb by animateFloatAsState(selected.coerceIn(0, options.lastIndex).toFloat(), Noor.motion.responsive(), label = "segment")
+    Row(
+        modifier
+            .fillMaxWidth()
+            .glass(colors, NoorShapes.pill)
+            .padding(SegmentInset)
+            .selectableGroup()
+            .drawBehind {
+                val width = size.width / options.size
+                val along = if (rtl) options.lastIndex - thumb else thumb
+                drawRoundRect(colors.accent, topLeft = Offset(along * width, 0f), size = Size(width, size.height), cornerRadius = CornerRadius(size.height / 2))
+            },
+    ) {
+        options.forEachIndexed { index, label ->
+            val chosen = index == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = SegmentHeight)
+                    .clip(NoorShapes.pill)
+                    .selectable(selected = chosen, interactionSource = null, indication = null, role = Role.Tab) {
+                        if (!chosen) {
+                            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            onSelect(index)
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    style = Noor.type.label,
+                    color = if (chosen) colors.onAccent else colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = NoorSpacing.sm),
+                )
+            }
+        }
+    }
+}
+
+private val SegmentInset = 4.dp
+private val SegmentHeight = 40.dp
+

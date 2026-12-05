@@ -212,7 +212,7 @@
     <string name="gestures_service_turn_off_sub">تتوقف فورًا. يمكنك تشغيلها مرة أخرى متى شئت.</string>
     <string name="gestures_section_touch">اللمس</string>
     <string name="gestures_haptics">اهتزاز خفيف</string>
-    <string name="gestures_haptics_sub">عند كل إيماءة، وعند رفع أيقونة بالضغط المطوّل</string>
+    <string name="gestures_haptics_sub">عند الإيماءات، ورفع أيقونة بالضغط المطوّل، والمفاتيح والاختيارات</string>
     <string name="gestures_system_note">تبقى إيماءات Android له دائمًا: الرجوع بالسحب من حافتي الشاشة، والشاشة الرئيسية من أسفلها، والإشعارات من أعلاها. ولا تُعدّ ثلاث أصابع إيماءةً في نور، لأن XOS يستعملها للقطة الشاشة.</string>
     <string name="gestures_list_separator">"، "</string>
 

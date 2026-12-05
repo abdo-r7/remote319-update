@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.designsystem.component.NoorIconButton
+import com.noor.launcher.core.designsystem.component.NoorSegmentedControl
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
@@ -388,29 +389,12 @@ private fun SearchField(text: String, onTextChange: (String) -> Unit, onGo: () -
 
 @Composable
 private fun ModeToggle(mode: LibraryMode, onModeChange: (LibraryMode) -> Unit) {
-    Row(
-        Modifier
-            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.xs)
-            .fillMaxWidth()
-            .glass(Noor.colors, NoorShapes.pill)
-            .padding(4.dp),
-    ) {
-        LibraryMode.entries.forEach { m ->
-            val selected = m == mode
-            val label = stringResource(if (m == LibraryMode.CATEGORIES) R.string.library_categories else R.string.library_alphabetical)
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 40.dp)
-                    .clip(NoorShapes.pill)
-                    .background(if (selected) Noor.colors.accent else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable(role = Role.Tab, onClickLabel = label) { onModeChange(m) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(label, style = Noor.type.label, color = if (selected) Noor.colors.onAccent else Noor.colors.textSecondary)
-            }
-        }
-    }
+    NoorSegmentedControl(
+        options = LibraryMode.entries.map { stringResource(if (it == LibraryMode.CATEGORIES) R.string.library_categories else R.string.library_alphabetical) },
+        selected = mode.ordinal,
+        onSelect = { onModeChange(LibraryMode.entries[it]) },
+        modifier = Modifier.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.xs),
+    )
 }
 
 @Composable

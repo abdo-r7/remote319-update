@@ -9,6 +9,10 @@
 >   الرموز الإسلامية، وفوق سماء نور في كل أوقات اليوم (القسم 3).
 > - **منع القيم الخام:** لا لون ولا حجم خط ولا شكل ولا حركة خارج نظام التصميم (القسم 12).
 > - **كتالوج المكونات:** شاشة للمطوّر تعرض كل رمز ومكوّن بحالاته، واختبار يفشل إن نقص منها شيء (القسم 11).
+>
+> **منذ 1.1.0 (واجهة بنكهة أبل):** عنوان iOS الكبير الذي ينطوي في الشريط مع التمرير، ولمسة تضيء بهدوء بدل
+> تموّج Material، ومفتاح مرسوم كمفتاح iOS، وأداة اختيار مقسّمة، وتنبيهات تأكيد بأسلوب iOS، وانتقال واحد بين
+> الصفحات، وإعداد اهتزاز يسري على نور كلها (القسم 15).
 
 ## 1. Brand foundation (from the starter project and the Design Book)
 
@@ -72,6 +76,9 @@ palette; they read **semantic** tokens from `Noor.colors` (enforced by `DesignTo
 | `danger` / `onDanger` | `#FF5A6E` / Midnight Navy | `#C81E35` / Pearl | Destructive actions only (uninstall, clear) |
 | `scrim` | Navy Deep @ 72 % | Navy @ 45 % | Behind sheets |
 | `divider` | Pearl @ 8 % | Navy @ 8 % | Hairlines |
+| `switchTrackOff` | Pearl @ 16 % | Navy @ 10 % | A switch's track while off |
+| `switchThumbRim` | Navy Deep @ 28 % | Slate `#4E5F78` | The ring round an off switch's thumb, so it reads at 3:1 on a light track |
+| `pressHighlight` | Pearl @ 10 % | Navy @ 7 % | The highlight over what the finger presses (§15) |
 | `night` / `nightText` / `nightTextDim` | Black `#000000` / Amber `#C9A46A` / Amber Dim `#9C8156` | the same | The night screen only: true black, so an AMOLED pixel showing it is off, and a dim warm amber with no blue |
 
 With the cyan Islamic accent, `islamic` / `islamicDeep` are Neon Cyan / Electric Blue (dark) and
@@ -144,6 +151,7 @@ so the clock and countdowns don't shift.
 |---|---|---|---|
 | `clock` | 84 / 92 | Light, tnum, −0.02 em | Home clock |
 | `display` | 34 / 44 | Light | Large headings |
+| `largeTitle` | 32 / 44 | SemiBold | A page's large title, before it folds into the bar (§15) |
 | `headline` | 26 / 36 | SemiBold | Page titles |
 | `title` | 20 / 28 | Medium | Sheet titles |
 | `titleSmall` | 17 / 24 | Medium | Card titles, list rows |
@@ -280,6 +288,7 @@ Screenshot: `app/src/test/screenshots/home_photo_wallpaper_ar.png` (a bright pho
 | `bouncySpring` | damping 0.82, medium stiffness | Icons settling after a drop |
 | `settle` | damping 0.82, medium-low stiffness | Icons gliding to new places while editing |
 | `responsive` | no bounce, medium stiffness | An icon lifting under the finger, or growing over a drop target |
+| `release` | 260 ms, ease-out-quint | The press highlight fading once the finger lifts |
 | `pulse` | 1400 ms loop, reversing | The edit-mode halo |
 
 **Reduced motion.** Reduce motion turns on when the user sets it, when Battery Saver is on, or when
@@ -348,8 +357,10 @@ never in the release APK.
 - **What it shows:**
   - colours (semantic and raw palette, with hex and alpha);
   - the type scale with Arabic and Latin samples;
+  - `NoorTopBar` large, folded and inline;
   - buttons, rows and switches in every state, including disabled, with `ButtonRow` (a row that
-    acts where it is, such as "Test key") and `NoorSwitch` on a card;
+    acts where it is, such as "Test key") and `NoorSwitch` on a card, off and on;
+  - `NoorSegmentedControl`;
   - the pickers the alarms are set with: `NoorTimeWheel` (hours and minutes always left to right, as
     clocks are), `WeekdayPicker`, `StepperRow`, `ChipsRow` and `HoldToConfirmButton`, which acts only
     when held and takes a double tap with TalkBack;
@@ -369,6 +380,11 @@ never in the release APK.
 - **`CatalogCompletenessTest`** reads the design system's own declarations: every colour, palette
   tone, type style, spacing, radius, size, shape, motion spec and icon. It fails if the catalog is
   missing one, or shows it under the wrong name.
+- **`CatalogFitsTest`** (since 1.1.0) lays each section out on the screen its screenshot is taken on,
+  scrolling, and fails if there is anywhere to scroll to. The screenshots lay a section out on a screen of
+  fixed height, so a section that outgrew its screen would have its last components squeezed to nothing
+  and the picture would still look finished. When a section grows, give it a taller screen in
+  `CatalogScreenshotTest`.
 
 ## 12. Guard rails (`DesignTokenGuardTest`)
 
@@ -435,3 +451,61 @@ The images are in `app/src/test/screenshots/` and `core/designsystem/src/test/sc
   its disabled colours.
 - **Light theme.** It keeps the same hues, with dark text on pearl. Contrast is measured in both
   themes.
+
+## 15. The Apple touch (1.1.0)
+
+**Pages: `NoorPage` and `NoorTopBar`.** Every page of a stack (settings, privacy, the Islamic Center,
+alarms, spaces, NOOR AI) is a `NoorPage`: the bar's row (back at the start, the page's actions at the
+end) with the page's title large under it, in `largeTitle`.
+- As the content scrolls up, the large title slides up under the row first, and the row's own small
+  title fades in over its last stretch, above a hairline. Scrolling back to the top unfolds it.
+- It is never left halfway: once the finger and the fling stop, it settles to the nearer end with
+  `standard` (a snap with Reduce motion).
+- The content's scroll reaches the bar through nested scrolling, so a `LazyColumn` or
+  `verticalScroll` inside a page needs nothing connected. A part that scrolls on its own, such as a
+  picker's drum, holds the bar while the finger is on it and while it turns (`holdsTopBar`).
+- TalkBack always finds exactly one title, marked as a heading: the large one, or the small one once
+  the large one has folded away.
+- **Inline** (`largeTitle = false`): only the small title, for a page that opens with a heading of its
+  own, such as the Quran reader under its surah frame. Its hairline shows once the content has
+  scrolled under the bar.
+- The fold survives rotation and the like (`rememberNoorTopBarState`). Where one bar shows several
+  pages in turn, give the page as a key, so each page starts large.
+
+**Touch feedback.** NoorTheme provides `NoorHighlightIndication` to every `clickable`, `toggleable`
+and `selectable` in place of Material's ripple: a `pressHighlight` wash over what is pressed, on at
+once (even for a tap that lifts in the same frame) and fading with `release`. Keyboard focus shows
+70 % of it and a hovering pointer 50 %, so the control in focus can always be seen. With Reduce motion
+there is no fade, but a tap still shows for 90 ms. Buttons and cards also take `pressScale`: they
+shrink to 97 % under the finger (`quick`) and spring back (`bouncySpring`).
+
+**`NoorSwitch`** is drawn, not Material's: a 51 × 31 dp track with a white thumb and a soft shadow.
+The thumb stretches 6 dp while pressed, moves with `responsive` and mirrors in RTL (on is to the left
+in Arabic). Off, the track is `switchTrackOff` and the thumb gets a `switchThumbRim` ring, so the
+control reaches 3:1 on light glass (`ContrastTest`). On a `ToggleRow` the whole row is one toggle for
+touch and TalkBack. Alone, a switch still has a 48 dp target.
+
+**`NoorSegmentedControl`**: a glass pill with an `accent` thumb that slides to the choice
+(`responsive`), mirrored in RTL. Each option is a tab for TalkBack, with its selected state. Choosing
+gives a segment tick. It is used by the App Library (categories, A–Z) and the Quran index (surahs,
+juz', bookmarks).
+
+**Rows.** `RowIcon` draws a row's icon on a 34 dp chip of its own tint at 16 %, as iOS settings do.
+In a `GlassGroup` whose rows lead with icons, `GroupDivider` starts after the icon rather than at the
+card's edge.
+
+**Alerts.** `NoorConfirmDialog` (in `core:ui`) asks as an iOS alert does: the question centred in
+`titleSmall`, the message in `bodySmall`, then the two answers under a hairline. They sit side by side,
+the way out at the start in `accentGlow` and the destructive answer in `danger`. When either label is
+too long to share the width, they stack, with the way out last. Each answer is at least 52 dp tall.
+
+**Page transitions.** `NoorMotion.pagePush(forward, rtl)` is the one move between the pages of a
+stack: the new page comes in from the end side by a third of the width and fades in, while the page
+it covers drifts back an eighth and fades out. Going back plays it the other way, and RTL mirrors it.
+Each page keeps its scroll position when you return to it (`rememberSaveableStateHolder`).
+
+**Haptics.** The app's root replaces `LocalHapticFeedback` with a silent one while
+Settings → Gestures → Haptic feedback is off, so every tick in NOOR (gestures, a lifted icon,
+switches, segments, the time wheel) follows that one setting. The alarm's ring screen is outside it:
+an alarm's vibration has its own setting.
+

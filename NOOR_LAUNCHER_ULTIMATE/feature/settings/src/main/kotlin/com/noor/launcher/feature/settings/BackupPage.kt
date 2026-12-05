@@ -51,6 +51,7 @@ import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
 import com.noor.launcher.core.designsystem.component.NoorDangerButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
+import com.noor.launcher.core.designsystem.component.RowIcon
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
@@ -377,10 +378,7 @@ private fun FactRow(icon: ImageVector, tint: Color, title: String, subtitle: Str
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(34.dp).clip(NoorShapes.small).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        }
-        Spacer(Modifier.width(NoorSpacing.md))
+        RowIcon(icon, tint)
         Column(Modifier.weight(1f)) {
             Text(
                 title,

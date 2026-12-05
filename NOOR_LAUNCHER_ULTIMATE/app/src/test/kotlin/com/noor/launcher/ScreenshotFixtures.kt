@@ -258,7 +258,7 @@ internal object Shots {
         override fun forget() = Unit
     }
 
-    const val VERSION = "1.0.0"
+    const val VERSION = "1.1.0"
 }
 
 /** Search screens shared by several screenshot classes. */

@@ -9,16 +9,12 @@ import android.content.Intent
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -40,15 +35,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +49,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -70,11 +61,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.designsystem.component.NoorIconButton
-import com.noor.launcher.core.designsystem.component.NoorTopBar
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.glass
+import com.noor.launcher.core.designsystem.component.pressScale
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
@@ -89,19 +80,28 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** A page of the Islamic Center: NOOR's top bar over the page's content, inside the safe area. */
+/**
+ * A page of the Islamic Center: NOOR's top bar over the page's content, inside the safe area.
+ * [largeTitle] false keeps the title in the bar, for a page that opens with its own heading.
+ */
 @Composable
 internal fun IslamicPageScaffold(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    largeTitle: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxSize().background(Noor.colors.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        NoorTopBar(title, onBack = onBack, backLabel = stringResource(R.string.islamic_back), actions = actions)
-        content()
-    }
+    NoorPage(
+        title,
+        onBack = onBack,
+        backLabel = stringResource(R.string.islamic_back),
+        modifier = modifier.fillMaxSize().background(Noor.colors.background).windowInsetsPadding(WindowInsets.safeDrawing),
+        largeTitle = largeTitle,
+        actions = actions,
+        content = content,
+    )
 }
 
 @Composable
@@ -117,19 +117,6 @@ internal fun IslamicList(
         content = content,
     )
 }
-
-/** Shrinks a little while pressed, the way a card answers a finger. */
-@Composable
-internal fun Modifier.pressScale(interaction: MutableInteractionSource): Modifier {
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) PRESSED_SCALE else 1f, Noor.motion.quick(), label = "press")
-    return graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-    }
-}
-
-private const val PRESSED_SCALE = 0.97f
 
 /**
  * A number in an eight-pointed star: two overlapping squares, the medallion that marks surah
@@ -202,56 +189,6 @@ internal fun IslamicSearchField(
             NoorIconButton(NoorIcons.Close, stringResource(R.string.quran_clear_search), tint = Noor.colors.textSecondary) { onValueChange("") }
         } else {
             Spacer(Modifier.size(NoorSizes.touchTarget))
-        }
-    }
-}
-
-/** An Apple-style segmented control: a glass track with a thumb that slides to the choice. */
-@Composable
-internal fun SegmentedControl(
-    options: List<String>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    BoxWithConstraints(
-        modifier
-            .padding(horizontal = NoorSpacing.lg)
-            .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .glass(Noor.colors, NoorShapes.pill)
-            .padding(3.dp),
-    ) {
-        val segment = maxWidth / options.size
-        val offset by animateDpAsState(segment * selected, Noor.motion.gentleSpring(), label = "segment")
-        Box(
-            Modifier
-                .offset { IntOffset(offset.roundToPx(), 0) }
-                .width(segment)
-                .heightIn(min = 34.dp)
-                .clip(NoorShapes.pill)
-                .background(Noor.colors.accent),
-        )
-        Row(Modifier.fillMaxWidth().selectableGroup()) {
-            options.forEachIndexed { index, label ->
-                val isSelected = index == selected
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .heightIn(min = 34.dp)
-                        .clip(NoorShapes.pill)
-                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label,
-                        style = Noor.type.label,
-                        color = if (isSelected) Noor.colors.onAccent else Noor.colors.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
         }
     }
 }

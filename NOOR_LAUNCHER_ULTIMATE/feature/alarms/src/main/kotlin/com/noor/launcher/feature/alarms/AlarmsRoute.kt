@@ -14,12 +14,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,9 +37,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,18 +68,18 @@ import com.noor.launcher.core.designsystem.component.ChipsRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.NoorSwitch
-import com.noor.launcher.core.designsystem.component.NoorTopBar
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorColors
-import com.noor.launcher.core.designsystem.theme.NoorMotion
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSizes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.designsystem.theme.pagePush
 import com.noor.launcher.core.designsystem.wallpaper.NoorDynamicWallpaper
 import com.noor.launcher.core.designsystem.wallpaper.SkyPhase
 import com.noor.launcher.core.designsystem.wallpaper.SkyPhases
@@ -136,7 +130,7 @@ fun AlarmsRoute(
         val current = state ?: return@Box
         AnimatedContent(
             targetState = page,
-            transitionSpec = { pageTransition(motion, forward = targetState != null, rtl = rtl) },
+            transitionSpec = { motion.pagePush(forward = targetState != null, rtl = rtl) },
             label = "alarm-page",
         ) { shown ->
             if (shown == null) {
@@ -185,8 +179,7 @@ internal fun AlarmsList(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    Column(modifier.fillMaxSize()) {
-        NoorTopBar(stringResource(R.string.alarms_title), onBack = onBack, backLabel = stringResource(R.string.alarms_back))
+    NoorPage(stringResource(R.string.alarms_title), onBack = onBack, backLabel = stringResource(R.string.alarms_back), modifier = modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = NoorSpacing.xxxl),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
@@ -452,14 +445,6 @@ internal fun cardDetail(card: AlarmCardState, state: AlarmsUiState): String {
 
 /** The day a ring falls on, where the phone is. */
 internal fun AlarmRing.localDay(state: AlarmsUiState): LocalDate = at.withZoneSameInstant(state.now.zone).toLocalDate()
-
-/** iOS-style push: the page comes in from the end side, the list drifts back a little. */
-private fun pageTransition(motion: NoorMotion, forward: Boolean, rtl: Boolean): ContentTransform {
-    val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
-    val enter = slideInHorizontally(motion.emphasized()) { width -> sign * width / 3 } + fadeIn(motion.standard())
-    val exit = slideOutHorizontally(motion.emphasized()) { width -> -sign * width / 8 } + fadeOut(motion.quick())
-    return enter togetherWith exit
-}
 
 /** The night sky of NOOR's pages. */
 internal fun Modifier.alarmsSky(colors: NoorColors): Modifier = drawWithCache {

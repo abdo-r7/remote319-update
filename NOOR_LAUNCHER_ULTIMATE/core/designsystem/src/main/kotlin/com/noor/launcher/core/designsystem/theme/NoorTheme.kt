@@ -5,11 +5,11 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import com.noor.launcher.core.designsystem.component.NoorHighlightIndication
 import com.noor.launcher.core.model.IslamicAccent
 
 /**
@@ -34,7 +34,8 @@ fun NoorTheme(
             LocalNoorColors provides colors,
             LocalNoorTypography provides typography,
             LocalNoorMotion provides motion,
-            LocalIndication provides ripple(color = colors.accentGlow),
+            // Touch feedback as on iOS: a soft highlight, not a ripple.
+            LocalIndication provides remember(colors, motion) { NoorHighlightIndication(colors.pressHighlight, motion) },
             content = content,
         )
     }

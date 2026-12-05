@@ -36,6 +36,7 @@ import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.RowIcon
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.icon.NoorIcons
@@ -163,10 +164,7 @@ private fun ServiceStatusRow(on: Boolean) {
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(34.dp).clip(NoorShapes.small).background(Noor.colors.accentGlow.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            Icon(NoorIcons.Gesture, contentDescription = null, tint = Noor.colors.accentGlow, modifier = Modifier.size(NoorSizes.iconSmall + 2.dp))
-        }
-        Spacer(Modifier.width(NoorSpacing.md))
+        RowIcon(NoorIcons.Gesture, Noor.colors.accentGlow)
         Text(stringResource(UiR.string.gesture_service_title), style = Noor.type.body, color = Noor.colors.textPrimary, modifier = Modifier.weight(1f))
         Box(Modifier.size(8.dp).clip(NoorShapes.pill).background(if (on) Noor.colors.accentGlow else Noor.colors.textTertiary))
         Spacer(Modifier.width(NoorSpacing.sm))

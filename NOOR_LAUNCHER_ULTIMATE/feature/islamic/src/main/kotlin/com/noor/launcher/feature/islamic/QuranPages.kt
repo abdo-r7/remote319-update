@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
+import com.noor.launcher.core.designsystem.component.NoorSegmentedControl
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
@@ -99,11 +100,11 @@ fun QuranIndexPage(
             QuranSearchResults(search, open)
             return@IslamicPageScaffold
         }
-        SegmentedControl(
+        NoorSegmentedControl(
             options = listOf(stringResource(R.string.quran_tab_surahs), stringResource(R.string.quran_tab_juz), stringResource(R.string.quran_tab_bookmarks)),
             selected = tab,
             onSelect = { tab = it },
-            modifier = Modifier.padding(bottom = NoorSpacing.sm),
+            modifier = Modifier.padding(start = NoorSpacing.lg, end = NoorSpacing.lg, bottom = NoorSpacing.sm),
         )
         if (!index.loaded) {
             LoadingBlock()
@@ -298,9 +299,11 @@ fun ReaderPage(
     val scale = settings?.islamic?.quranTextScale ?: 100
     val title = state?.surah?.let { surahTitle(it) }.orEmpty()
     val motion = Noor.motion
+    // The surah's own frame heads the page, so its name stays small in the bar.
     IslamicPageScaffold(
         title = title,
         onBack = onBack,
+        largeTitle = false,
         actions = { NoorIconButton(NoorIcons.TextSize, stringResource(R.string.quran_text_size)) { showSize = !showSize } },
     ) {
         AnimatedVisibility(

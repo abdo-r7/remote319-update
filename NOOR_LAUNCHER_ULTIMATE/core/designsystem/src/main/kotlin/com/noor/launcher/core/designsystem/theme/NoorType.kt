@@ -42,6 +42,8 @@ private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0
 data class NoorTypography(
     val clock: TextStyle = style(84, 92, FontWeight.Light, -0.02).copy(fontFeatureSettings = "tnum"),
     val display: TextStyle = style(34, 44, FontWeight.Light),
+    /** A page's large title, before it folds into the top bar as the page scrolls. */
+    val largeTitle: TextStyle = style(32, 44, FontWeight.SemiBold),
     val headline: TextStyle = style(26, 36, FontWeight.SemiBold),
     val title: TextStyle = style(20, 28, FontWeight.Medium),
     val titleSmall: TextStyle = style(17, 24, FontWeight.Medium),

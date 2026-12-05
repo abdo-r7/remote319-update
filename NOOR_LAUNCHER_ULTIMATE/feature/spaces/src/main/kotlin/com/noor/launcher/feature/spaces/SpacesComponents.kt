@@ -1,11 +1,9 @@
 package com.noor.launcher.feature.spaces
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +37,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -56,8 +52,9 @@ import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.data.controls.MediaCommand
 import com.noor.launcher.core.data.controls.NowPlaying
 import com.noor.launcher.core.data.prayer.PrayerState
-import com.noor.launcher.core.designsystem.component.NoorTopBar
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.glass
+import com.noor.launcher.core.designsystem.component.pressScale
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
@@ -80,29 +77,20 @@ internal fun SpacePage(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxSize().background(Noor.colors.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        NoorTopBar(title, onBack = onBack, backLabel = stringResource(R.string.spaces_back), actions = actions)
-        content()
-    }
+    NoorPage(
+        title,
+        onBack = onBack,
+        backLabel = stringResource(R.string.spaces_back),
+        modifier = modifier.fillMaxSize().background(Noor.colors.background).windowInsetsPadding(WindowInsets.safeDrawing),
+        actions = actions,
+        content = content,
+    )
 }
 
 @Composable
 internal fun SpaceList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = NoorSpacing.xxxl), content = content)
 }
-
-/** Shrinks a little while pressed, the way a card answers a finger. */
-@Composable
-internal fun Modifier.pressScale(interaction: MutableInteractionSource): Modifier {
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) PRESSED_SCALE else 1f, Noor.motion.quick(), label = "press")
-    return graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-    }
-}
-
-private const val PRESSED_SCALE = 0.97f
 
 /** An icon on a soft disc of its colour. */
 @Composable

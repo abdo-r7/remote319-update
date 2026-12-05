@@ -51,26 +51,28 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.designsystem.component.ButtonRow
 import com.noor.launcher.core.designsystem.component.ChipsRow
-import com.noor.launcher.core.designsystem.component.HoldToConfirmButton
-import com.noor.launcher.core.designsystem.component.NoorSwitch
-import com.noor.launcher.core.designsystem.component.NoorTimeWheel
-import com.noor.launcher.core.designsystem.component.StepperRow
-import com.noor.launcher.core.designsystem.component.WeekdayPicker
 import com.noor.launcher.core.designsystem.component.ChoiceRow
 import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
+import com.noor.launcher.core.designsystem.component.HoldToConfirmButton
 import com.noor.launcher.core.designsystem.component.NavigationRow
 import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.NoorOrb
-import com.noor.launcher.core.designsystem.component.NoorVoiceWave
-import com.noor.launcher.core.designsystem.component.OrbState
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
+import com.noor.launcher.core.designsystem.component.NoorSegmentedControl
+import com.noor.launcher.core.designsystem.component.NoorSwitch
+import com.noor.launcher.core.designsystem.component.NoorTimeWheel
 import com.noor.launcher.core.designsystem.component.NoorTopBar
+import com.noor.launcher.core.designsystem.component.NoorTopBarState
+import com.noor.launcher.core.designsystem.component.NoorVoiceWave
+import com.noor.launcher.core.designsystem.component.OrbState
 import com.noor.launcher.core.designsystem.component.PageIndicator
 import com.noor.launcher.core.designsystem.component.SectionHeader
+import com.noor.launcher.core.designsystem.component.StepperRow
 import com.noor.launcher.core.designsystem.component.ToggleRow
+import com.noor.launcher.core.designsystem.component.WeekdayPicker
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.LocalNoorColors
@@ -176,6 +178,9 @@ internal fun colorTokens(c: NoorColors): List<Pair<String, Color>> = listOf(
     "onDanger" to c.onDanger,
     "scrim" to c.scrim,
     "divider" to c.divider,
+    "switchTrackOff" to c.switchTrackOff,
+    "switchThumbRim" to c.switchThumbRim,
+    "pressHighlight" to c.pressHighlight,
     "night" to c.night,
     "nightText" to c.nightText,
     "nightTextDim" to c.nightTextDim,
@@ -212,6 +217,7 @@ internal fun paletteTokens(): List<Pair<String, Color>> = with(NoorPalette) {
 internal fun typeTokens(t: NoorTypography): List<Pair<String, TextStyle>> = listOf(
     "clock" to t.clock,
     "display" to t.display,
+    "largeTitle" to t.largeTitle,
     "headline" to t.headline,
     "title" to t.title,
     "titleSmall" to t.titleSmall,
@@ -268,6 +274,7 @@ internal fun motionCurves(m: NoorMotion): List<Pair<String, FiniteAnimationSpec<
     "bouncySpring" to m.bouncySpring(),
     "settle" to m.settle(),
     "responsive" to m.responsive(),
+    "release" to m.release(),
 )
 
 /** Every looping motion spec, by its function name. */
@@ -277,6 +284,7 @@ private fun motionNote(name: String): String = when (name) {
     "quick" -> "quick · ${NoorMotion.DURATION_QUICK} ms"
     "standard" -> "standard · ${NoorMotion.DURATION_STANDARD} ms"
     "emphasized" -> "emphasized · ${NoorMotion.DURATION_EMPHASIZED} ms"
+    "release" -> "release · ${NoorMotion.DURATION_RELEASE} ms"
     "pulse" -> "pulse · ${NoorMotion.DURATION_PULSE} ms loop"
     else -> name
 }
@@ -413,12 +421,33 @@ private fun TypeSection() {
 private fun ControlsSection(lastTap: String, onTap: (String) -> Unit) {
     CatalogTitle("Controls", "Every state the screens use. All of them work: tap them.")
     Demo { NoorTopBar("NoorTopBar", onBack = { onTap("NoorTopBar back") }, backLabel = "Back") }
+    // The same bar once its page has scrolled: the large title has folded into the row.
+    Demo {
+        NoorTopBar(
+            "NoorTopBar, folded",
+            onBack = { onTap("NoorTopBar back") },
+            backLabel = "Back",
+            state = remember { NoorTopBarState(initialFolded = Float.MAX_VALUE) },
+        )
+    }
+    // Inline, for a page that opens with a heading of its own: the title stays small in the bar.
+    Demo { NoorTopBar("NoorTopBar, inline", onBack = { onTap("NoorTopBar back") }, backLabel = "Back", largeTitle = false) }
     SectionHeader("Buttons")
     Demo { ButtonsDemo(lastTap, onTap) }
     SectionHeader("Rows on a GlassGroup")
     Demo { RowsDemo(onTap) }
     SectionHeader("Pickers")
     Demo { PickersDemo(onTap) }
+    SectionHeader("NoorSegmentedControl")
+    Demo {
+        var view by remember { mutableIntStateOf(0) }
+        NoorSegmentedControl(
+            listOf("Categories", "A–Z"),
+            selected = view,
+            onSelect = { view = it },
+            modifier = Modifier.padding(horizontal = NoorSpacing.lg),
+        )
+    }
 }
 
 @Composable
@@ -460,9 +489,11 @@ private fun PickersDemo(onTap: (String) -> Unit) {
             )
         }
         var switched by remember { mutableStateOf(true) }
+        var other by remember { mutableStateOf(false) }
         Row(Modifier.padding(horizontal = NoorSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
             Text("NoorSwitch, on a card", style = Noor.type.body, color = Noor.colors.textPrimary, modifier = Modifier.weight(1f))
-            NoorSwitch(checked = switched, onCheckedChange = { switched = it })
+            NoorSwitch(checked = other, onCheckedChange = { other = it }, label = "Off")
+            NoorSwitch(checked = switched, onCheckedChange = { switched = it }, label = "On")
         }
         HoldToConfirmButton(
             "HoldToConfirmButton",

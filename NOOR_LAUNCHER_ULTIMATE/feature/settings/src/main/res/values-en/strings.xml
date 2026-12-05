@@ -208,7 +208,7 @@
     <string name="gestures_service_turn_off_sub">It stops at once. You can turn it on again whenever you like.</string>
     <string name="gestures_section_touch">Touch</string>
     <string name="gestures_haptics">Haptic feedback</string>
-    <string name="gestures_haptics_sub">A light tick for each gesture and when an icon is lifted</string>
+    <string name="gestures_haptics_sub">A light tick for gestures, a lifted icon, switches and choices</string>
     <string name="gestures_system_note">Android always keeps its own gestures: Back from the side edges, Home from the bottom and notifications from the top. Three fingers are never a NOOR gesture, as XOS uses them for screenshots.</string>
     <string name="gestures_list_separator">", "</string>
 

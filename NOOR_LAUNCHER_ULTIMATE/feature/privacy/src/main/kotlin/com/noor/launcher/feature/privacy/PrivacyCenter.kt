@@ -7,6 +7,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -73,10 +77,11 @@ import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
 import com.noor.launcher.core.designsystem.component.NoorSwitch
-import com.noor.launcher.core.designsystem.component.NoorTopBar
+import com.noor.launcher.core.designsystem.component.RowIcon
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.component.glass
@@ -84,6 +89,7 @@ import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.designsystem.theme.pagePush
 import com.noor.launcher.core.model.LauncherApp
 import com.noor.launcher.core.model.LockMethod
 import com.noor.launcher.core.model.LockTarget
@@ -162,7 +168,6 @@ fun PrivacyRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var stack by rememberSaveable { mutableStateOf(listOf(startPage.name)) }
-    val page = PrivacyPage.valueOf(stack.last())
     val push: (PrivacyPage) -> Unit = { stack = stack + it.name }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onFinish() }
     BackHandler(onBack = pop)
@@ -186,11 +191,24 @@ fun PrivacyRoute(
     }
     var confirm by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val motion = Noor.motion
+    // A page keeps its scroll, and its title's fold, while a deeper one is open, as on iOS.
+    val pages = rememberSaveableStateHolder()
+    // Each entry is keyed by its depth too, so the same page twice in the stack keeps two states.
+    val entry = "${stack.size}|${stack.last()}"
     Box(Modifier.fillMaxSize().background(Noor.colors.background)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            NoorTopBar(stringResource(page.titleRes()), onBack = pop, backLabel = stringResource(R.string.privacy_back))
+        AnimatedContent(
+            targetState = entry,
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            transitionSpec = { motion.pagePush(forward = targetState.depth >= initialState.depth, rtl = rtl) },
+            label = "privacy-page",
+        ) { key ->
+            val shown = PrivacyPage.valueOf(key.substringAfter('|'))
+            pages.SaveableStateProvider(key) {
+            NoorPage(stringResource(shown.titleRes()), onBack = pop, backLabel = stringResource(R.string.privacy_back), modifier = Modifier.fillMaxSize()) {
             Gate(LockTarget.Settings, R.string.gate_settings_title, R.string.gate_prompt_settings) { _ ->
-                when (page) {
+                when (shown) {
                     PrivacyPage.Center -> CenterPage(
                         state = state,
                         viewModel = viewModel,
@@ -209,6 +227,8 @@ fun PrivacyRoute(
                         PinSetupPage(phoneLock = state.device.screenLock, onSave = viewModel::savePin)
                     }
                 }
+            }
+            }
             }
         }
     }
@@ -253,6 +273,9 @@ fun PrivacyRoute(
 private const val CONFIRM_CLEAR_AI = "clear_ai"
 private const val CONFIRM_REMOVE_KEY = "remove_key"
 private const val CONFIRM_REMOVE_PIN = "remove_pin"
+
+/** How deep in the stack an entry ("depth|page") is: deeper is a step forward. */
+private val String.depth: Int get() = substringBefore('|').toInt()
 
 private fun PrivacyPage.titleRes(): Int = when (this) {
     PrivacyPage.Center -> R.string.privacy_title
@@ -445,13 +468,9 @@ private fun InfoRow(title: String, value: String, icon: ImageVector) {
     }
 }
 
+/** The row's icon: NOOR's row icon, so the group's dividers start at the text. */
 @Composable
-private fun Badge(icon: ImageVector, tint: Color) {
-    Box(Modifier.size(34.dp).clip(NoorShapes.small).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-    }
-    Spacer(Modifier.width(NoorSpacing.md))
-}
+private fun Badge(icon: ImageVector, tint: Color) = RowIcon(icon, tint)
 
 /** One permission: what it is for, whether it is allowed now, and a tap to Android's page for it. */
 @Composable

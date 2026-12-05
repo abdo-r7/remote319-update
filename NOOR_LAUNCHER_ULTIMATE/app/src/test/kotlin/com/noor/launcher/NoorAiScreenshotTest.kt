@@ -240,6 +240,25 @@ class NoorAiScreenshotTest {
         shot("ai_conversations_ar")
     }
 
+    /**
+     * Deleting a conversation asks first, as an iOS alert: the question in the middle, "Cancel" and
+     * the red "Delete" side by side under a hairline. Cancel keeps the conversation.
+     */
+    @Test
+    fun delete_conversation_alert() {
+        time.set(cairoTime(10, 22))
+        conversation("آية الكرسي")
+        show(chat())
+        compose.onNodeWithContentDescription(text(R.string.ai_conversations)).performClick()
+        compose.onNodeWithContentDescription(context.getString(R.string.ai_delete_named, "آية الكرسي")).performClick()
+        shot("ai_delete_conversation_ar")
+
+        compose.onNodeWithText(text(R.string.ai_cancel)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.ai_delete_conversation_title)).assertDoesNotExist()
+        compose.onNodeWithText("آية الكرسي").assertExists()
+    }
+
     /** NOOR AI's settings as they ship: answers on the phone, the online assistant off. */
     @Test
     fun settings_off() {

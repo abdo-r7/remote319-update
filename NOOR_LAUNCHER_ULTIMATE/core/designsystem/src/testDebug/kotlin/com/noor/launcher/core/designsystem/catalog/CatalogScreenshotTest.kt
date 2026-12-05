@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "ar-rEG-w408dp-h1240dp-xhdpi")
+@Config(sdk = [35], qualifiers = CATALOG_SCREEN)
 class CatalogScreenshotTest {
 
     private fun shot(section: CatalogSection, dark: Boolean) {
@@ -30,11 +30,13 @@ class CatalogScreenshotTest {
         }
     }
 
-    @Test fun colours_dark() = shot(CatalogSection.Colours, dark = true)
+    // Every semantic colour, then the palette: a taller screen.
+    @Test @Config(qualifiers = COLOURS_SCREEN) fun colours_dark() = shot(CatalogSection.Colours, dark = true)
 
-    @Test fun colours_light() = shot(CatalogSection.Colours, dark = false)
+    @Test @Config(qualifiers = COLOURS_SCREEN) fun colours_light() = shot(CatalogSection.Colours, dark = false)
 
-    @Test fun type_dark() = shot(CatalogSection.Type, dark = true)
+    // Every style down to the night clock, the largest: a taller screen.
+    @Test @Config(qualifiers = TYPE_SCREEN) fun type_dark() = shot(CatalogSection.Type, dark = true)
 
     // The controls are the longest section: a taller screen, so nothing is squeezed.
     @Test @Config(qualifiers = CONTROLS_SCREEN) fun controls_dark() = shot(CatalogSection.Controls, dark = true)
@@ -52,6 +54,10 @@ class CatalogScreenshotTest {
     @Test @Config(qualifiers = ICONS_SCREEN) fun icons_dark() = shot(CatalogSection.Icons, dark = true)
 }
 
-private const val CONTROLS_SCREEN = "ar-rEG-w408dp-h1720dp-xhdpi"
-private const val SURFACES_SCREEN = "ar-rEG-w408dp-h1480dp-xhdpi"
-private const val ICONS_SCREEN = "ar-rEG-w408dp-h1560dp-xhdpi"
+// The screens the sections are laid out on. CatalogFitsTest checks each section still fits its own.
+internal const val CATALOG_SCREEN = "ar-rEG-w408dp-h1240dp-xhdpi"
+internal const val COLOURS_SCREEN = "ar-rEG-w408dp-h1320dp-xhdpi"
+internal const val TYPE_SCREEN = "ar-rEG-w408dp-h1320dp-xhdpi"
+internal const val CONTROLS_SCREEN = "ar-rEG-w408dp-h1800dp-xhdpi"
+internal const val SURFACES_SCREEN = "ar-rEG-w408dp-h1480dp-xhdpi"
+internal const val ICONS_SCREEN = "ar-rEG-w408dp-h1560dp-xhdpi"

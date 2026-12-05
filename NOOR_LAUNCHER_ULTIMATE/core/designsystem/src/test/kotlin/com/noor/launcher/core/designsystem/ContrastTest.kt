@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.noor.launcher.core.designsystem.component.GlassLayers
 import com.noor.launcher.core.designsystem.component.PAGE_DOT_IDLE_ALPHA
+import com.noor.launcher.core.designsystem.component.ROW_ICON_CHIP_ALPHA
 import com.noor.launcher.core.designsystem.theme.NoorColors
 import com.noor.launcher.core.designsystem.theme.NoorPalette
 import com.noor.launcher.core.designsystem.theme.noorColorsFor
@@ -14,13 +15,13 @@ import com.noor.launcher.core.designsystem.wallpaper.SkyPalette
 import com.noor.launcher.core.designsystem.wallpaper.SkyPhase
 import com.noor.launcher.core.designsystem.wallpaper.forPhotoWallpaper
 import com.noor.launcher.core.model.IslamicAccent
+import org.junit.Test
 import java.io.File
 import java.util.Locale
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
-import org.junit.Test
 
 /**
  * WCAG 2.2 contrast for every colour pair NOOR draws, in all four schemes (dark or light, gold or
@@ -129,13 +130,18 @@ class ContrastTest {
             for ((cardName, card) in glassCards(c, flatSurfaces(c))) {
                 // Row icons sit on a 16% chip of their own colour.
                 for ((token, tint) in listOf("accentGlow" to c.accentGlow, "islamic" to c.islamic, "danger" to c.danger)) {
-                    check(scheme, "icon $token", tint, "chip on $cardName", tint.copy(alpha = 0.16f).over(card), UI, failures)
+                    check(scheme, "icon $token", tint, "chip on $cardName", tint.copy(alpha = ROW_ICON_CHIP_ALPHA).over(card), UI, failures)
                 }
                 // Danger icons (privacy rows) sit on plain glass rows.
                 check(scheme, "icon danger", c.danger, cardName, card, UI, failures)
-                // Switch: the thumb must stand out from its track in both states.
-                val offTrack = c.glassStrong.over(card)
-                check(scheme, "switch thumb (off)", c.textSecondary, "track on $cardName", offTrack, UI, failures)
+                // Switch: the thumb must stand out from its track in both states. Off, it is set apart
+                // by its own colour (the dark theme) or by its rim (the light theme's pale track).
+                val offTrack = c.switchTrackOff.over(card)
+                val thumb = contrast(c.onAccent.over(offTrack), offTrack)
+                val rim = contrast(c.switchThumbRim.over(offTrack), offTrack)
+                if (maxOf(thumb, rim) < UI) {
+                    failures += "${scheme.name}: switch thumb (off) on track on $cardName = ${fmt(thumb)}, rim ${fmt(rim)} (needs $UI)"
+                }
             }
             check(scheme, "switch thumb (on)", c.onAccent, "accent track", Rgb.of(c.accent), UI, failures)
         }

@@ -76,6 +76,15 @@ data class NoorColors(
     val onDanger: Color,
     val scrim: Color,
     val divider: Color,
+    /** A switch's track while it is off: a quiet fill, as on iOS. */
+    val switchTrackOff: Color,
+    /**
+     * The rim of a switch's thumb while it is off. Where the track is pale (the light theme), the rim
+     * is what sets the thumb apart from it (ContrastTest).
+     */
+    val switchThumbRim: Color,
+    /** The soft highlight over a row or button under the finger, in place of a ripple. */
+    val pressHighlight: Color,
     /** The night screen, the same in both themes (ContrastTest measures it). */
     val night: Color = NoorPalette.Night,
     val nightText: Color = NoorPalette.NightAmber,
@@ -105,6 +114,9 @@ fun noorDarkColors(islamic: Color = NoorPalette.SacredGold, islamicDeep: Color =
     onDanger = NoorPalette.MidnightNavy,
     scrim = NoorPalette.NavyDeep.copy(alpha = 0.72f),
     divider = NoorPalette.PearlWhite.copy(alpha = 0.08f),
+    switchTrackOff = NoorPalette.PearlWhite.copy(alpha = 0.16f),
+    switchThumbRim = NoorPalette.NavyDeep.copy(alpha = 0.28f),
+    pressHighlight = NoorPalette.PearlWhite.copy(alpha = 0.10f),
 )
 
 fun noorLightColors(islamic: Color = NoorPalette.SacredGoldInk, islamicDeep: Color = NoorPalette.SacredGoldDeep) = NoorColors(
@@ -130,6 +142,9 @@ fun noorLightColors(islamic: Color = NoorPalette.SacredGoldInk, islamicDeep: Col
     onDanger = NoorPalette.PearlWhite,
     scrim = NoorPalette.MidnightNavy.copy(alpha = 0.45f),
     divider = NoorPalette.MidnightNavy.copy(alpha = 0.08f),
+    switchTrackOff = NoorPalette.MidnightNavy.copy(alpha = 0.10f),
+    switchThumbRim = NoorPalette.SlateTextSoft,
+    pressHighlight = NoorPalette.MidnightNavy.copy(alpha = 0.07f),
 )
 
 val LocalNoorColors = staticCompositionLocalOf { noorDarkColors() }

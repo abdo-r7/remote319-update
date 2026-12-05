@@ -33,6 +33,9 @@ data class NoorMotion(val reduced: Boolean = false) {
     /** A fast, unbouncy answer to the finger: an icon lifting, or growing under a drop. */
     fun <T> responsive(): FiniteAnimationSpec<T> = if (reduced) snap() else spring(stiffness = Spring.StiffnessMedium)
 
+    /** A touch highlight fading once the finger lifts (it comes on at once, as on iOS). */
+    fun <T> release(): FiniteAnimationSpec<T> = if (reduced) snap() else tween(DURATION_RELEASE, easing = EaseOutQuint)
+
     /**
      * A slow breathing loop (the edit-mode halo). A loop never ends, so it has no snap form:
      * callers do not start it at all when [reduced].
@@ -43,6 +46,7 @@ data class NoorMotion(val reduced: Boolean = false) {
         const val DURATION_QUICK = 140
         const val DURATION_STANDARD = 240
         const val DURATION_EMPHASIZED = 360
+        const val DURATION_RELEASE = 260
         const val DURATION_PULSE = 1400
         val EaseOutQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
         val EaseInOutCubic = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)

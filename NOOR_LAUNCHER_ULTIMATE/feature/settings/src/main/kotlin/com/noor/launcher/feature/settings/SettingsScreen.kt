@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,12 +46,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -73,9 +77,9 @@ import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
 import com.noor.launcher.core.designsystem.component.NoorIconButton
+import com.noor.launcher.core.designsystem.component.NoorPage
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
-import com.noor.launcher.core.designsystem.component.NoorTopBar
 import com.noor.launcher.core.designsystem.component.SectionHeader
 import com.noor.launcher.core.designsystem.component.ToggleRow
 import com.noor.launcher.core.designsystem.component.glass
@@ -83,6 +87,7 @@ import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorShapes
 import com.noor.launcher.core.designsystem.theme.NoorSpacing
+import com.noor.launcher.core.designsystem.theme.pagePush
 import com.noor.launcher.core.model.AsrMadhab
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HighLatitudeMode
@@ -178,7 +183,6 @@ fun SettingsRoute(
     val resources = LocalResources.current
     val locale = currentLocale()
     var stack by rememberSaveable { mutableStateOf(listOf(startPage.name)) }
-    val page = SettingsPage.valueOf(stack.last())
     val push: (SettingsPage) -> Unit = { stack = stack + it.name }
     // The gesture whose action is being chosen (GestureAction and GestureApp pages).
     var gestureName by rememberSaveable { mutableStateOf(HomeGesture.SWIPE_UP.name) }
@@ -220,16 +224,29 @@ fun SettingsRoute(
         }
     }
 
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val motion = Noor.motion
+    // A page keeps its scroll, and its title's fold, while a deeper one is open, as on iOS.
+    val pages = rememberSaveableStateHolder()
+    // Each entry is keyed by its depth too, so the same page twice in the stack keeps two states.
+    val entry = "${stack.size}|${stack.last()}"
     Box(Modifier.fillMaxSize().background(Noor.colors.background)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            val title = when (page) {
+        AnimatedContent(
+            targetState = entry,
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            transitionSpec = { motion.pagePush(forward = targetState.depth >= initialState.depth, rtl = rtl) },
+            label = "settings-page",
+        ) { key ->
+            val shown = SettingsPage.valueOf(key.substringAfter('|'))
+            pages.SaveableStateProvider(key) {
+            val title = when (shown) {
                 SettingsPage.GestureAction -> stringResource(gesture.nameRes())
                 SettingsPage.LicenseText -> stringResource(SettingsLicenses.byFile(licenseFile).title)
-                else -> stringResource(page.titleRes())
+                else -> stringResource(shown.titleRes())
             }
-            NoorTopBar(title, onBack = pop, backLabel = stringResource(R.string.settings_back))
+            NoorPage(title, onBack = pop, backLabel = stringResource(R.string.settings_back), modifier = Modifier.fillMaxSize()) {
             val update = viewModel::update
-            when (page) {
+            when (shown) {
                 SettingsPage.Main -> MainPage(state, push, onDefaultHome = { context.startSafely(viewModel.defaultHomeIntent()) })
                 SettingsPage.Appearance -> AppearancePage(state.settings, update)
                 SettingsPage.Home -> HomePage(state.settings, update)
@@ -305,6 +322,8 @@ fun SettingsRoute(
                 SettingsPage.ControlCenterApps -> ControlCenterAppsPage()
                 SettingsPage.Backup -> BackupPage()
             }
+            }
+            }
         }
     }
     if (showServiceSheet) {
@@ -319,6 +338,9 @@ fun SettingsRoute(
         )
     }
 }
+
+/** How deep in the stack an entry ("depth|page") is: deeper is a step forward. */
+private val String.depth: Int get() = substringBefore('|').toInt()
 
 private fun hasLocationPermission(context: Context): Boolean =
     context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
