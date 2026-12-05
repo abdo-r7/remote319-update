@@ -22,6 +22,12 @@ interface TasksRepository {
     suspend fun setDone(id: Long, done: Boolean)
 
     suspend fun delete(id: Long)
+
+    /** Puts back a task just deleted (the page's "Undo"), with its own id, title and place. */
+    suspend fun restore(task: NoorTask)
+
+    /** Deletes every completed task; returns how many went. */
+    suspend fun clearCompleted(): Int
 }
 
 @Singleton
@@ -42,6 +48,11 @@ class RoomTasksRepository @Inject constructor(
     override suspend fun setDone(id: Long, done: Boolean) = dao.setDone(id, done)
 
     override suspend fun delete(id: Long) = dao.delete(id)
+
+    override suspend fun restore(task: NoorTask) =
+        dao.restore(TaskEntity(id = task.id, title = task.title, done = task.done, createdAt = task.createdAt))
+
+    override suspend fun clearCompleted(): Int = dao.deleteCompleted()
 
     private companion object {
         const val MAX_TITLE = 200

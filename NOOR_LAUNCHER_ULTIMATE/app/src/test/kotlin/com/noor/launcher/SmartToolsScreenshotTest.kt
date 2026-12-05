@@ -1,6 +1,11 @@
 package com.noor.launcher
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +25,7 @@ import com.noor.launcher.Shots.cairo
 import com.noor.launcher.Shots.cairoTime
 import com.noor.launcher.Shots.callbacks
 import com.noor.launcher.Shots.homeState
+import com.noor.launcher.core.data.controls.NowPlaying
 import com.noor.launcher.core.data.islamic.AssetQuranRepository
 import com.noor.launcher.core.data.islamic.RoomTasbihRepository
 import com.noor.launcher.core.data.prayer.PrayerRepository
@@ -35,6 +41,8 @@ import com.noor.launcher.core.islamic.tasbih.TasbihState
 import com.noor.launcher.core.model.IslamicSettings
 import com.noor.launcher.core.model.LockSettings
 import com.noor.launcher.core.model.NoorSettings
+import com.noor.launcher.core.model.NoorTask
+import com.noor.launcher.core.model.NoorWidgetKind
 import com.noor.launcher.core.model.PrayerMethod
 import com.noor.launcher.core.model.PrayerSettings
 import com.noor.launcher.core.model.WidgetSize
@@ -42,8 +50,11 @@ import com.noor.launcher.core.testing.FakeAppActions
 import com.noor.launcher.core.testing.FakeAppLock
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeBatteryStatus
+import com.noor.launcher.core.testing.FakeDefaultAppsResolver
+import com.noor.launcher.core.testing.FakeMediaControls
 import com.noor.launcher.core.testing.FakeNextAlarm
 import com.noor.launcher.core.testing.FakeSettingsRepository
+import com.noor.launcher.core.testing.FakeTasksRepository
 import com.noor.launcher.core.testing.FakeTimeSource
 import com.noor.launcher.core.testing.FakeWidgetHost
 import com.noor.launcher.core.testing.testWidgetProvider
@@ -99,7 +110,12 @@ class SmartToolsScreenshotTest {
      * The view model over the first-run stack. [lockedNotes] puts the notes app's widget on top and
      * locks the app in NOOR, so the stack shows NOOR's lock in the widget's place.
      */
-    private fun viewModel(lockedNotes: Boolean = false): SmartToolsViewModel {
+    private fun viewModel(
+        lockedNotes: Boolean = false,
+        tasksAndMusic: Boolean = false,
+        tasks: FakeTasksRepository = FakeTasksRepository(),
+        media: FakeMediaControls = FakeMediaControls(),
+    ): SmartToolsViewModel {
         val repository = FakeSettingsRepository(settings)
         val quran = AssetQuranRepository(DiskAssets, db.quranUserDao(), time, Dispatchers.Unconfined)
         val tasbih = RoomTasbihRepository(db.tasbihDao(), time)
@@ -126,6 +142,13 @@ class SmartToolsScreenshotTest {
                 tools.addApp(appWidgetId, notes.flattened, notes.userSerial, WidgetSize.SMALL)
             }
         }
+        if (tasksAndMusic) {
+            runBlocking {
+                tools.seedIfNeeded()
+                tools.addNoor(NoorWidgetKind.MUSIC, WidgetSize.MEDIUM)
+                tools.addNoor(NoorWidgetKind.TASKS, WidgetSize.MEDIUM)
+            }
+        }
         val lock = FakeAppLock(LockSettings(lockedApps = if (lockedNotes) setOf("sample.notes") else emptySet()))
         return SmartToolsViewModel(
             tools = tools,
@@ -141,13 +164,15 @@ class SmartToolsScreenshotTest {
             apps = FakeAppsRepository(Shots.sample),
             appActions = FakeAppActions(),
             lock = lock,
+            tasksRepository = tasks,
+            media = media,
+            defaults = FakeDefaultAppsResolver(),
             appScope = CoroutineScope(Dispatchers.Unconfined),
             io = Dispatchers.Unconfined,
         )
     }
 
-    private fun show(editing: Boolean = false, lockedNotes: Boolean = false) {
-        val vm = viewModel(lockedNotes)
+    private fun show(editing: Boolean = false, lockedNotes: Boolean = false, vm: SmartToolsViewModel = viewModel(lockedNotes)) {
         val home = homeState(cairoTime(10, 22), withLocation = true)
         compose.setContent {
             Themed(settings) {
@@ -161,6 +186,7 @@ class SmartToolsScreenshotTest {
                         onOpenIslamic = {},
                         onOpenSettings = {},
                         onOpenNoorAi = {},
+                        onOpenSpaces = {},
                         onAddAppWidget = { _, _ -> },
                         viewModel = vm,
                     )
@@ -234,6 +260,41 @@ class SmartToolsScreenshotTest {
         compose.waitForIdle()
         compose.onNodeWithText(text(R.string.widget_prayer)).performClick()
         shot("smart_tools_gallery_prayer_ar")
+    }
+
+    /** A drawn cover: NOOR's blues, no picture. */
+    private fun artwork(): Bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).also { bitmap ->
+        val paint = Paint().apply { shader = LinearGradient(0f, 0f, 256f, 256f, 0xFF1677FF.toInt(), 0xFF36D9FF.toInt(), Shader.TileMode.CLAMP) }
+        AndroidCanvas(bitmap).drawRect(0f, 0f, 256f, 256f, paint)
+    }
+
+    /**
+     * The tasks and music widgets on top of the stack: three open tasks (one more done, which the
+     * widget leaves out) and a track that plays, its cover drawn.
+     */
+    @Test
+    fun smart_tools_tasks_music() {
+        val tasks = FakeTasksRepository(
+            listOf(
+                NoorTask(1, "شراء الخبز والحليب", done = false, createdAt = 1),
+                NoorTask(2, "الاتصال بالوالدة", done = false, createdAt = 2),
+                NoorTask(3, "مراجعة درس الفقه", done = true, createdAt = 3),
+                NoorTask(4, "دفع فاتورة الكهرباء", done = false, createdAt = 4),
+            ),
+        )
+        val media = FakeMediaControls(
+            NowPlaying(detailed = true, playing = true, title = "نسيم الفجر", artist = "عازف العود", appPackage = "sample.music", art = artwork()),
+            access = true,
+        )
+        show(vm = viewModel(tasksAndMusic = true, tasks = tasks, media = media))
+        shot("smart_tools_tasks_music_ar")
+    }
+
+    /** Before NOOR may read notifications, the music widget says only that something plays, and how to allow more. */
+    @Test
+    fun smart_tools_music_without_access() {
+        show(vm = viewModel(tasksAndMusic = true, media = FakeMediaControls(NowPlaying(detailed = false, playing = true))))
+        shot("smart_tools_music_no_access_ar")
     }
 
     /** NOOR AI's widget in the gallery: its light, held still as widgets are, and two things to ask. */

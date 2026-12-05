@@ -20,6 +20,7 @@ import com.noor.launcher.core.model.WorkAlarm
 import com.noor.launcher.core.model.AppearanceSettings
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.ControlCenterSettings
+import com.noor.launcher.core.model.DrivingSettings
 import com.noor.launcher.core.model.CustomAngles
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.GestureSettings
@@ -151,6 +152,12 @@ class SettingsDataSource @Inject constructor(
                 // Absent: NOOR's choice. Present, even empty: the user's own.
                 quickApps = p[K.ccQuickApps]?.split(LIST_SEPARATOR)
                     ?.mapNotNull(AppKey::unflatten)?.distinct()?.take(ControlCenterSettings.MAX_QUICK_APPS),
+            ),
+            driving = DrivingSettings(
+                navigationApp = p[K.driveNavigation]?.let(AppKey::unflatten),
+                mediaApp = p[K.driveMedia]?.let(AppKey::unflatten),
+                carApp = p[K.driveCar]?.let(AppKey::unflatten),
+                keepScreenOn = p[K.driveKeepOn] ?: d.driving.keepScreenOn,
             ),
             onboardingCompleted = p[K.onboarding] ?: false,
         )
@@ -388,7 +395,17 @@ class SettingsDataSource @Inject constructor(
         writeAlarms(p, s.alarms)
         val quickApps = s.controlCenter.quickApps?.distinct()?.take(ControlCenterSettings.MAX_QUICK_APPS)
         if (quickApps == null) p.remove(K.ccQuickApps) else p[K.ccQuickApps] = quickApps.joinToString(LIST_SEPARATOR) { it.flatten() }
+        with(s.driving) {
+            p.putOrRemove(K.driveNavigation, navigationApp?.flatten())
+            p.putOrRemove(K.driveMedia, mediaApp?.flatten())
+            p.putOrRemove(K.driveCar, carApp?.flatten())
+            p[K.driveKeepOn] = keepScreenOn
+        }
         p[K.onboarding] = s.onboardingCompleted
+    }
+
+    private fun MutablePreferences.putOrRemove(key: Preferences.Key<String>, value: String?) {
+        if (value == null) remove(key) else this[key] = value
     }
 
     private inline fun <reified E : Enum<E>> Preferences.enum(key: Preferences.Key<String>, default: E): E =
@@ -533,6 +550,10 @@ class SettingsDataSource @Inject constructor(
         val bedtime = intPreferencesKey("alarm.bedtime_hours")
 
         val ccQuickApps = stringPreferencesKey("control_center.quick_apps")
+        val driveNavigation = stringPreferencesKey("driving.navigation_app")
+        val driveMedia = stringPreferencesKey("driving.media_app")
+        val driveCar = stringPreferencesKey("driving.car_app")
+        val driveKeepOn = booleanPreferencesKey("driving.keep_screen_on")
 
         val onboarding = booleanPreferencesKey("onboarding.completed")
     }

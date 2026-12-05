@@ -9,12 +9,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -23,15 +26,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.core.data.controls.MediaCommand
+import com.noor.launcher.core.data.controls.NowPlaying
 import com.noor.launcher.core.data.widgets.BatteryState
 import com.noor.launcher.core.data.widgets.WidgetProvider
 import com.noor.launcher.core.designsystem.theme.NoorTheme
 import com.noor.launcher.core.model.NoorSettings
+import com.noor.launcher.core.model.NoorTask
 import com.noor.launcher.core.model.NoorWidgetKind
 import com.noor.launcher.core.model.SmartWidget
 import com.noor.launcher.core.model.WidgetSize
@@ -66,6 +73,8 @@ class SmartToolsScreenTest {
     private val clock = SmartWidget.Noor(1, NoorWidgetKind.CLOCK, WidgetSize.SMALL)
     private val battery = SmartWidget.Noor(2, NoorWidgetKind.BATTERY, WidgetSize.SMALL)
     private val prayer = SmartWidget.Noor(3, NoorWidgetKind.PRAYER, WidgetSize.MEDIUM)
+    private val tasksWidget = SmartWidget.Noor(4, NoorWidgetKind.TASKS, WidgetSize.MEDIUM)
+    private val musicWidget = SmartWidget.Noor(5, NoorWidgetKind.MUSIC, WidgetSize.MEDIUM)
     private val now = ZonedDateTime.of(2026, 12, 3, 10, 22, 0, 0, ZoneId.of("Africa/Cairo"))
 
     private var state by mutableStateOf(
@@ -84,6 +93,8 @@ class SmartToolsScreenTest {
     private var closed = 0
     private var searched = 0
     private val opened = mutableListOf<String>()
+    private val completed = mutableListOf<Long>()
+    private val sent = mutableListOf<MediaCommand>()
 
     private fun label(widget: SmartWidget) = text((widget as SmartWidget.Noor).kind.nameRes)
 
@@ -108,6 +119,10 @@ class SmartToolsScreenTest {
                         openClock = { opened += "clock" },
                         openBatteryUsage = { opened += "battery" },
                         tapTasbih = {},
+                        openTasks = { adding -> opened += if (adding) "tasks/new" else "tasks" },
+                        completeTask = { completed += it },
+                        sendMedia = { sent += it },
+                        openPlayer = { opened += "player" },
                     ),
                     callbacks = SmartToolsCallbacks(
                         onClose = { closed++ },
@@ -239,6 +254,74 @@ class SmartToolsScreenTest {
     }
 
     @Test
+    fun `the tasks widget ticks a task off where it is, once, and its plus starts a new task`() {
+        state = state.copy(
+            widgets = listOf(tasksWidget),
+            tasks = listOf(
+                NoorTask(1, "شراء الخبز", done = false, createdAt = 1),
+                NoorTask(2, "الاتصال بالوالدة", done = false, createdAt = 2),
+                NoorTask(3, "دفع الفاتورة", done = true, createdAt = 3),
+            ),
+        )
+        showPanel()
+        val tasks = widget(tasksWidget)
+
+        tasks.performCustomAccessibilityActionWithLabel(text(R.string.tasks_widget_tick, "الاتصال بالوالدة"))
+        tasks.performCustomAccessibilityActionWithLabel(text(R.string.tasks_widget_tick, "الاتصال بالوالدة"))
+        assertThat(completed).containsExactly(2L)
+
+        tasks.performCustomAccessibilityActionWithLabel(text(R.string.tasks_widget_add))
+        tasks.performClick()
+        assertThat(opened).containsExactly("tasks/new", "tasks").inOrder()
+    }
+
+    @Test
+    fun `a done task is not offered on the widget`() {
+        state = state.copy(widgets = listOf(tasksWidget), tasks = listOf(NoorTask(3, "دفع الفاتورة", done = true, createdAt = 3)))
+        showPanel()
+
+        val labels = widget(tasksWidget).fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+
+        assertThat(labels).doesNotContain(text(R.string.tasks_widget_tick, "دفع الفاتورة"))
+        assertThat(labels).contains(text(R.string.tasks_widget_add))
+    }
+
+    @Test
+    fun `the music widget plays, skips and opens the app that plays`() {
+        state = state.copy(
+            widgets = listOf(musicWidget),
+            media = NowPlaying(detailed = true, playing = true, title = "نسيم الفجر", artist = "عازف العود", appPackage = "sample.music"),
+        )
+        showPanel()
+        val music = widget(musicWidget)
+
+        music.performCustomAccessibilityActionWithLabel(text(R.string.music_widget_pause))
+        music.performCustomAccessibilityActionWithLabel(text(R.string.music_widget_next))
+        music.performCustomAccessibilityActionWithLabel(text(R.string.music_widget_previous))
+        music.performClick()
+
+        assertThat(sent).containsExactly(MediaCommand.PLAY_PAUSE, MediaCommand.NEXT, MediaCommand.PREVIOUS).inOrder()
+        assertThat(opened).containsExactly("player")
+        val labels = music.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+        assertThat(labels).doesNotContain(text(R.string.music_widget_allow))
+    }
+
+    @Test
+    fun `without notification access the music widget says so, offers the way to allow it, and still plays`() {
+        state = state.copy(widgets = listOf(musicWidget), media = NowPlaying(detailed = false, playing = true))
+        showPanel()
+        val music = widget(musicWidget)
+
+        val description = music.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
+        assertThat(description).contains(text(R.string.music_widget_playing))
+        music.performCustomAccessibilityActionWithLabel(text(R.string.music_widget_allow))
+        music.performCustomAccessibilityActionWithLabel(text(R.string.music_widget_pause))
+
+        assertThat(opened).containsExactly(WidgetDestinations.SETTINGS_MEDIA_ACCESS)
+        assertThat(sent).containsExactly(MediaCommand.PLAY_PAUSE)
+    }
+
+    @Test
     fun `swiping left sends Smart Tools away`() {
         showPanel()
 
@@ -307,14 +390,14 @@ class SmartToolsScreenTest {
 
     private val weather = testWidgetProvider("sample.weather", "طقس اليوم", appLabel = "الطقس", columns = 4, rows = 2)
     private val forecast = testWidgetProvider("sample.weather", "توقعات الأسبوع", appLabel = "الطقس", columns = 4, rows = 4)
-    private val music = testWidgetProvider("sample.music", "المشغّل", appLabel = "الموسيقى", columns = 4, rows = 1)
+    private val music = testWidgetProvider("sample.music", "المشغّل", appLabel = "الصوتيات", columns = 4, rows = 1)
 
     private var addedNoor: Pair<NoorWidgetKind, WidgetSize>? = null
     private var addedApp: Pair<WidgetProvider, WidgetSize>? = null
 
     private fun showGallery() {
         val apps = listOf(
-            GalleryApp("sample.music", 0, "الموسيقى", icon = null, providers = listOf(music)),
+            GalleryApp("sample.music", 0, "الصوتيات", icon = null, providers = listOf(music)),
             GalleryApp("sample.weather", 0, "الطقس", icon = null, providers = listOf(weather, forecast)),
         )
         compose.setContent {
@@ -334,11 +417,18 @@ class SmartToolsScreenTest {
         compose.waitForIdle()
     }
 
+    private fun scrollGalleryTo(label: String) {
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(label))
+        compose.waitForIdle()
+    }
+
     @Test
     fun `the gallery lists NOOR's widgets, then the apps that offer widgets`() {
         showGallery()
 
         compose.onNodeWithText(text(R.string.widget_prayer)).assertIsDisplayed()
+        // NOOR's own widgets come first; the apps are further down the list.
+        scrollGalleryTo("الطقس")
         compose.onNodeWithText("الطقس").assertIsDisplayed()
         compose.onNodeWithText(context.resources.getQuantityString(R.plurals.gallery_widgets_count, 2, 2)).assertIsDisplayed()
     }
@@ -352,7 +442,7 @@ class SmartToolsScreenTest {
 
         compose.onNodeWithText("الطقس").assertIsDisplayed()
         assertThat(countOf(text(R.string.widget_prayer))).isEqualTo(0)
-        assertThat(countOf("الموسيقى")).isEqualTo(0)
+        assertThat(countOf("الصوتيات")).isEqualTo(0)
     }
 
     @Test
@@ -369,7 +459,8 @@ class SmartToolsScreenTest {
     fun `an app's widget is added at the size its app asks for`() {
         showGallery()
 
-        compose.onNodeWithText("الموسيقى").performClick()
+        scrollGalleryTo("الصوتيات")
+        compose.onNodeWithText("الصوتيات").performClick()
         compose.onNodeWithText(text(R.string.gallery_add)).performClick()
 
         // Four cells by one row: the slim strip.

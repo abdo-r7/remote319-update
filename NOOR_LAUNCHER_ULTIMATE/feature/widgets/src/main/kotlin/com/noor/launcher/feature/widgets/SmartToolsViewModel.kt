@@ -14,6 +14,11 @@ import com.noor.launcher.core.common.di.ApplicationScope
 import com.noor.launcher.core.common.di.IoDispatcher
 import com.noor.launcher.core.common.time.TimeSource
 import com.noor.launcher.core.data.apps.AppsRepository
+import com.noor.launcher.core.data.controls.MediaCommand
+import com.noor.launcher.core.data.controls.MediaControls
+import com.noor.launcher.core.data.controls.NowPlaying
+import com.noor.launcher.core.data.system.DefaultAppsResolver
+import com.noor.launcher.core.data.tasks.TasksRepository
 import com.noor.launcher.core.data.islamic.QuranRepository
 import com.noor.launcher.core.data.islamic.TasbihRepository
 import com.noor.launcher.core.data.prayer.PrayerRepository
@@ -38,6 +43,7 @@ import com.noor.launcher.core.islamic.tasbih.TasbihTick
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AppWidgetSpec
 import com.noor.launcher.core.model.HijriDate
+import com.noor.launcher.core.model.NoorTask
 import com.noor.launcher.core.model.NoorWidgetKind
 import com.noor.launcher.core.model.SmartWidget
 import com.noor.launcher.core.model.WidgetSize
@@ -53,6 +59,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,6 +141,10 @@ data class SmartToolsUiState(
     val battery: BatteryState? = null,
     val nextAlarm: ZonedDateTime? = null,
     val calendar: CalendarCard? = null,
+    /** The user's tasks, open ones first (null until read, or while no tasks widget shows). */
+    val tasks: List<NoorTask>? = null,
+    /** What plays (null while no music widget shows). */
+    val media: NowPlaying? = null,
 )
 
 /** An app that offers widgets, as the gallery lists it. */
@@ -168,6 +179,9 @@ class SmartToolsViewModel @Inject constructor(
     private val apps: AppsRepository,
     private val appActions: AppActions,
     private val lock: AppLock,
+    private val tasksRepository: TasksRepository,
+    private val media: MediaControls,
+    private val defaults: DefaultAppsResolver,
     @param:ApplicationScope private val appScope: CoroutineScope,
     @param:IoDispatcher private val io: CoroutineDispatcher,
 ) : ViewModel() {
@@ -222,6 +236,16 @@ class SmartToolsViewModel @Inject constructor(
     private val nextAlarm: Flow<ZonedDateTime?> = whileShown(NoorWidgetKind.CLOCK, null) {
         alarms.nextAlarm.map { instant -> instant?.atZone(time.now().zone) }
     }
+
+    private val tasks: Flow<List<NoorTask>?> = whileShown(NoorWidgetKind.TASKS, null) { tasksRepository.tasks }
+
+    /** Android's media sessions are listened to only while a music widget shows. */
+    private val nowPlaying: Flow<NowPlaying?> = whileShown(NoorWidgetKind.MUSIC, null) { media.nowPlaying }
+
+    /** The sources that come and go with their widgets, read together. */
+    private data class Live(val battery: BatteryState?, val alarm: ZonedDateTime?, val tasks: List<NoorTask>?, val media: NowPlaying?)
+
+    private val live: Flow<Live> = combine(batteryState, nextAlarm, tasks, nowPlaying) { b, a, t, m -> Live(b, a, t, m) }
 
     private val calendar: Flow<CalendarCard?> = whileShown(NoorWidgetKind.CALENDAR, null) {
         combine(
@@ -281,9 +305,9 @@ class SmartToolsViewModel @Inject constructor(
         base,
         quranProgress,
         tasbihCard,
-        combine(batteryState, nextAlarm) { b, a -> b to a },
+        live,
         calendar,
-    ) { b, quranState, tasbihState, (batteryNow, alarm), calendarCard ->
+    ) { b, quranState, tasbihState, liveNow, calendarCard ->
         SmartToolsUiState(
             loaded = true,
             widgets = b.widgets,
@@ -294,9 +318,11 @@ class SmartToolsViewModel @Inject constructor(
             quran = quranState,
             tasbih = tasbihState,
             tasbihHaptics = b.tasbihHaptics,
-            battery = batteryNow,
-            nextAlarm = alarm,
+            battery = liveNow.battery,
+            nextAlarm = liveNow.alarm,
             calendar = calendarCard,
+            tasks = liveNow.tasks,
+            media = liveNow.media,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SmartToolsUiState())
 
@@ -350,6 +376,34 @@ class SmartToolsViewModel @Inject constructor(
             tasbihWrites.withLock { tasbih.save(card.phrase, card.state) }
         }
         return tick
+    }
+
+    /**
+     * A task's circle on the tasks widget: ticks it off. The widget fills the circle at once and
+     * the task leaves the list a moment later, as on iOS; the write survives Smart Tools closing
+     * meanwhile. The task stays under "Completed" on the tasks page.
+     */
+    fun completeTask(id: Long) {
+        appScope.launch {
+            delay(TICK_MILLIS)
+            tasksRepository.setDone(id, true)
+        }
+    }
+
+    fun sendMedia(command: MediaCommand): Boolean = media.send(command)
+
+    /**
+     * The music widget's tap: the app that plays, or else the phone's music app. Through NOOR's
+     * lock, as from the home.
+     */
+    fun openPlayer() {
+        viewModelScope.launch {
+            val player = media.playerIntent()
+            if (player != null && appActions.open(player)) return@launch
+            val pkg = withContext(io) { defaults.musicPackage() } ?: return@launch
+            val app = apps.catalog.value.apps.firstOrNull { it.packageName == pkg && !it.isWorkProfile } ?: return@launch
+            appActions.launch(app.key)
+        }
     }
 
     /** Every app's widgets, grouped by app and sorted by its name. */
@@ -426,6 +480,9 @@ class SmartToolsViewModel @Inject constructor(
 
         /** How far ahead the calendar widget looks for the next occasion (a little over a Hijri quarter). */
         const val EVENT_HORIZON_DAYS = 120
+
+        /** How long a ticked task stays on the widget, its circle filled, before it goes. */
+        const val TICK_MILLIS = 450L
     }
 }
 

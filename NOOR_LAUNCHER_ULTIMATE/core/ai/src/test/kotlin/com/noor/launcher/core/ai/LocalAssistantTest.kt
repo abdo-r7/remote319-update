@@ -17,6 +17,7 @@ import com.noor.launcher.core.islamic.JavaTimeHijriConverter
 import com.noor.launcher.core.islamic.PrayerTimesCalculator
 import com.noor.launcher.core.model.LocationSource
 import com.noor.launcher.core.model.NoorSettings
+import com.noor.launcher.core.model.NoorSpace
 import com.noor.launcher.core.model.NoorWidgetKind
 import com.noor.launcher.core.model.PrayerLocation
 import com.noor.launcher.core.model.PrayerMethod
@@ -195,6 +196,9 @@ class LocalAssistantTest {
         val list = answer("مهامي")
         assertThat(list.text).isEqualTo("عندك مهمتان:")
         assertThat((list.cards.single() as AnswerCard.Tasks).tasks.map { it.title }).containsExactly("شراء الخبز", "Call Mum")
+        // The tasks' page is one tap away, where they are ticked off and deleted by hand.
+        assertThat(list.actions.map { it.target }).containsExactly(Target.Space(NoorSpace.TASKS.id))
+        assertThat(answer("افتح المهام").perform).isEqualTo(Target.Space(NoorSpace.TASKS.id))
 
         assertThat(answer("أنجزت شراء الخبز").text).isEqualTo("أحسنت! علّمتُ «شراء الخبز» منجزة.")
         assertThat(tasks.current.single { it.title == "شراء الخبز" }.done).isTrue()
@@ -206,7 +210,7 @@ class LocalAssistantTest {
         val reply = answer("اقترح أدوات")
         val kinds = (reply.cards.single() as AnswerCard.Tools).tools.map { it.kind }
         assertThat(kinds).doesNotContain(NoorWidgetKind.PRAYER.id)
-        assertThat(kinds).containsExactly("clock", "quran", "calendar", "battery", "tasbih", "ai")
+        assertThat(kinds).containsExactly("clock", "quran", "calendar", "battery", "tasbih", "ai", "tasks", "music")
         assertThat(reply.actions.map { it.target }).contains(Target.AddTool("tasbih"))
     }
 
@@ -239,7 +243,7 @@ class LocalAssistantTest {
             AnswerCard.Tools(listOf(AnswerCard.Tools.Tool("clock", "الساعة", "الوقت"))),
         )
         val actions = listOf(
-            Target.Islamic(null), Target.Islamic("qibla"), Target.Settings(null), Target.Settings("prayer"), Target.SmartTools,
+            Target.Islamic(null), Target.Islamic("qibla"), Target.Settings(null), Target.Settings("prayer"), Target.Space(null), Target.Space("driving"), Target.SmartTools,
             Target.AppLibrary, Target.Search("q"), Target.AiSettings, Target.LaunchApp("a/b#0"), Target.AddTool("clock"), Target.Ask("مهامي"),
         ).mapIndexed { i, target -> AnswerAction("label $i", target) }
         val json = AnswerCodec.encode(cards, actions)

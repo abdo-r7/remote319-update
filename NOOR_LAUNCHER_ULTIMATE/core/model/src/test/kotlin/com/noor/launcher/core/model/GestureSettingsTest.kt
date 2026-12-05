@@ -39,6 +39,18 @@ class GestureSettingsTest {
     }
 
     @Test
+    fun `NOOR's spaces and driving mode are offered since they exist, without the gesture service`() {
+        listOf(GestureAction.OpenSpaces, GestureAction.OpenDrivingMode).forEach {
+            assertThat(GestureAction.isOffered(it)).isTrue()
+            assertThat(it.needsGestureService).isFalse()
+            assertThat(GestureAction.fromId(it.id)).isEqualTo(it)
+        }
+        // Not set on any gesture by default: the user chooses where driving mode lives.
+        val defaults = GestureSettings()
+        HomeGesture.entries.forEach { assertThat(defaults.actionFor(it)).isNotIn(listOf(GestureAction.OpenSpaces, GestureAction.OpenDrivingMode)) }
+    }
+
+    @Test
     fun `swiping right opens Smart Tools and swiping left NOOR AI, as the brief says`() {
         val defaults = GestureSettings()
         assertThat(defaults.actionFor(HomeGesture.EDGE_SWIPE_RIGHT)).isEqualTo(GestureAction.OpenSmartTools)

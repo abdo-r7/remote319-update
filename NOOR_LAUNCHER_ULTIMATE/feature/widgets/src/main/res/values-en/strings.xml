@@ -121,4 +121,29 @@
     <string name="gallery_preview">Preview of %1$s</string>
     <string name="tools_locked">Locked with NOOR\'s lock</string>
     <string name="tools_locked_open">Tap to open</string>
+
+    <!-- Tasks widget -->
+    <string name="widget_tasks">Tasks</string>
+    <string name="widget_tasks_about">Your open tasks: complete one with a tap, or add another.</string>
+    <plurals name="tasks_widget_open">
+        <item quantity="one">1 open task</item>
+        <item quantity="other">%1$s open tasks</item>
+    </plurals>
+    <string name="tasks_widget_open_label">open</string>
+    <string name="tasks_widget_none">No open tasks</string>
+    <string name="tasks_widget_more">and %1$s more</string>
+    <string name="tasks_widget_add">Task</string>
+    <string name="tasks_widget_tick">Complete: %1$s</string>
+
+    <!-- Music widget -->
+    <string name="widget_music">Music</string>
+    <string name="widget_music_about">What plays now, with its artwork and buttons, from any app.</string>
+    <string name="music_widget_playing">Something is playing</string>
+    <string name="music_widget_idle">Nothing is playing</string>
+    <string name="music_widget_allow">Show what plays</string>
+    <string name="music_widget_open">Open your music app</string>
+    <string name="music_widget_play">Play</string>
+    <string name="music_widget_pause">Pause</string>
+    <string name="music_widget_previous">Previous</string>
+    <string name="music_widget_next">Next</string>
 </resources>

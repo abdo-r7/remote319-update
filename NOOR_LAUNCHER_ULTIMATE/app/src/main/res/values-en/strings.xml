@@ -7,6 +7,15 @@
     <string name="privacy_label">Privacy &amp; security</string>
     <string name="unlock_label">NOOR lock</string>
     <string name="alarms_label">Alarms</string>
+    <string name="spaces_label">NOOR spaces</string>
+    <string name="shortcut_driving">Driving</string>
+    <string name="shortcut_driving_long">Driving mode</string>
+    <string name="shortcut_travel">Travel</string>
+    <string name="shortcut_travel_long">Travel space</string>
+    <string name="shortcut_entertainment">Entertainment</string>
+    <string name="shortcut_entertainment_long">Entertainment space</string>
+    <string name="shortcut_new_task">New task</string>
+    <string name="shortcut_new_task_long">New task in NOOR</string>
     <string name="shortcut_quran">Quran</string>
     <string name="shortcut_quran_long">The Quran</string>
     <string name="shortcut_qibla">Qibla</string>

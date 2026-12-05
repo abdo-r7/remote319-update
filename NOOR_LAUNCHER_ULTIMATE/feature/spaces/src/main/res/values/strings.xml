@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The hub -->
+    <string name="spaces_title">مساحات نور</string>
+    <string name="spaces_back">رجوع</string>
+    <string name="spaces_close">إغلاق</string>
+    <string name="spaces_intro">مساحة لكل لحظة من يومك: ما تحتاجه بلمسة واحدة، من تطبيقاتك أنت.</string>
+    <string name="space_driving">وضع القيادة</string>
+    <string name="space_driving_sub">الخرائط والصوت والاتصال والصلاة القادمة، بأزرار كبيرة في متناول إبهامك.</string>
+    <string name="space_travel">السفر</string>
+    <string name="space_travel_sub">القبلة ومواقيت الصلاة حيث أنت، وتطبيقات سفرك</string>
+    <string name="space_entertainment">الترفيه</string>
+    <string name="space_entertainment_sub">ما يُشغَّل الآن، وتطبيقات الترفيه والألعاب</string>
+    <string name="space_night">شاشة الليل</string>
+    <string name="space_night_sub">ساعة هادئة للظلام، بلا ضوء مزعج</string>
+    <string name="space_tasks">المهام</string>
+    <string name="space_tasks_sub">اكتب ما عليك وأنجزه بلمسة</string>
+    <string name="spaces_more_note">تُضاف مساحات أخرى حين يتوفر لها تكامل رسمي موثوق.</string>
+
+    <!-- Driving mode -->
+    <string name="driving_date">%1$s، %2$s</string>
+    <string name="driving_maps">الخرائط</string>
+    <string name="driving_maps_pick">اختر تطبيق الخرائط</string>
+    <string name="driving_car">السيارة</string>
+    <string name="driving_car_pick">اختر تطبيق سيارتك الرسمي</string>
+    <string name="driving_audio">الصوت</string>
+    <string name="driving_audio_pick">اختر تطبيق الصوت</string>
+    <string name="driving_call">اتصال</string>
+    <string name="driving_call_sub">لوحة الاتصال</string>
+    <string name="driving_assistant">المساعد الصوتي</string>
+    <string name="driving_assistant_sub">تحدّث دون أن تنظر</string>
+    <string name="driving_car_note">لا يتصل نور بسيارتك بنفسه: زر السيارة يفتح التطبيق الرسمي الذي تختاره، تطبيق الشركة المصنّعة أو Android Auto.</string>
+
+    <!-- Driving mode settings -->
+    <string name="driving_setup_title">إعداد وضع القيادة</string>
+    <string name="driving_setup_apps">أزرار التطبيقات</string>
+    <string name="driving_setup_none">لم يُختر</string>
+    <string name="driving_setup_automatic">تلقائي: %1$s</string>
+    <string name="driving_setup_apps_note">اختياراتك تبقى على هاتفك. التطبيق المخفي لا يظهر هنا، والتطبيق المقفل يطلب قفل نور قبل أن يفتح.</string>
+    <string name="driving_setup_screen">الشاشة</string>
+    <string name="driving_keep_on">إبقاء الشاشة مضاءة</string>
+    <string name="driving_keep_on_sub">ما دام وضع القيادة مفتوحًا أمامك</string>
+
+    <!-- Picking an app -->
+    <string name="picker_title_maps">تطبيق الخرائط</string>
+    <string name="picker_title_audio">تطبيق الصوت</string>
+    <string name="picker_title_car">تطبيق السيارة</string>
+    <string name="picker_search">ابحث في تطبيقاتك</string>
+    <string name="picker_clear_search">مسح البحث</string>
+    <string name="picker_clear">بلا اختيار</string>
+    <string name="picker_clear_sub">يستخدم وضع القيادة التطبيق الافتراضي في هاتفك</string>
+    <string name="picker_clear_sub_car">يبقى زر السيارة يطلب منك الاختيار</string>
+    <string name="picker_suggested">مقترحة</string>
+    <string name="picker_all">كل التطبيقات</string>
+    <string name="picker_empty">لا توجد تطبيقات بهذا الاسم</string>
+    <string name="picker_selected">مختار</string>
+
+    <!-- What plays -->
+    <string name="media_playing">يُشغَّل الآن</string>
+    <string name="media_not_playing">لا شيء قيد التشغيل</string>
+    <string name="media_show_what_plays">اعرض ما يُشغَّل</string>
+    <string name="media_open_app">افتح %1$s</string>
+    <string name="media_play">تشغيل</string>
+    <string name="media_pause">إيقاف مؤقت</string>
+    <string name="media_next">التالي</string>
+    <string name="media_previous">السابق</string>
+
+    <!-- Travel -->
+    <string name="travel_next_prayer">الصلاة القادمة حيث أنت</string>
+    <string name="travel_tomorrow">غدًا</string>
+    <string name="travel_location_title">حدّد موقعك</string>
+    <string name="travel_location_message">تُحسب المواقيت والقبلة من موقعك، وتتبعك حين تسافر.</string>
+    <string name="travel_set_location">تحديد الموقع</string>
+    <string name="travel_change_location">تغيير الموقع</string>
+    <string name="travel_unavailable">تعذّر حساب المواقيت الآن.</string>
+    <string name="travel_timezone">التوقيت المحلي: %1$s</string>
+    <string name="travel_qibla">القبلة</string>
+    <string name="travel_qibla_sub">اتجاه الكعبة من مكانك</string>
+    <string name="travel_prayers">مواقيت الصلاة</string>
+    <string name="travel_prayers_sub">اليوم وغدًا</string>
+    <string name="travel_apps">تطبيقات الخرائط والسفر</string>
+    <string name="travel_apps_empty">لا توجد تطبيقات خرائط أو سفر في هاتفك بعد. يمكنك نقل أي تطبيق إلى هذا التصنيف من مكتبة التطبيقات.</string>
+
+    <!-- Entertainment -->
+    <string name="entertainment_now">يُشغَّل الآن</string>
+    <string name="entertainment_apps">الترفيه والألعاب</string>
+    <string name="entertainment_apps_empty">لا توجد تطبيقات ترفيه أو ألعاب في هاتفك بعد. يمكنك نقل أي تطبيق إلى هذا التصنيف من مكتبة التطبيقات.</string>
+
+    <!-- Search -->
+    <string name="search_spaces_subtitle">مساحة من مساحات نور</string>
+    <string name="search_spaces_hub_subtitle">القيادة والسفر والترفيه والمهام</string>
+    <string name="search_tasks_subtitle">قائمة مهامك في نور</string>
+    <string name="search_new_task">مهمة جديدة</string>
+
+    <!-- Tasks -->
+    <plurals name="tasks_open_count">
+        <item quantity="zero">لا مهام مفتوحة</item>
+        <item quantity="one">مهمة واحدة مفتوحة</item>
+        <item quantity="two">مهمتان مفتوحتان</item>
+        <item quantity="few">%1$s مهام مفتوحة</item>
+        <item quantity="many">%1$s مهمة مفتوحة</item>
+        <item quantity="other">%1$s مهمة مفتوحة</item>
+    </plurals>
+    <string name="tasks_summary_start">ابدأ بمهمة واحدة.</string>
+    <string name="tasks_summary_all_done">أنجزت كل مهامك. أحسنت!</string>
+    <string name="tasks_summary_done">أنجزت %1$s من %2$s</string>
+    <string name="tasks_new_hint">مهمة جديدة</string>
+    <string name="tasks_add">إضافة المهمة</string>
+    <string name="tasks_open">المفتوحة</string>
+    <string name="tasks_all_done">لا مهام مفتوحة</string>
+    <string name="tasks_done">المنجزة (%1$s)</string>
+    <string name="tasks_clear">مسح المنجزة</string>
+    <string name="tasks_clear_title">مسح المهام المنجزة؟</string>
+    <plurals name="tasks_clear_message">
+        <item quantity="zero">لا مهام منجزة.</item>
+        <item quantity="one">تُحذف مهمة منجزة واحدة من هاتفك.</item>
+        <item quantity="two">تُحذف مهمتان منجزتان من هاتفك.</item>
+        <item quantity="few">تُحذف %1$s مهام منجزة من هاتفك.</item>
+        <item quantity="many">تُحذف %1$s مهمة منجزة من هاتفك.</item>
+        <item quantity="other">تُحذف %1$s مهمة منجزة من هاتفك.</item>
+    </plurals>
+    <string name="tasks_cancel">إلغاء</string>
+    <string name="tasks_delete">حذف المهمة</string>
+    <string name="tasks_deleted">حُذفت «%1$s»</string>
+    <string name="tasks_undo">تراجع</string>
+    <string name="tasks_state_open">لم تُنجز</string>
+    <string name="tasks_state_done">منجزة</string>
+    <string name="tasks_empty_title">لا مهام بعد</string>
+    <string name="tasks_empty">اكتب مهمة في السطر أعلاه، أو قل لـ NOOR AI: «أضف مهمة…». تبقى مهامك على هاتفك وحده.</string>
+    <string name="tasks_note">المس الدائرة لإنجاز مهمة، واسحبها لحذفها. مهامك محفوظة على هاتفك وحده، وهي نفسها في NOOR AI وأداة المهام.</string>
+</resources>

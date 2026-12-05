@@ -2,23 +2,19 @@ package com.noor.launcher.islamic
 
 import android.content.ComponentName
 import android.content.Context
-import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.pm.ShortcutInfoCompat
-import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.noor.launcher.R
 import com.noor.launcher.feature.islamic.IslamicDestinations
 
 /**
  * The Islamic Center icon's shortcuts (touch and hold it in NOOR or in another launcher): the
- * Quran, the Qibla, the tasbih and the morning and evening adhkar. Published again at every start
- * so their names follow the language.
+ * Quran, the Qibla, the tasbih and the morning and evening adhkar. Published with the spaces',
+ * see NoorShortcuts.
  */
 object IslamicShortcuts {
-    private const val TAG = "NoorShortcuts"
-
     /** The launcher alias in the manifest; the shortcuts belong to its icon. */
     private const val LAUNCHER_ALIAS = "com.noor.launcher.IslamicCenterLauncher"
 
@@ -46,10 +42,9 @@ object IslamicShortcuts {
         ),
     )
 
-    /** Call off the main thread: it talks to the system's shortcut service. */
-    fun publish(context: Context) {
+    fun shortcuts(context: Context): List<ShortcutInfoCompat> {
         val activity = ComponentName(context, LAUNCHER_ALIAS)
-        val shortcuts = entries.mapIndexed { rank, entry ->
+        return entries.mapIndexed { rank, entry ->
             ShortcutInfoCompat.Builder(context, entry.id)
                 .setShortLabel(context.getString(entry.shortLabel))
                 .setLongLabel(context.getString(entry.longLabel))
@@ -58,14 +53,6 @@ object IslamicShortcuts {
                 .setActivity(activity)
                 .setRank(rank)
                 .build()
-        }
-        try {
-            ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
-        } catch (e: IllegalStateException) {
-            // Rate limited or the launcher refused: the shortcuts stay as they were.
-            Log.w(TAG, "Islamic Center shortcuts not published", e)
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "Islamic Center shortcuts not published", e)
         }
     }
 }

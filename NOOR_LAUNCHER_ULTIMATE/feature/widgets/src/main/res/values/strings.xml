@@ -129,4 +129,33 @@
     <string name="gallery_preview">معاينة %1$s</string>
     <string name="tools_locked">مقفل بقفل نور</string>
     <string name="tools_locked_open">المس للفتح</string>
+
+    <!-- Tasks widget -->
+    <string name="widget_tasks">المهام</string>
+    <string name="widget_tasks_about">مهامك المفتوحة، تُنجزها بلمسة وتضيف غيرها.</string>
+    <plurals name="tasks_widget_open">
+        <item quantity="zero">لا مهام مفتوحة</item>
+        <item quantity="one">مهمة واحدة مفتوحة</item>
+        <item quantity="two">مهمتان مفتوحتان</item>
+        <item quantity="few">%1$s مهام مفتوحة</item>
+        <item quantity="many">%1$s مهمة مفتوحة</item>
+        <item quantity="other">%1$s مهمة مفتوحة</item>
+    </plurals>
+    <string name="tasks_widget_open_label">مفتوحة</string>
+    <string name="tasks_widget_none">لا مهام مفتوحة</string>
+    <string name="tasks_widget_more">و%1$s غيرها</string>
+    <string name="tasks_widget_add">مهمة</string>
+    <string name="tasks_widget_tick">إنجاز: %1$s</string>
+
+    <!-- Music widget -->
+    <string name="widget_music">الموسيقى</string>
+    <string name="widget_music_about">ما يُشغَّل الآن بغلافه وأزراره، من أي تطبيق.</string>
+    <string name="music_widget_playing">يُشغَّل شيء الآن</string>
+    <string name="music_widget_idle">لا شيء يُشغَّل</string>
+    <string name="music_widget_allow">اعرض ما يُشغَّل</string>
+    <string name="music_widget_open">افتح تطبيق الموسيقى</string>
+    <string name="music_widget_play">تشغيل</string>
+    <string name="music_widget_pause">إيقاف مؤقت</string>
+    <string name="music_widget_previous">السابق</string>
+    <string name="music_widget_next">التالي</string>
 </resources>

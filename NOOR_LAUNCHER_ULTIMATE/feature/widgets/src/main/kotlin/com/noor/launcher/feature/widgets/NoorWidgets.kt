@@ -1,8 +1,11 @@
 package com.noor.launcher.feature.widgets
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,10 +39,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -53,16 +61,19 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import com.noor.launcher.core.data.controls.MediaCommand
+import com.noor.launcher.core.data.controls.NowPlaying
 import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.data.prayer.displayDay
 import com.noor.launcher.core.data.prayer.isFriday
@@ -81,6 +92,7 @@ import com.noor.launcher.core.islamic.HijriNames
 import com.noor.launcher.core.islamic.calendar.CalendarDay
 import com.noor.launcher.core.islamic.calendar.HijriMonth
 import com.noor.launcher.core.model.HijriDate
+import com.noor.launcher.core.model.NoorTask
 import com.noor.launcher.core.model.NoorWidgetKind
 import com.noor.launcher.core.model.NumeralStyle
 import com.noor.launcher.core.model.Prayer
@@ -108,6 +120,12 @@ internal class WidgetActions(
     val tapTasbih: () -> Unit,
     /** Opens NOOR AI; with a question, asks it. */
     val openNoorAi: (question: String?) -> Unit = {},
+    /** Opens the tasks page; [adding] puts the cursor on the new-task line. */
+    val openTasks: (adding: Boolean) -> Unit = {},
+    val completeTask: (id: Long) -> Unit = {},
+    val sendMedia: (MediaCommand) -> Unit = {},
+    /** The app that plays, or the phone's music app. */
+    val openPlayer: () -> Unit = {},
 )
 
 /** NOOR's widget of [kind] at [size], drawn from [state]. [actions] is null while arranging. */
@@ -136,6 +154,13 @@ internal fun NoorWidget(kind: NoorWidgetKind, size: WidgetSize, state: SmartTool
         NoorWidgetKind.BATTERY -> BatteryWidget(state.battery, size, modifier, onOpen = actions?.openBatteryUsage)
         NoorWidgetKind.TASBIH -> TasbihWidget(state.tasbih, size, modifier, onTap = actions?.tapTasbih)
         NoorWidgetKind.AI -> AiWidget(size, modifier, onOpen = actions?.openNoorAi)
+        NoorWidgetKind.TASKS -> TasksWidget(state.tasks, size, modifier, onOpen = actions?.openTasks, onComplete = actions?.completeTask)
+        NoorWidgetKind.MUSIC -> MusicWidget(
+            state.media, size, modifier,
+            onOpen = actions?.openPlayer,
+            onCommand = actions?.sendMedia,
+            onAllowAccess = actions?.let { { it.openSettings(WidgetDestinations.SETTINGS_MEDIA_ACCESS) } },
+        )
     }
 }
 
@@ -974,5 +999,311 @@ internal fun AiWidget(size: WidgetSize, modifier: Modifier, onOpen: ((question: 
                 }
             }
         }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tasks
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * The open tasks. Small: how many, and the first two. Medium and large: a circle for each task
+ * that ticks it off where it is (it stays a moment, filled, then goes) and a "+" for a new task.
+ * The rest of the card opens the tasks page. TalkBack reads the card as one item and offers
+ * ticking each task, and adding one, as its actions.
+ */
+@Composable
+internal fun TasksWidget(tasks: List<NoorTask>?, size: WidgetSize, modifier: Modifier, onOpen: ((adding: Boolean) -> Unit)?, onComplete: ((Long) -> Unit)?) {
+    val colors = Noor.colors
+    val numerals = LocalAppearance.current.numerals
+    val title = stringResource(R.string.widget_tasks)
+    if (tasks == null) {
+        WidgetSurface(modifier, islamic = false, description = title, onClick = null) { Glyph(NoorIcons.Checklist, colors.accentGlow) }
+        return
+    }
+    var ticking by remember { mutableStateOf(emptySet<Long>()) }
+    val open = tasks.filterNot { it.done }
+    val shownCount = when (size) {
+        WidgetSize.SMALL, WidgetSize.SLIM -> 2
+        WidgetSize.MEDIUM -> 3
+        WidgetSize.LARGE -> 7
+    }
+    val shown = open.take(shownCount)
+    val more = open.size - shown.size
+    val countText = pluralStringResource(R.plurals.tasks_widget_open, open.size, num(open.size, numerals))
+    val description = if (open.isEmpty()) "$title. $countText" else "$title. $countText: ${shown.joinToString("، ") { it.title }}"
+    val tick: (NoorTask) -> Unit = { task ->
+        if (task.id !in ticking) {
+            ticking = ticking + task.id
+            onComplete?.invoke(task.id)
+        }
+    }
+    val tickLabels = shown.map { stringResource(R.string.tasks_widget_tick, it.title) }
+    val addLabel = stringResource(R.string.tasks_widget_add)
+    val stackActions = LocalStackActions.current
+    val interactive = size != WidgetSize.SMALL && size != WidgetSize.SLIM
+    val actions = if (onOpen == null || !interactive) stackActions else {
+        shown.mapIndexed { i, task -> CustomAccessibilityAction(tickLabels[i]) { tick(task); true } } +
+            CustomAccessibilityAction(addLabel) { onOpen(true); true } + stackActions
+    }
+    CompositionLocalProvider(LocalStackActions provides actions) {
+        WidgetSurface(modifier, islamic = false, description = description, onClick = onOpen?.let { open -> { open(false) } }) {
+            when (size) {
+                WidgetSize.SMALL, WidgetSize.SLIM -> SmallTasks(open.size, shown, more, numerals)
+                WidgetSize.MEDIUM -> Row(Modifier.fillMaxSize()) {
+                    Column(Modifier.weight(0.42f).fillMaxHeight()) {
+                        Glyph(NoorIcons.Checklist, colors.accentGlow, size = 22.dp)
+                        Spacer(Modifier.weight(1f))
+                        FitText(num(open.size, numerals), Noor.type.display, colors.textPrimary, smallest = Noor.type.title.fontSize)
+                        Line(stringResource(R.string.tasks_widget_open_label), Noor.type.caption, colors.textSecondary)
+                        Spacer(Modifier.height(NoorSpacing.sm))
+                        AddTaskChip(addLabel, onClick = onOpen?.let { open -> { open(true) } })
+                    }
+                    Spacer(Modifier.width(NoorSpacing.md))
+                    TaskLines(shown, more, ticking, numerals, onTick = onComplete?.let { tick }, Modifier.weight(0.58f).fillMaxHeight())
+                }
+                WidgetSize.LARGE -> Column(Modifier.fillMaxSize()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Glyph(NoorIcons.Checklist, colors.accentGlow, size = 22.dp)
+                        Spacer(Modifier.width(NoorSpacing.sm))
+                        Line(title, Noor.type.titleSmall, colors.textPrimary, Modifier.weight(1f))
+                        Line(num(open.size, numerals), Noor.type.title, colors.accentGlow)
+                    }
+                    Spacer(Modifier.height(NoorSpacing.md))
+                    TaskLines(shown, more, ticking, numerals, onTick = onComplete?.let { tick }, Modifier.weight(1f).fillMaxWidth())
+                    AddTaskChip(addLabel, onClick = onOpen?.let { open -> { open(true) } })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmallTasks(open: Int, shown: List<NoorTask>, more: Int, numerals: NumeralStyle) {
+    val colors = Noor.colors
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.Top) {
+            Glyph(NoorIcons.Checklist, colors.accentGlow, size = 22.dp)
+            Spacer(Modifier.weight(1f))
+            FitText(num(open, numerals), Noor.type.display, colors.textPrimary, smallest = Noor.type.title.fontSize)
+        }
+        Spacer(Modifier.weight(1f))
+        Line(stringResource(R.string.widget_tasks), Noor.type.label, colors.textSecondary)
+        if (shown.isEmpty()) {
+            Line(stringResource(R.string.tasks_widget_none), Noor.type.caption, colors.textTertiary, maxLines = 2)
+        } else {
+            shown.forEach { task ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(NoorShapes.pill).background(colors.accentGlow))
+                    Spacer(Modifier.width(NoorSpacing.xs))
+                    Line(task.title, Noor.type.caption, colors.textPrimary)
+                }
+            }
+            if (more > 0) Line(stringResource(R.string.tasks_widget_more, num(more, numerals)), Noor.type.caption, colors.textTertiary)
+        }
+    }
+}
+
+/** The tasks one under another, each with the circle that ticks it off. */
+@Composable
+private fun TaskLines(
+    shown: List<NoorTask>,
+    more: Int,
+    ticking: Set<Long>,
+    numerals: NumeralStyle,
+    onTick: ((NoorTask) -> Unit)?,
+    modifier: Modifier,
+) {
+    val colors = Noor.colors
+    if (shown.isEmpty()) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Line(stringResource(R.string.tasks_widget_none), Noor.type.bodySmall, colors.textSecondary, maxLines = 2, align = TextAlign.Center)
+        }
+        return
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NoorSpacing.xxs)) {
+        shown.forEach { task ->
+            val done = task.id in ticking
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(36.dp)
+                        .clip(NoorShapes.pill)
+                        .then(if (onTick != null && !done) Modifier.clickable(role = Role.Checkbox) { onTick(task) } else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    WidgetTaskCircle(done)
+                }
+                Line(
+                    task.title,
+                    Noor.type.bodySmall,
+                    if (done) colors.textTertiary else colors.textPrimary,
+                    Modifier.weight(1f),
+                )
+            }
+        }
+        if (more > 0) {
+            Line(stringResource(R.string.tasks_widget_more, num(more, numerals)), Noor.type.caption, colors.textTertiary, Modifier.padding(start = NoorSpacing.sm))
+        }
+    }
+}
+
+@Composable
+private fun WidgetTaskCircle(done: Boolean) {
+    val colors = Noor.colors
+    val fill by animateColorAsState(if (done) colors.accent else colors.accent.copy(alpha = 0f), Noor.motion.quick(), label = "tick")
+    Box(
+        Modifier
+            .size(20.dp)
+            .clip(NoorShapes.pill)
+            .background(fill)
+            .border(1.5.dp, if (done) colors.accent else colors.textTertiary, NoorShapes.pill),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (done) Icon(NoorIcons.Check, null, tint = colors.onAccent, modifier = Modifier.size(13.dp))
+    }
+}
+
+@Composable
+private fun AddTaskChip(label: String, onClick: (() -> Unit)?) {
+    val colors = Noor.colors
+    Row(
+        Modifier
+            .glass(colors, NoorShapes.pill)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(NoorIcons.Plus, null, tint = colors.accentGlow, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(NoorSpacing.xxs))
+        Line(label, Noor.type.caption, colors.textPrimary)
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Music
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * What plays, from Android's media sessions: the artwork, the title and the artist, and its
+ * buttons. Without notification access NOOR knows only whether something plays, and says so,
+ * with the way to allow it; the buttons still work. A tap on the card opens the app that plays.
+ */
+@Composable
+internal fun MusicWidget(
+    media: NowPlaying?,
+    size: WidgetSize,
+    modifier: Modifier,
+    onOpen: (() -> Unit)?,
+    onCommand: ((MediaCommand) -> Unit)?,
+    onAllowAccess: (() -> Unit)?,
+) {
+    val colors = Noor.colors
+    val title = stringResource(R.string.widget_music)
+    if (media == null) {
+        WidgetSurface(modifier, islamic = false, description = title, onClick = null) { Glyph(NoorIcons.Music, colors.accentGlow) }
+        return
+    }
+    val song = media.title?.takeIf { media.detailed && it.isNotBlank() }
+    val headline = song ?: stringResource(if (media.playing) R.string.music_widget_playing else R.string.music_widget_idle)
+    val subline = when {
+        song != null -> media.artist.orEmpty()
+        !media.detailed -> stringResource(R.string.music_widget_allow)
+        else -> stringResource(R.string.music_widget_open)
+    }
+    val playLabel = stringResource(if (media.playing) R.string.music_widget_pause else R.string.music_widget_play)
+    val stackActions = LocalStackActions.current
+    val actions = if (onCommand == null) stackActions else buildList {
+        if (media.canSkipPrevious) add(CustomAccessibilityAction(stringResource(R.string.music_widget_previous)) { onCommand(MediaCommand.PREVIOUS); true })
+        add(CustomAccessibilityAction(playLabel) { onCommand(MediaCommand.PLAY_PAUSE); true })
+        if (media.canSkipNext) add(CustomAccessibilityAction(stringResource(R.string.music_widget_next)) { onCommand(MediaCommand.NEXT); true })
+        if (!media.detailed && onAllowAccess != null) add(CustomAccessibilityAction(stringResource(R.string.music_widget_allow)) { onAllowAccess(); true })
+        addAll(stackActions)
+    }
+    CompositionLocalProvider(LocalStackActions provides actions) {
+        WidgetSurface(modifier, islamic = false, description = "$title. $headline. $subline", onClick = onOpen) {
+            if (size == WidgetSize.SMALL || size == WidgetSize.SLIM) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
+                        Artwork(media, Modifier.fillMaxHeight().aspectRatio(1f))
+                        Spacer(Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(NoorSpacing.sm))
+                    Line(headline, Noor.type.titleSmall, colors.textPrimary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Line(subline, Noor.type.caption, colors.textSecondary, Modifier.weight(1f))
+                        PlayButton(media.playing, playLabel, 36.dp, onClick = onCommand?.let { { it(MediaCommand.PLAY_PAUSE) } })
+                    }
+                }
+            } else {
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Artwork(media, Modifier.fillMaxHeight().aspectRatio(1f))
+                    Spacer(Modifier.width(NoorSpacing.lg))
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                        Line(title, Noor.type.label, colors.textSecondary)
+                        Line(headline, Noor.type.title, colors.textPrimary)
+                        Line(
+                            subline,
+                            Noor.type.bodySmall,
+                            if (!media.detailed) colors.accentGlow else colors.textSecondary,
+                            Modifier.then(if (!media.detailed && onAllowAccess != null) Modifier.clickable(role = Role.Button, onClick = onAllowAccess) else Modifier),
+                        )
+                        Spacer(Modifier.height(NoorSpacing.sm))
+                        // Media buttons keep their direction in right-to-left, as players draw them.
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
+                                SkipButton(NoorIcons.SkipPrevious, stringResource(R.string.music_widget_previous), media.canSkipPrevious, onClick = onCommand?.let { { it(MediaCommand.PREVIOUS) } })
+                                PlayButton(media.playing, playLabel, 44.dp, onClick = onCommand?.let { { it(MediaCommand.PLAY_PAUSE) } })
+                                SkipButton(NoorIcons.SkipNext, stringResource(R.string.music_widget_next), media.canSkipNext, onClick = onCommand?.let { { it(MediaCommand.NEXT) } })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The artwork Android reports, or NOOR's music glyph on glass. */
+@Composable
+private fun Artwork(media: NowPlaying, modifier: Modifier) {
+    val colors = Noor.colors
+    val art = media.art
+    val image = remember(art) { art?.asImageBitmap() }
+    Box(modifier.clip(NoorShapes.medium).background(colors.glassStrong), contentAlignment = Alignment.Center) {
+        if (image != null) {
+            Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Icon(NoorIcons.Music, null, tint = colors.accentGlow, modifier = Modifier.fillMaxSize(0.42f))
+        }
+    }
+}
+
+@Composable
+private fun PlayButton(playing: Boolean, label: String, size: Dp, onClick: (() -> Unit)?) {
+    val colors = Noor.colors
+    Box(
+        Modifier
+            .size(size)
+            .clip(NoorShapes.pill)
+            .background(colors.accent)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClickLabel = label, onClick = onClick) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(if (playing) NoorIcons.Pause else NoorIcons.PlayFilled, null, tint = colors.onAccent, modifier = Modifier.size(size * 0.44f))
+    }
+}
+
+@Composable
+private fun SkipButton(icon: ImageVector, label: String, enabled: Boolean, onClick: (() -> Unit)?) {
+    val colors = Noor.colors
+    Box(
+        Modifier
+            .size(36.dp)
+            .clip(NoorShapes.pill)
+            .then(if (onClick != null && enabled) Modifier.clickable(role = Role.Button, onClickLabel = label, onClick = onClick) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = if (enabled) colors.textPrimary else colors.textTertiary, modifier = Modifier.size(20.dp))
     }
 }

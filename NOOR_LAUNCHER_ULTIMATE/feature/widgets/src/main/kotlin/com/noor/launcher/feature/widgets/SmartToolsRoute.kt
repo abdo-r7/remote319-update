@@ -54,6 +54,8 @@ fun SmartToolsRoute(
     onOpenSettings: (destination: String) -> Unit,
     /** Opens NOOR AI; with a question, asks it (the NOOR AI widget). */
     onOpenNoorAi: (question: String?) -> Unit,
+    /** Opens a page of NOOR's spaces by its WidgetDestinations id (the tasks widget). */
+    onOpenSpaces: (destination: String) -> Unit,
     onAddAppWidget: (provider: WidgetProvider, size: WidgetSize) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SmartToolsViewModel = hiltViewModel(),
@@ -110,11 +112,18 @@ fun SmartToolsRoute(
     val currentState by rememberUpdatedState(state)
     // The global "touch feedback" switch wins over the tasbih's own.
     val currentHaptics by rememberUpdatedState(hapticsOn)
-    val actions = remember(context, view, onOpenIslamic, onOpenSettings, onOpenNoorAi) {
+    val actions = remember(context, view, onOpenIslamic, onOpenSettings, onOpenNoorAi, onOpenSpaces) {
         WidgetActions(
             openIslamic = onOpenIslamic,
             openSettings = onOpenSettings,
             openNoorAi = onOpenNoorAi,
+            openTasks = { adding -> onOpenSpaces(if (adding) WidgetDestinations.SPACES_TASKS_NEW else WidgetDestinations.SPACES_TASKS) },
+            completeTask = { id ->
+                if (currentHaptics) view.performHapticFeedback(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
+                viewModel.completeTask(id)
+            },
+            sendMedia = { command -> viewModel.sendMedia(command) },
+            openPlayer = { viewModel.openPlayer() },
             openClock = { viewModel.openClock() },
             openBatteryUsage = { context.startFirst(Intent(Intent.ACTION_POWER_USAGE_SUMMARY), Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
             tapTasbih = {

@@ -296,9 +296,9 @@ the jiggling icons of other platforms.
 
 ## 10. Iconography and imagery
 
-- **NoorIcons**: 87 glyphs drawn in code on a 24 dp grid with 1.75 dp rounded strokes (search, mic,
+- **NoorIcons**: 90 glyphs drawn in code on a 24 dp grid with 1.75 dp rounded strokes (search, mic,
   Quran, Qibla, tasbih, mosque, crescent, eight-pointed star, …). There is no icon font and no
-  extended Material icon library. Glyphs are tinted by the caller. All 87 are on the catalog's icon
+  extended Material icon library. Glyphs are tinted by the caller. All 90 are on the catalog's icon
   page, and `CatalogCompletenessTest` fails if one is missing. Added:
   - in 1.0.0-alpha04 for search results: Person, Phone, Message, Document, Calculator, Image, Play,
     Bolt (app shortcuts) and Copy;
@@ -311,7 +311,10 @@ the jiggling icons of other platforms.
     mobile data, dark mode, rotation lock, Battery Saver, the media controls and the arrow that marks
     what opens Android;
   - in 1.0.0-alpha10 for NOOR's lock: Fingerprint (ridges around a core, as Android's own prompt
-    shows) and Backspace (the PIN pad's delete key, mirrored in Arabic as the text it deletes runs).
+    shows) and Backspace (the PIN pad's delete key, mirrored in Arabic as the text it deletes runs);
+  - in 1.0.0-alpha12 for NOOR's spaces: Car (driving mode and the car's own app), Navigation (the
+    maps button, an arrowhead as navigation apps draw the user) and Checklist (the tasks: two ticked
+    lines and an open one, mirrored in Arabic so the ticks sit at the start of the line).
 - **App icon**: the Arabic letter ن (noon) drawn as a gold crescent bowl, with an eight-pointed star
   as its dot, on a Midnight Navy field with a soft Electric Blue glow. It is an adaptive icon, with a
   monochrome layer for Android 13+ themed icons. A 512 px render is in
@@ -357,7 +360,7 @@ never in the release APK.
   - spacing, radii and sizes;
   - every motion curve and the pulse loop, run by the Play button (nothing animates until then,
     so the page is still while it is read);
-  - all 87 icons.
+  - all 90 icons.
 - **Live controls.** Toggles toggle, choices select, and every button reports its tap.
 - **Labels and components.** The catalog's labels are English and always left-to-right. The
   components are shown right-to-left by default, as NOOR ships.

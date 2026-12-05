@@ -205,6 +205,13 @@ class IntentParserTest {
                 "التقويم الهجري" to NoorIntent.OpenPage(NoorPage.HIJRI_CALENDAR),
                 "إعدادات نور" to NoorIntent.OpenPage(NoorPage.NOOR_SETTINGS),
                 "open smart tools" to NoorIntent.OpenPage(NoorPage.SMART_TOOLS),
+                "افتح وضع القيادة" to NoorIntent.OpenPage(NoorPage.DRIVING_MODE),
+                "driving mode" to NoorIntent.OpenPage(NoorPage.DRIVING_MODE),
+                "مساحات نور" to NoorIntent.OpenPage(NoorPage.SPACES),
+                "افتح المهام" to NoorIntent.OpenPage(NoorPage.TASKS),
+                "open my tasks" to NoorIntent.OpenPage(NoorPage.TASKS),
+                // On its own, the word lists the tasks in the answer instead.
+                "المهام" to NoorIntent.ListTasks,
                 "افتح" to null,
             ),
         )

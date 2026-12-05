@@ -3,9 +3,10 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha11 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+**الإصدار 1.0.0-alpha12 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
 و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) و9 (Privacy &
-Security) و10 (Performance) مبنية ومختبرة آليًا، ومعها منبهات الفجر والجمعة والعمل (786 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
+Security) و10 (Performance) و11 (مساحات نور) مبنية ومختبرة آليًا، ومعها منبهات الفجر والجمعة والعمل (840 اختبارًا
+ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
 وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
@@ -28,6 +29,10 @@ Security) و10 (Performance) مبنية ومختبرة آليًا، ومعها �
 |---|---|---|---|---|---|
 | ![مركز التحكم](app/src/test/screenshots/control_center_ar.png) | ![ما يُشغَّل](app/src/test/screenshots/control_center_playing_ar.png) | ![ما لا يُسمح به](app/src/test/screenshots/control_center_locked_ar.png) | ![Control Center](app/src/test/screenshots/control_center_en.png) | ![إعداداته](app/src/test/screenshots/settings_control_center_ar.png) | ![التطبيقات السريعة](app/src/test/screenshots/settings_control_center_apps_ar.png) |
 
+| مساحات نور | وضع القيادة | السفر | الترفيه | المهام | أداتا المهام والموسيقى |
+|---|---|---|---|---|---|
+| ![مساحات نور](app/src/test/screenshots/spaces_hub_ar.png) | ![وضع القيادة](app/src/test/screenshots/driving_ar.png) | ![السفر](app/src/test/screenshots/travel_ar.png) | ![الترفيه](app/src/test/screenshots/entertainment_ar.png) | ![المهام](app/src/test/screenshots/tasks_ar.png) | ![أداتا المهام والموسيقى](app/src/test/screenshots/smart_tools_tasks_music_ar.png) |
+
 | الخصوصية والأمان | قفل التطبيقات | رمز نور | تطبيق مقفل | المخفية خلف القفل | Privacy |
 |---|---|---|---|---|---|
 | ![الخصوصية والأمان](app/src/test/screenshots/privacy_center_ar.png) | ![قفل التطبيقات](app/src/test/screenshots/privacy_app_lock_ar.png) | ![رمز نور](app/src/test/screenshots/privacy_pin_setup_ar.png) | ![تطبيق مقفل](app/src/test/screenshots/unlock_app_pin_ar.png) | ![المخفية](app/src/test/screenshots/privacy_hidden_locked_ar.png) | ![Privacy](app/src/test/screenshots/privacy_center_en.png) |
@@ -45,11 +50,12 @@ Security) و10 (Performance) مبنية ومختبرة آليًا، ومعها �
 - **البحث الذكي:** في التطبيقات واختصاراتها، وإعدادات نور والهاتف، وآلة حاسبة، وجهات الاتصال
   والملفات إن شغّلتها. تطبيع عربي يجد "اذكار" في "أذكار"، وكله على الجهاز بلا إنترنت.
 - **الأدوات الذكية:** لوحة أدوات بجانب الصفحات، كشاشة الأدوات في iOS، تفتحها بالسحب عند طرف الصفحات.
-  ست أدوات من نور بلا إنترنت (مواقيت الصلاة، والساعة والمنبه القادم، والقرآن الكريم من حيث توقفت،
-  والتقويم الهجري، والبطارية، والمسبحة تعدّ من الأداة نفسها)، وأدوات أي تطبيق على هاتفك من معرض
+  تسع أدوات من نور بلا إنترنت (مواقيت الصلاة، والساعة والمنبه القادم، والقرآن الكريم من حيث توقفت،
+  والتقويم الهجري، والبطارية، والمسبحة تعدّ من الأداة نفسها، وNOOR AI، والمهام تُنجزها بلمسة، والموسيقى بغلاف
+  ما يُشغَّل وأزراره)، وأدوات أي تطبيق على هاتفك من معرض
   بمعاينات حية. أربعة أحجام موحّدة، وترتيب بالسحب أو بقائمة الأداة أو بـ TalkBack.
 - **الإيماءات:** ثماني إيماءات على الرئيسية، ولكل منها إجراء تختاره: المكتبة، أو البحث، أو التخصيص،
-  أو الأدوات الذكية، أو NOOR AI، أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
+  أو الأدوات الذكية، أو NOOR AI، أو مساحات نور، أو وضع القيادة، أو إدارة الصفحات بالقرص، أو أي تطبيق. وفتح الإشعارات والإعدادات السريعة وقفل الشاشة عبر خدمة
   اختيارية تشرح نفسها قبل أن تشغّلها. مصممة لتترك لأندرويد وXOS إيماءاتهما.
 - **المركز الإسلامي:** القرآن الكريم بنص مشروع تنزيل كما هو وخط Amiri Quran، مع البحث والعلامات
   وموضع القراءة. وأذكار "حصن المسلم" برقم كل ذكر وعدّاد، والسبحة، والتقويم الهجري، وبوصلة القبلة،
@@ -68,6 +74,11 @@ Security) و10 (Performance) مبنية ومختبرة آليًا، ومعها �
   والوضع الداكن، وقفل التدوير، والموقع، وتوفير البطارية، وشريطا السطوع والصوت، والوسائط، والصلاة القادمة،
   وأربعة تطبيقات تختارها. ما يسمح أندرويد لتطبيق بتبديله يتبدّل منها، وما لا يسمح به يفتح لوحة أندرويد وعليه
   سهم صغير: لا ادعاء بما لا يستطيعه تطبيق.
+- **مساحات نور:** شاشة لكل جزء من يومك بأيقونتها واختصاراتها. **وضع القيادة** بأزرار كبيرة في متناول الإبهام
+  (الخرائط، والسيارة، وما يُشغَّل، والاتصال، والمساعد) يفتح كلٌّ منها تطبيقًا عندك، والشاشة مضاءة ما دام ظاهرًا.
+  و**السفر** بالصلاة حيث أنت والقبلة، و**الترفيه** بما يُشغَّل، و**المهام** بصفحتها: Enter يضيف، ولمسة تنجز،
+  والسحب يحذف مع "تراجع". **نور لا يتصل بسيارتك**: زرها يفتح تطبيقها الرسمي أو Android Auto. ولا تظهر مساحة لم
+  تُبنَ ([ECOSYSTEM](docs/ECOSYSTEM.md)).
 - **الخصوصية والأمان:** شاشة خاصة فيها قفل التطبيقات، والتطبيقات المخفية، وصلاحيات نور بحالتها الحقيقية،
   وما يحفظه نور وكيف تمسحه، وما يخرج من الهاتف. التطبيق الذي تقفله يطلب البصمة أو قفل الهاتف (نافذة
   أندرويد الرسمية) أو رمز نور قبل أن يُفتح من نور، على شاشة لا تُلتقط ولا تظهر في التطبيقات الحديثة. رمز
@@ -100,6 +111,7 @@ Security) و10 (Performance) مبنية ومختبرة آليًا، ومعها �
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | الألوان، والتباين، والخطوط، والمسافات، والحركة، والزجاج، والأيقونات، والكتالوج |
 | [FEATURES](docs/FEATURES.md) | كل ميزة وحالتها بصدق |
 | [PERMISSIONS](docs/PERMISSIONS.md) | الصلاحيات وأسبابها، وما لا يُطلب |
+| [ECOSYSTEM](docs/ECOSYSTEM.md) | مساحات نور: المبنية، والمخططة وما تحتاجه، وكيف تُضاف مساحة |
 | [ISLAMIC_SOURCES](docs/ISLAMIC_SOURCES.md) | مصدر كل نص ديني، وما تغيّر فيه، وكيف يُتحقق منه |
 | [IMPLEMENTATION_ROADMAP](docs/IMPLEMENTATION_ROADMAP.md) | المراحل 1–12 وبواباتها |
 | [BUILD_GUIDE](docs/BUILD_GUIDE.md) | البناء والتوقيع |
@@ -126,11 +138,11 @@ tzdata (ملكية عامة). المساعد السحابي: واجهة Claude A
 HOT 60 Pro (Android 15 / XOS 15).
 
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
-Room and DataStore, split into 21 modules. It has no ads and no analytics. Only NOOR AI's online
+Room and DataStore, split into 22 modules. It has no ads and no analytics. Only NOOR AI's online
 assistant uses the internet, and only after the user turns it on, accepts what it sends and adds
 their own key.
 
-Version 1.0.0-alpha11 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha12 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -218,6 +230,17 @@ And Phase 10, Performance:
 - no performance figure that was not measured: the steps to measure on the phone are in
   [docs/TESTING.md](docs/TESTING.md).
 
+And Phase 11, NOOR Spaces:
+- a screen for each part of the day, with its own icon and long-press shortcuts: driving mode, travel,
+  entertainment, tasks, and the night screen,
+- driving mode: the time in large type, the next prayer, and large buttons within the thumb's reach
+  for maps, the car, what is playing, the dial pad and the voice assistant; each opens an app on the
+  phone, through NOOR's lock if it is locked, and a button with no app asks the user to pick one,
+- the car is reached only through the maker's official app or Android Auto, whichever the user picks;
+  NOOR does not connect to the car itself,
+- a tasks page (the same tasks NOOR AI adds) and two new widgets, Tasks and Music,
+- no new permission, and no button for a space that is not built yet.
+
 And alarms the owner asked for:
 - a Fajr alarm that follows the adhan where the user is, every day, with snoozes that end before
   sunrise and an optional "are you awake?" check,
@@ -225,5 +248,5 @@ And alarms the owner asked for:
 - a work alarm on the user's country's work days, or the days they choose,
 - a ring screen over the lock screen that works before the first unlock after a restart.
 
-All 786 automated tests pass. On-device QA is pending. Start with
+All 840 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

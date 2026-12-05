@@ -238,6 +238,32 @@
             android:taskAffinity="${applicationId}.alarms"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- NOOR's spaces (driving mode, travel, entertainment), in their own task, so driving mode
+             sits in Recents beside the maps it opens. Opened from its icon (the alias below), its
+             shortcuts, home gestures, search and NOOR AI; it is not exported itself. -->
+        <activity
+            android:name=".spaces.SpacesActivity"
+            android:exported="false"
+            android:label="@string/spaces_label"
+            android:icon="@mipmap/ic_spaces"
+            android:roundIcon="@mipmap/ic_spaces"
+            android:taskAffinity="${applicationId}.spaces"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The spaces' own icon in NOOR's App Library and in other launchers. -->
+        <activity-alias
+            android:name=".SpacesLauncher"
+            android:exported="true"
+            android:label="@string/spaces_label"
+            android:icon="@mipmap/ic_spaces"
+            android:roundIcon="@mipmap/ic_spaces"
+            android:targetActivity=".spaces.SpacesActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- A ringing alarm's screen: over the lock screen, waking the screen, alone in its task and
              out of Recents. Runs before the first unlock after a restart (directBootAware). -->
         <activity

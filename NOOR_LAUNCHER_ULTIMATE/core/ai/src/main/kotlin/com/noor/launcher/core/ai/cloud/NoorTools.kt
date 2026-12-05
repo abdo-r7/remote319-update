@@ -136,6 +136,9 @@ class NoorTools @Inject constructor(
             "app_library" to NoorPage.APP_LIBRARY,
             "noor_settings" to NoorPage.NOOR_SETTINGS,
             "ai_settings" to NoorPage.AI_SETTINGS,
+            "driving_mode" to NoorPage.DRIVING_MODE,
+            "spaces" to NoorPage.SPACES,
+            "tasks" to NoorPage.TASKS,
         )
 
         val PROPERTIES = mapOf(
@@ -159,9 +162,9 @@ class NoorTools @Inject constructor(
    "input_schema": {"type": "object", "additionalProperties": false, "required": ["name"],
      "properties": {"name": {"type": "string", "description": "The app's name as the user said it, e.g. \"واتساب\" or \"YouTube\"."}}}},
   {"name": "open_noor_page", "eager_input_streaming": true,
-   "description": "Opens one of NOOR's own pages: the Islamic Center, the Quran, adhkar, tasbih, qibla, Hijri calendar, prayer times, night clock, Smart Tools, the App Library, NOOR's settings or NOOR AI's settings.",
+   "description": "Opens one of NOOR's own pages: the Islamic Center, the Quran, adhkar, tasbih, qibla, Hijri calendar, prayer times, night clock, Smart Tools, the App Library, NOOR's settings, NOOR AI's settings, driving mode, NOOR's spaces (driving, travel, entertainment, tasks) or the tasks page.",
    "input_schema": {"type": "object", "additionalProperties": false, "required": ["page"],
-     "properties": {"page": {"type": "string", "enum": ["islamic_center", "quran", "adhkar", "tasbih", "qibla", "hijri_calendar", "prayer_times", "night_clock", "smart_tools", "app_library", "noor_settings", "ai_settings"]}}}},
+     "properties": {"page": {"type": "string", "enum": ["islamic_center", "quran", "adhkar", "tasbih", "qibla", "hijri_calendar", "prayer_times", "night_clock", "smart_tools", "app_library", "noor_settings", "ai_settings", "driving_mode", "spaces", "tasks"]}}}},
   {"name": "quran_ayahs", "eager_input_streaming": true,
    "description": "Returns the exact text of ayahs from the Quran bundled in NOOR (Uthmani script, Tanzil), at most 10 per call, shown to the user as a card. Use it whenever you quote the Quran.",
    "input_schema": {"type": "object", "additionalProperties": false, "required": ["surah", "from_ayah"],
@@ -193,7 +196,7 @@ class NoorTools @Inject constructor(
    "input_schema": {"type": "object", "additionalProperties": false, "required": ["title"],
      "properties": {"title": {"type": "string"}}}},
   {"name": "smart_tools_suggest", "eager_input_streaming": true,
-   "description": "Lists the NOOR widgets (prayer times, clock, Quran, calendar, battery, tasbih) that the user hasn't added to Smart Tools, with a button to add each.",
+   "description": "Lists the NOOR widgets (prayer times, clock, Quran, calendar, battery, tasbih, NOOR AI, tasks, music) that the user hasn't added to Smart Tools, with a button to add each.",
    "input_schema": {"type": "object", "additionalProperties": false, "properties": {}}}
 ]
 """

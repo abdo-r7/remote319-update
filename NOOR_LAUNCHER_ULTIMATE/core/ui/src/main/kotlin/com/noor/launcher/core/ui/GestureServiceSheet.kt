@@ -51,6 +51,8 @@ fun GestureAction.labelRes(): Int = when (this) {
     GestureAction.OpenNightScreen -> R.string.gesture_action_night_screen
     GestureAction.OpenControlCenter -> R.string.gesture_action_control_center
     GestureAction.ToggleFlashlight -> R.string.gesture_action_flashlight
+    GestureAction.OpenSpaces -> R.string.gesture_action_spaces
+    GestureAction.OpenDrivingMode -> R.string.gesture_action_driving
 }
 
 /** How the settings and the home screen name a gesture's action; [appLabel] is null for an app that is gone. */

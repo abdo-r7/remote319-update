@@ -258,7 +258,7 @@ internal object Shots {
         override fun forget() = Unit
     }
 
-    const val VERSION = "1.0.0-alpha11"
+    const val VERSION = "1.0.0-alpha12"
 }
 
 /** Search screens shared by several screenshot classes. */
@@ -330,14 +330,16 @@ internal object SampleIcons : IconRepository {
         0xFF2B3A55.toInt() to 0xFF5E7396.toInt(),
     )
 
-    private val shortcuts = HashMap<Pair<String, Int>, Bitmap>()
+    // Keyed by label too: the same shortcut in Arabic and English draws its own initial, whichever
+    // screenshot runs first in this JVM.
+    private val shortcuts = HashMap<Triple<String, String, Int>, Bitmap>()
 
     override fun peek(key: AppKey, sizePx: Int, shape: IconShape): Bitmap = cache.getOrPut(Triple(key, sizePx, shape)) {
         draw(key.packageName, key.packageName.substringAfter("sample.").first(), sizePx, round = false)
     }
     override suspend fun load(key: AppKey, sizePx: Int, shape: IconShape): Bitmap = peek(key, sizePx, shape)
 
-    override fun peekShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap = shortcuts.getOrPut(shortcut.key to sizePx) {
+    override fun peekShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap = shortcuts.getOrPut(Triple(shortcut.key, shortcut.shortLabel, sizePx)) {
         draw(shortcut.packageName, shortcut.shortLabel.first(), sizePx, round = true)
     }
     override suspend fun loadShortcut(shortcut: AppShortcut, sizePx: Int): Bitmap = peekShortcut(shortcut, sizePx)

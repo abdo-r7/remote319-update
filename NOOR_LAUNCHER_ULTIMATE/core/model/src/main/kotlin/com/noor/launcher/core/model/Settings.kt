@@ -13,6 +13,7 @@ data class NoorSettings(
     val ai: AiSettings = AiSettings(),
     val alarms: AlarmSettings = AlarmSettings(),
     val controlCenter: ControlCenterSettings = ControlCenterSettings(),
+    val driving: DrivingSettings = DrivingSettings(),
     val onboardingCompleted: Boolean = false,
 )
 

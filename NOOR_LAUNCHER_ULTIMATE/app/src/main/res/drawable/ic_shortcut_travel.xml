@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shortcut icon: the travel space, NOOR's own glyph in Neon Cyan on midnight navy. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF0B1E3A"
+        android:pathData="M24,0 a24,24 0 1,1 0,48 a24,24 0 1,1 0,-48 Z" />
+    <group
+        android:scaleX="1.1"
+        android:scaleY="1.1"
+        android:translateX="10.8"
+        android:translateY="10.8">
+        <path
+            android:pathData="M10.8,9.2 V4.4 A1.2,1.2 0 0 1 13.2,4.4 V9.2 L20.5,13.5 V15.3 L13.2,13 V17.6 L15.5,19.3 V20.8 L12,19.8 L8.5,20.8 V19.3 L10.8,17.6 V13 L3.5,15.3 V13.5 Z"
+            android:strokeColor="#FF36D9FF"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

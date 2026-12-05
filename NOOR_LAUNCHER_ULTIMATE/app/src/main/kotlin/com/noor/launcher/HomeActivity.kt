@@ -47,6 +47,7 @@ import com.noor.launcher.feature.home.HomeRoute
 import com.noor.launcher.feature.widgets.SmartToolsRoute
 import com.noor.launcher.islamic.IslamicActivity
 import com.noor.launcher.settings.SettingsActivity
+import com.noor.launcher.spaces.SpacesActivity
 import com.noor.launcher.widgets.AddWidgetActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -185,6 +186,7 @@ private fun HomeActivity.NoorShell(
         when (target) {
             is AnswerAction.Target.Islamic -> startActivity(IslamicActivity.intent(this@NoorShell, target.destination))
             is AnswerAction.Target.Settings -> onOpenSettings(target.page)
+            is AnswerAction.Target.Space -> startActivity(SpacesActivity.intent(this@NoorShell, target.space))
             AnswerAction.Target.SmartTools -> {
                 aiOpen = false
                 toolsEditing = false
@@ -226,6 +228,7 @@ private fun HomeActivity.NoorShell(
                     },
                     onOpenSettings = onOpenSettings,
                     onOpenIslamic = onOpenIslamic,
+                    onOpenSpaces = { space -> startActivity(SpacesActivity.intent(this@NoorShell, space?.id)) },
                     onOpenSmartTools = { editing ->
                         toolsEditing = editing
                         instantClose = false
@@ -264,6 +267,7 @@ private fun HomeActivity.NoorShell(
                         onOpenIslamic = onOpenIslamic,
                         onOpenSettings = { destination -> onOpenSettings(destination) },
                         onOpenNoorAi = { question -> openNoorAi(question?.let(NoorAiRequest::Ask)) },
+                        onOpenSpaces = { destination -> startActivity(SpacesActivity.intent(this@NoorShell, destination)) },
                         onAddAppWidget = { provider, size -> startActivity(AddWidgetActivity.intent(this@NoorShell, provider, size)) },
                     )
                 }

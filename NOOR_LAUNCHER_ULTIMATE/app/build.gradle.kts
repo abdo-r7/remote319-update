@@ -35,8 +35,8 @@ android {
 
     defaultConfig {
         applicationId = "com.noor.launcher"
-        versionCode = 10_011
-        versionName = "1.0.0-alpha11"
+        versionCode = 10_012
+        versionName = "1.0.0-alpha12"
         vectorDrawables.useSupportLibrary = false
     }
 
@@ -118,6 +118,7 @@ dependencies {
     implementation(project(":feature:alarms"))
     implementation(project(":feature:controlcenter"))
     implementation(project(":feature:privacy"))
+    implementation(project(":feature:spaces"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

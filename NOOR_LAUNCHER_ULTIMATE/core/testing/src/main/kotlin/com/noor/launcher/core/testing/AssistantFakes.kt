@@ -43,6 +43,21 @@ class FakeTasksRepository(initial: List<NoorTask> = emptyList()) : TasksReposito
     override suspend fun delete(id: Long) {
         state.value = state.value.filterNot { it.id == id }
     }
+
+    override suspend fun restore(task: NoorTask) {
+        state.value = (state.value.filterNot { it.id == task.id } + task).sortedWith(ORDER)
+    }
+
+    override suspend fun clearCompleted(): Int {
+        val done = state.value.count { it.done }
+        state.value = state.value.filterNot { it.done }
+        return done
+    }
+
+    private companion object {
+        /** The real store's order: open tasks first, oldest first. */
+        val ORDER = compareBy<NoorTask>({ it.done }, { it.createdAt })
+    }
 }
 
 /** Smart Tools in memory: the newest widget on top, as the real store keeps them. */

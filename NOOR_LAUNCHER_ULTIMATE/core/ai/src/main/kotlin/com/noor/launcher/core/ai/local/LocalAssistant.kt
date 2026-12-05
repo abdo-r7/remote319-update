@@ -26,6 +26,7 @@ import com.noor.launcher.core.islamic.HijriNames
 import com.noor.launcher.core.islamic.quran.AyahRef
 import com.noor.launcher.core.islamic.quran.Revelation
 import com.noor.launcher.core.model.HijriDate
+import com.noor.launcher.core.model.NoorSpace
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.NoorTask
 import com.noor.launcher.core.model.NoorWidgetKind
@@ -183,6 +184,9 @@ class LocalAssistant @Inject constructor(
             NoorPage.APP_LIBRARY -> R.string.ai_page_app_library to Target.AppLibrary
             NoorPage.NOOR_SETTINGS -> R.string.ai_page_noor_settings to Target.Settings(null)
             NoorPage.AI_SETTINGS -> R.string.ai_page_ai_settings to Target.AiSettings
+            NoorPage.DRIVING_MODE -> R.string.ai_page_driving_mode to Target.Space(NoorSpace.DRIVING.id)
+            NoorPage.SPACES -> R.string.ai_page_spaces to Target.Space(null)
+            NoorPage.TASKS -> R.string.ai_page_tasks to Target.Space(NoorSpace.TASKS.id)
         }
         return LocalAnswer(text(R.string.ai_opening_page, text(name)), perform = target)
     }
@@ -405,17 +409,22 @@ class LocalAssistant @Inject constructor(
         return LocalAnswer(
             text(R.string.ai_task_added, title),
             cards = listOf(tasksCard(open.ifEmpty { all.filter { it.id == id } })),
+            actions = listOf(openTasks()),
         )
     }
 
+    /** The tasks' own page, where they are added, ticked off and deleted by hand. */
+    private fun openTasks() = AnswerAction(text(R.string.ai_action_open_tasks), Target.Space(NoorSpace.TASKS.id))
+
     private suspend fun listTasks(style: Style): LocalAnswer {
         val all = tasks.current()
-        if (all.isEmpty()) return LocalAnswer(text(R.string.ai_tasks_none))
+        if (all.isEmpty()) return LocalAnswer(text(R.string.ai_tasks_none), actions = listOf(openTasks()))
         val open = all.filter { !it.done }
-        if (open.isEmpty()) return LocalAnswer(text(R.string.ai_tasks_all_done))
+        if (open.isEmpty()) return LocalAnswer(text(R.string.ai_tasks_all_done), actions = listOf(openTasks()))
         return LocalAnswer(
             context.resources.getQuantityString(R.plurals.ai_tasks_open, open.size, style.n(open.size)),
             cards = listOf(tasksCard(open)),
+            actions = listOf(openTasks()),
             context = context.resources.getQuantityString(R.plurals.ai_tasks_open, open.size, open.size.toString()) + "\n" +
                 open.joinToString("\n") { "- ${it.title}" },
         )
@@ -551,6 +560,8 @@ class LocalAssistant @Inject constructor(
             NoorWidgetKind.BATTERY to (R.string.ai_tool_battery to R.string.ai_tool_battery_about),
             NoorWidgetKind.TASBIH to (R.string.ai_tool_tasbih to R.string.ai_tool_tasbih_about),
             NoorWidgetKind.AI to (R.string.ai_tool_ai to R.string.ai_tool_ai_about),
+            NoorWidgetKind.TASKS to (R.string.ai_tool_tasks to R.string.ai_tool_tasks_about),
+            NoorWidgetKind.MUSIC to (R.string.ai_tool_music to R.string.ai_tool_music_about),
         )
     }
 }

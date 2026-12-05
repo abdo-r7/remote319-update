@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The hub -->
+    <string name="spaces_title">NOOR spaces</string>
+    <string name="spaces_back">Back</string>
+    <string name="spaces_close">Close</string>
+    <string name="spaces_intro">A space for each moment of your day: what you need, one tap away, from your own apps.</string>
+    <string name="space_driving">Driving mode</string>
+    <string name="space_driving_sub">Maps, audio, calls and the next prayer, with big buttons within your thumb\'s reach.</string>
+    <string name="space_travel">Travel</string>
+    <string name="space_travel_sub">Qibla and prayer times where you are, and your travel apps</string>
+    <string name="space_entertainment">Entertainment</string>
+    <string name="space_entertainment_sub">What\'s playing, and your entertainment apps and games</string>
+    <string name="space_night">Night screen</string>
+    <string name="space_night_sub">A calm clock for the dark, with no harsh light</string>
+    <string name="space_tasks">Tasks</string>
+    <string name="space_tasks_sub">Write down what you have to do, tick it off with a tap</string>
+    <string name="spaces_more_note">More spaces come as trusted, official integrations become available.</string>
+
+    <!-- Driving mode -->
+    <string name="driving_date">%1$s, %2$s</string>
+    <string name="driving_maps">Maps</string>
+    <string name="driving_maps_pick">Choose a maps app</string>
+    <string name="driving_car">Car</string>
+    <string name="driving_car_pick">Choose your car\'s official app</string>
+    <string name="driving_audio">Audio</string>
+    <string name="driving_audio_pick">Choose an audio app</string>
+    <string name="driving_call">Call</string>
+    <string name="driving_call_sub">Dialer</string>
+    <string name="driving_assistant">Voice assistant</string>
+    <string name="driving_assistant_sub">Speak, don\'t look</string>
+    <string name="driving_car_note">NOOR doesn\'t talk to your car itself: the Car button opens the official app you choose, your car maker\'s app or Android Auto.</string>
+
+    <!-- Driving mode settings -->
+    <string name="driving_setup_title">Driving mode settings</string>
+    <string name="driving_setup_apps">App buttons</string>
+    <string name="driving_setup_none">Not chosen</string>
+    <string name="driving_setup_automatic">Automatic: %1$s</string>
+    <string name="driving_setup_apps_note">Your choices stay on your phone. A hidden app never shows here, and a locked app asks for NOOR\'s lock before it opens.</string>
+    <string name="driving_setup_screen">Screen</string>
+    <string name="driving_keep_on">Keep the screen on</string>
+    <string name="driving_keep_on_sub">While driving mode is open in front of you</string>
+
+    <!-- Picking an app -->
+    <string name="picker_title_maps">Maps app</string>
+    <string name="picker_title_audio">Audio app</string>
+    <string name="picker_title_car">Car app</string>
+    <string name="picker_search">Search your apps</string>
+    <string name="picker_clear_search">Clear search</string>
+    <string name="picker_clear">No choice</string>
+    <string name="picker_clear_sub">Driving mode uses your phone\'s default app</string>
+    <string name="picker_clear_sub_car">The Car button keeps asking you to choose</string>
+    <string name="picker_suggested">Suggested</string>
+    <string name="picker_all">All apps</string>
+    <string name="picker_empty">No apps by that name</string>
+    <string name="picker_selected">Selected</string>
+
+    <!-- What plays -->
+    <string name="media_playing">Now playing</string>
+    <string name="media_not_playing">Nothing playing</string>
+    <string name="media_show_what_plays">Show what\'s playing</string>
+    <string name="media_open_app">Open %1$s</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Next</string>
+    <string name="media_previous">Previous</string>
+
+    <!-- Travel -->
+    <string name="travel_next_prayer">Next prayer where you are</string>
+    <string name="travel_tomorrow">tomorrow</string>
+    <string name="travel_location_title">Set your location</string>
+    <string name="travel_location_message">Prayer times and the Qibla are worked out from your location, and follow you when you travel.</string>
+    <string name="travel_set_location">Set location</string>
+    <string name="travel_change_location">Change location</string>
+    <string name="travel_unavailable">Prayer times can\'t be worked out right now.</string>
+    <string name="travel_timezone">Local time: %1$s</string>
+    <string name="travel_qibla">Qibla</string>
+    <string name="travel_qibla_sub">The Kaaba\'s direction from here</string>
+    <string name="travel_prayers">Prayer times</string>
+    <string name="travel_prayers_sub">Today and tomorrow</string>
+    <string name="travel_apps">Maps &amp; travel apps</string>
+    <string name="travel_apps_empty">No maps or travel apps on your phone yet. You can move any app into this category from the App Library.</string>
+
+    <!-- Entertainment -->
+    <string name="entertainment_now">Now playing</string>
+    <string name="entertainment_apps">Entertainment &amp; games</string>
+    <string name="entertainment_apps_empty">No entertainment apps or games on your phone yet. You can move any app into this category from the App Library.</string>
+
+    <!-- Search -->
+    <string name="search_spaces_subtitle">A NOOR space</string>
+    <string name="search_spaces_hub_subtitle">Driving, travel, entertainment and tasks</string>
+    <string name="search_tasks_subtitle">Your to-do list in NOOR</string>
+    <string name="search_new_task">New task</string>
+
+    <!-- Tasks -->
+    <plurals name="tasks_open_count">
+        <item quantity="one">1 open task</item>
+        <item quantity="other">%1$s open tasks</item>
+    </plurals>
+    <string name="tasks_summary_start">Start with just one.</string>
+    <string name="tasks_summary_all_done">Everything is done. Well done!</string>
+    <string name="tasks_summary_done">%1$s of %2$s done</string>
+    <string name="tasks_new_hint">New task</string>
+    <string name="tasks_add">Add the task</string>
+    <string name="tasks_open">Open</string>
+    <string name="tasks_all_done">No open tasks</string>
+    <string name="tasks_done">Completed (%1$s)</string>
+    <string name="tasks_clear">Clear completed</string>
+    <string name="tasks_clear_title">Clear completed tasks?</string>
+    <plurals name="tasks_clear_message">
+        <item quantity="one">1 completed task will be deleted from your phone.</item>
+        <item quantity="other">%1$s completed tasks will be deleted from your phone.</item>
+    </plurals>
+    <string name="tasks_cancel">Cancel</string>
+    <string name="tasks_delete">Delete task</string>
+    <string name="tasks_deleted">Deleted “%1$s”</string>
+    <string name="tasks_undo">Undo</string>
+    <string name="tasks_state_open">Not done</string>
+    <string name="tasks_state_done">Done</string>
+    <string name="tasks_empty_title">No tasks yet</string>
+    <string name="tasks_empty">Write one on the line above, or tell NOOR AI: “Add a task…”. Your tasks stay on your phone.</string>
+    <string name="tasks_note">Tap the circle to complete a task, swipe it to delete it. Your tasks stay on your phone, and they are the same in NOOR AI and the tasks widget.</string>
+</resources>

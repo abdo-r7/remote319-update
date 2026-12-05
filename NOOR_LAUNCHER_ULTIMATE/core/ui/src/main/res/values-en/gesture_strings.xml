@@ -35,6 +35,8 @@
     <string name="gesture_action_islamic_center">Open the Islamic Center</string>
     <string name="gesture_action_qibla">Qibla direction</string>
     <string name="gesture_action_night_screen">Night screen</string>
+    <string name="gesture_action_spaces">NOOR spaces</string>
+    <string name="gesture_action_driving">Driving mode</string>
     <string name="gesture_action_control_center">Control Center</string>
     <string name="gesture_action_flashlight">Flashlight on or off</string>
     <string name="gesture_action_launch_app">Open an app…</string>

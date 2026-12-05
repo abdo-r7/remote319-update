@@ -666,6 +666,43 @@ object NoorIcons {
             fill { circle(6.6f, 8f, 1.6f); circle(17.4f, 16f, 1.6f) }
         }
     }
+
+    // NOOR's spaces.
+
+    /** Driving mode and the car's own app: a car seen from the front, its lights and wheels. */
+    val Car by lazy {
+        icon("Car") {
+            stroke {
+                moveTo(5f, 11f); lineTo(6.6f, 6.4f); arcTo(1.6f, 1.6f, 0f, false, true, 8.1f, 5.3f); horizontalLineTo(15.9f)
+                arcTo(1.6f, 1.6f, 0f, false, true, 17.4f, 6.4f); lineTo(19f, 11f)
+                roundRect(3.5f, 11f, 20.5f, 17f, 2f)
+                line(6.5f, 17f, 6.5f, 19f)
+                line(17.5f, 17f, 17.5f, 19f)
+            }
+            fill { circle(7.3f, 14f, 1.2f); circle(16.7f, 14f, 1.2f) }
+        }
+    }
+
+    /** Navigation: the arrow a map follows. */
+    val Navigation by lazy {
+        icon("Navigation") {
+            stroke { moveTo(12f, 3.5f); lineTo(19f, 20f); lineTo(12f, 16.2f); lineTo(5f, 20f); close() }
+        }
+    }
+
+    /** Tasks: two ticked lines and an open one. Mirrored in right-to-left, so the ticks lead. */
+    val Checklist by lazy {
+        icon("Checklist", autoMirror = true) {
+            stroke {
+                moveTo(3.6f, 6.4f); lineTo(5.2f, 8f); lineTo(8.2f, 4.8f)
+                line(11.5f, 6.5f, 20.5f, 6.5f)
+                moveTo(3.6f, 12f); lineTo(5.2f, 13.6f); lineTo(8.2f, 10.4f)
+                line(11.5f, 12f, 20.5f, 12f)
+                circle(5.9f, 17.8f, 2f)
+                line(11.5f, 17.8f, 20.5f, 17.8f)
+            }
+        }
+    }
 }
 
 private class IconScope(private val builder: ImageVector.Builder) {

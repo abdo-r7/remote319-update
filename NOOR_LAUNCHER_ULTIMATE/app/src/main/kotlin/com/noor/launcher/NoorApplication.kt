@@ -19,7 +19,6 @@ import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.model.AlarmSettings
 import com.noor.launcher.core.model.NumeralStyle
 import com.noor.launcher.core.model.PrayerSettings
-import com.noor.launcher.islamic.IslamicShortcuts
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -77,7 +76,7 @@ class NoorApplication : Application() {
     private fun startUnlockedWork() {
         if (!unlockedWorkStarted.compareAndSet(false, true)) return
         packageJanitor.start()
-        appScope.launch(io) { IslamicShortcuts.publish(this@NoorApplication) }
+        appScope.launch(io) { NoorShortcuts.publish(this@NoorApplication) }
         appScope.launch(io) {
             prayerNotifier.ensureChannels()
             // The next prayer alert follows the settings: location, method, offsets and the

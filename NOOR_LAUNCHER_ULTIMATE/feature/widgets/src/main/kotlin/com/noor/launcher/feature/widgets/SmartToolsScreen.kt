@@ -110,6 +110,8 @@ internal val NoorWidgetKind.nameRes: Int
         NoorWidgetKind.BATTERY -> R.string.widget_battery
         NoorWidgetKind.TASBIH -> R.string.widget_tasbih
         NoorWidgetKind.AI -> R.string.widget_ai
+        NoorWidgetKind.TASKS -> R.string.widget_tasks
+        NoorWidgetKind.MUSIC -> R.string.widget_music
     }
 
 internal val NoorWidgetKind.aboutRes: Int
@@ -121,6 +123,8 @@ internal val NoorWidgetKind.aboutRes: Int
         NoorWidgetKind.BATTERY -> R.string.widget_battery_about
         NoorWidgetKind.TASBIH -> R.string.widget_tasbih_about
         NoorWidgetKind.AI -> R.string.widget_ai_about
+        NoorWidgetKind.TASKS -> R.string.widget_tasks_about
+        NoorWidgetKind.MUSIC -> R.string.widget_music_about
     }
 
 internal val NoorWidgetKind.icon: ImageVector
@@ -132,6 +136,8 @@ internal val NoorWidgetKind.icon: ImageVector
         NoorWidgetKind.BATTERY -> NoorIcons.Battery
         NoorWidgetKind.TASBIH -> NoorIcons.Tasbih
         NoorWidgetKind.AI -> NoorIcons.Sparkle
+        NoorWidgetKind.TASKS -> NoorIcons.Checklist
+        NoorWidgetKind.MUSIC -> NoorIcons.Music
     }
 
 /** Islamic widgets carry the Islamic colour in menus and the gallery. */

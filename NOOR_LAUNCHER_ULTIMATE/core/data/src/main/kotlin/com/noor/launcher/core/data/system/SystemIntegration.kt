@@ -65,6 +65,15 @@ interface DefaultAppsResolver {
 
     /** The Control Center's apps until the user picks their own: camera, calculator, clock, calendar. */
     fun controlCenterPackages(): List<String>
+
+    /** Driving mode's map until the user picks one: the app Android opens a place in. */
+    fun navigationPackage(): String? = null
+
+    /** Driving mode's music until the user picks one: Android's music app. */
+    fun musicPackage(): String? = null
+
+    /** Whether the phone has a voice assistant (the one its side key or "Hey…" opens). */
+    fun hasVoiceAssistant(): Boolean = false
 }
 
 @Singleton
@@ -95,6 +104,13 @@ class PackageManagerDefaultAppsResolver @Inject constructor(
         resolve(Intent(AlarmClock.ACTION_SHOW_ALARMS)),
         resolve(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)),
     ).distinct()
+
+    override fun navigationPackage(): String? = resolve(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=")))
+
+    override fun musicPackage(): String? =
+        resolve(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC))
+
+    override fun hasVoiceAssistant(): Boolean = resolve(Intent(Intent.ACTION_VOICE_COMMAND)) != null
 
     private fun resolve(intent: Intent): String? {
         val pm = context.packageManager

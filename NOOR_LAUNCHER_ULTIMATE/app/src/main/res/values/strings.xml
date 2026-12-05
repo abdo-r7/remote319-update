@@ -7,6 +7,15 @@
     <string name="privacy_label">الخصوصية والأمان</string>
     <string name="unlock_label">قفل نور</string>
     <string name="alarms_label">المنبهات</string>
+    <string name="spaces_label">مساحات نور</string>
+    <string name="shortcut_driving">القيادة</string>
+    <string name="shortcut_driving_long">وضع القيادة</string>
+    <string name="shortcut_travel">السفر</string>
+    <string name="shortcut_travel_long">مساحة السفر</string>
+    <string name="shortcut_entertainment">الترفيه</string>
+    <string name="shortcut_entertainment_long">مساحة الترفيه</string>
+    <string name="shortcut_new_task">مهمة جديدة</string>
+    <string name="shortcut_new_task_long">مهمة جديدة في نور</string>
     <string name="shortcut_quran">القرآن</string>
     <string name="shortcut_quran_long">القرآن الكريم</string>
     <string name="shortcut_qibla">القبلة</string>

@@ -499,6 +499,10 @@ class IntentParser(private val surahs: SurahIndex) {
             NoorPage.SMART_TOOLS to set("الأدوات الذكية", "الأدوات", "الويدجت", "smart tools", "widgets"),
             NoorPage.APP_LIBRARY to set("مكتبة التطبيقات", "كل التطبيقات", "جميع التطبيقات", "app library", "all apps"),
             NoorPage.NOOR_SETTINGS to set("إعدادات نور", "اعدادات المشغل", "إعدادات الواجهة", "noor settings", "launcher settings"),
+            NoorPage.DRIVING_MODE to set("وضع القيادة", "وضع السيارة", "شاشة القيادة", "driving mode", "car mode", "drive mode"),
+            NoorPage.SPACES to set("مساحات نور", "المساحات", "noor spaces", "spaces"),
+            // On their own these list the tasks in the answer; "افتح المهام" opens their page.
+            NoorPage.TASKS to set("المهام", "مهامي", "قائمة المهام", "صفحة المهام", "tasks", "my tasks", "tasks page", "todo list", "to do list"),
             NoorPage.AI_SETTINGS to set("إعدادات المساعد", "إعدادات نور الذكي", "إعدادات noor ai", "ai settings", "assistant settings", "noor ai settings"),
         )
     }

@@ -33,6 +33,7 @@ import com.noor.launcher.core.designsystem.icon.NoorIcons
 import com.noor.launcher.core.model.AppShortcut
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.LauncherApp
+import com.noor.launcher.core.model.NoorSpace
 import com.noor.launcher.core.ui.AppActionsSheet
 import com.noor.launcher.core.ui.GestureServiceSheet
 import com.noor.launcher.core.ui.R as UiR
@@ -67,6 +68,7 @@ fun HomeRoute(
     onOpenSearch: (initialQuery: String?) -> Unit,
     onOpenSettings: (destination: String?) -> Unit,
     onOpenIslamic: (destination: String) -> Unit,
+    onOpenSpaces: (space: NoorSpace?) -> Unit,
     /** Opens Smart Tools; [editing] opens it ready to add and arrange widgets. */
     onOpenSmartTools: (editing: Boolean) -> Unit,
     /** Opens NOOR AI, the assistant. */
@@ -98,6 +100,7 @@ fun HomeRoute(
     val openSearch by rememberUpdatedState(onOpenSearch)
     val openSettings by rememberUpdatedState(onOpenSettings)
     val openIslamic by rememberUpdatedState(onOpenIslamic)
+    val openSpaces by rememberUpdatedState(onOpenSpaces)
     val openSmartTools by rememberUpdatedState(onOpenSmartTools)
     val openNoorAi by rememberUpdatedState(onOpenNoorAi)
     val openControlCenter by rememberUpdatedState(onOpenControlCenter)
@@ -188,6 +191,8 @@ fun HomeRoute(
                     GestureAction.OpenIslamicCenter -> openIslamic(HomeDestinations.ISLAMIC_HUB)
                     GestureAction.OpenQibla -> openIslamic(HomeDestinations.ISLAMIC_QIBLA)
                     GestureAction.OpenNightScreen -> openIslamic(HomeDestinations.ISLAMIC_NIGHT)
+                    GestureAction.OpenSpaces -> openSpaces(null)
+                    GestureAction.OpenDrivingMode -> openSpaces(NoorSpace.DRIVING)
                     is GestureAction.LaunchApp -> viewModel.launchFromGesture(action.app)
                 }
             },

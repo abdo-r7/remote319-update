@@ -11,6 +11,7 @@ import com.noor.launcher.core.model.AiSettings
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AsrMadhab
 import com.noor.launcher.core.model.ControlCenterSettings
+import com.noor.launcher.core.model.DrivingSettings
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.IconShape
@@ -270,6 +271,22 @@ class SettingsDataSourceTest {
         // Another setting saved later keeps the choice.
         ds.update { it.copy(home = it.home.copy(gridColumns = 5)) }
         assertThat(SettingsDataSource(store).settings.first().gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenQuickSettings)
+    }
+
+    @Test
+    fun `driving mode's apps are the user's own picks, kept, and none until they pick one`() = runTest(UnconfinedTestDispatcher()) {
+        val file = tmp.newFile("driving.preferences_pb").also { it.delete() }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        val ds = SettingsDataSource(store)
+        assertThat(ds.settings.first().driving).isEqualTo(DrivingSettings())
+        val maps = AppKey("com.maps", "com.maps.Main", 0)
+        val car = AppKey("com.carmaker.app", "com.carmaker.app.Home", 10)
+        ds.update { it.copy(driving = DrivingSettings(navigationApp = maps, carApp = car, keepScreenOn = false)) }
+        val read = SettingsDataSource(store).settings.first().driving
+        assertThat(read).isEqualTo(DrivingSettings(navigationApp = maps, mediaApp = null, carApp = car, keepScreenOn = false))
+        // Cleared again: no app, not an empty one.
+        ds.update { it.copy(driving = it.driving.copy(carApp = null)) }
+        assertThat(SettingsDataSource(store).settings.first().driving.carApp).isNull()
     }
 
     @Test

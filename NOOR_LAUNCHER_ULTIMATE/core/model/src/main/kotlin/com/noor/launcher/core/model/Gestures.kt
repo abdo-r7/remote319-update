@@ -72,6 +72,10 @@ sealed interface GestureAction {
 
     /** NOOR AI, the assistant (Phase 7). */
     data object OpenNoorAi : GestureAction { override val id = "noor_ai" }
+
+    /** NOOR's spaces (Phase 11): driving, travel, entertainment and the night screen. */
+    data object OpenSpaces : GestureAction { override val id = "spaces" }
+    data object OpenDrivingMode : GestureAction { override val id = "driving_mode" }
     data class LaunchApp(val app: AppKey) : GestureAction {
         override val id: String get() = PREFIX + app.flatten()
     }
@@ -86,6 +90,7 @@ sealed interface GestureAction {
                 None, OpenAppLibrary, OpenSearch, OpenNotifications, OpenQuickSettings,
                 OpenControlCenter, LockScreen, HomeCustomization, PageOverview, OpenNoorSettings,
                 OpenIslamicCenter, OpenQibla, ToggleFlashlight, OpenNightScreen, OpenSmartTools, OpenNoorAi,
+                OpenSpaces, OpenDrivingMode,
             )
         }
 
@@ -98,7 +103,7 @@ sealed interface GestureAction {
             listOf(
                 None, OpenAppLibrary, OpenSearch, OpenControlCenter, OpenNoorAi, OpenSmartTools, ToggleFlashlight,
                 OpenNotifications, OpenQuickSettings, LockScreen, HomeCustomization, PageOverview, OpenNoorSettings,
-                OpenIslamicCenter, OpenQibla, OpenNightScreen,
+                OpenIslamicCenter, OpenQibla, OpenNightScreen, OpenSpaces, OpenDrivingMode,
             )
         }
 

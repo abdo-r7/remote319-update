@@ -316,9 +316,15 @@ class FakeDefaultHomeManager(var isDefault: Boolean = false) : com.noor.launcher
 class FakeDefaultAppsResolver(
     private val packages: List<String> = emptyList(),
     private val controlCenter: List<String> = emptyList(),
+    private val navigation: String? = null,
+    private val music: String? = null,
+    private val voiceAssistant: Boolean = false,
 ) : com.noor.launcher.core.data.system.DefaultAppsResolver {
     override fun dockPackages(): List<String> = packages
     override fun controlCenterPackages(): List<String> = controlCenter
+    override fun navigationPackage(): String? = navigation
+    override fun musicPackage(): String? = music
+    override fun hasVoiceAssistant(): Boolean = voiceAssistant
 }
 
 class FakeAppActions(var launchSucceeds: Boolean = true) : com.noor.launcher.core.data.system.AppActions {

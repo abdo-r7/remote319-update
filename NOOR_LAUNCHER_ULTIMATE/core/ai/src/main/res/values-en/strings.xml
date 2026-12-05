@@ -13,6 +13,9 @@
     <string name="ai_page_hijri_calendar">the Hijri calendar</string>
     <string name="ai_page_prayer_times">prayer times</string>
     <string name="ai_page_night_clock">the night clock</string>
+    <string name="ai_page_driving_mode">driving mode</string>
+    <string name="ai_page_spaces">NOOR spaces</string>
+    <string name="ai_page_tasks">tasks</string>
     <string name="ai_page_smart_tools">Smart Tools</string>
     <string name="ai_page_app_library">the App Library</string>
     <string name="ai_page_noor_settings">NOOR settings</string>
@@ -71,6 +74,7 @@
     <string name="ai_tools_suggest">Tools you haven’t added to Smart Tools yet:</string>
     <string name="ai_tools_all_added">You already have all of NOOR’s tools.</string>
     <string name="ai_action_open_tools">Open Smart Tools</string>
+    <string name="ai_action_open_tasks">Open tasks</string>
     <string name="ai_action_add_tool">Add %1$s</string>
     <string name="ai_tool_prayer">Prayer times</string>
     <string name="ai_tool_prayer_about">The next prayer and the time left</string>
@@ -86,6 +90,10 @@
     <string name="ai_tool_tasbih_about">A tap-to-count tasbih</string>
     <string name="ai_tool_ai">NOOR AI</string>
     <string name="ai_tool_ai_about">A question with one tap from Smart Tools</string>
+    <string name="ai_tool_tasks">Tasks</string>
+    <string name="ai_tool_tasks_about">Your open tasks, ticked off with a tap</string>
+    <string name="ai_tool_music">Music</string>
+    <string name="ai_tool_music_about">What plays now, with its buttons</string>
 
     <string name="ai_searching">Searching for “%1$s”.</string>
     <string name="ai_salam_reply">Wa alaykum as-salam wa rahmatullahi wa barakatuh.</string>

@@ -49,6 +49,10 @@ interface TaskDao {
     @Insert
     suspend fun insert(task: TaskEntity): Long
 
+    /** Puts a deleted task back as it was, under its own id. */
+    @Upsert
+    suspend fun restore(task: TaskEntity)
+
     @Query("UPDATE tasks SET done = :done WHERE id = :id")
     suspend fun setDone(id: Long, done: Boolean)
 
@@ -56,5 +60,5 @@ interface TaskDao {
     suspend fun delete(id: Long)
 
     @Query("DELETE FROM tasks WHERE done = 1")
-    suspend fun deleteCompleted()
+    suspend fun deleteCompleted(): Int
 }

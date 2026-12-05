@@ -14,6 +14,9 @@
     <string name="ai_page_hijri_calendar">التقويم الهجري</string>
     <string name="ai_page_prayer_times">مواقيت الصلاة</string>
     <string name="ai_page_night_clock">الساعة الليلية</string>
+    <string name="ai_page_driving_mode">وضع القيادة</string>
+    <string name="ai_page_spaces">مساحات نور</string>
+    <string name="ai_page_tasks">المهام</string>
     <string name="ai_page_smart_tools">الأدوات الذكية</string>
     <string name="ai_page_app_library">مكتبة التطبيقات</string>
     <string name="ai_page_noor_settings">إعدادات NOOR</string>
@@ -80,6 +83,7 @@
     <string name="ai_tools_suggest">أدوات لم تضفها بعد إلى الأدوات الذكية:</string>
     <string name="ai_tools_all_added">أضفت كل أدوات NOOR بالفعل.</string>
     <string name="ai_action_open_tools">افتح الأدوات الذكية</string>
+    <string name="ai_action_open_tasks">افتح المهام</string>
     <string name="ai_action_add_tool">أضف %1$s</string>
     <string name="ai_tool_prayer">مواقيت الصلاة</string>
     <string name="ai_tool_prayer_about">الصلاة القادمة والوقت الباقي عليها</string>
@@ -95,6 +99,10 @@
     <string name="ai_tool_tasbih_about">عدّاد تسبيح بلمسة</string>
     <string name="ai_tool_ai">NOOR AI</string>
     <string name="ai_tool_ai_about">سؤال بلمسة من الأدوات الذكية</string>
+    <string name="ai_tool_tasks">المهام</string>
+    <string name="ai_tool_tasks_about">مهامك المفتوحة، تنجزها بلمسة</string>
+    <string name="ai_tool_music">الموسيقى</string>
+    <string name="ai_tool_music_about">ما يُشغَّل الآن بأزراره</string>
 
     <string name="ai_searching">أبحث عن «%1$s».</string>
     <string name="ai_salam_reply">وعليكم السلام ورحمة الله وبركاته.</string>

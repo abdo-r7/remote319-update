@@ -35,6 +35,8 @@
     <string name="gesture_action_islamic_center">فتح المركز الإسلامي</string>
     <string name="gesture_action_qibla">اتجاه القبلة</string>
     <string name="gesture_action_night_screen">شاشة الليل</string>
+    <string name="gesture_action_spaces">مساحات نور</string>
+    <string name="gesture_action_driving">وضع القيادة</string>
     <string name="gesture_action_control_center">مركز التحكم</string>
     <string name="gesture_action_flashlight">تشغيل الكشاف أو إطفاؤه</string>
     <string name="gesture_action_launch_app">فتح تطبيق…</string>

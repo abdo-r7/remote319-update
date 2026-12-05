@@ -8,6 +8,7 @@ import com.noor.launcher.alarm.AlarmRingService
 import com.noor.launcher.alarm.AlarmsActivity
 import com.noor.launcher.core.ai.AssistantDestinations
 import com.noor.launcher.core.data.system.NoorScreens
+import com.noor.launcher.core.model.NoorSpace
 import com.noor.launcher.feature.alarms.AlarmsDestinations
 import com.noor.launcher.feature.appdrawer.LibraryDestinations
 import com.noor.launcher.feature.controlcenter.ControlCenterDestinations
@@ -19,10 +20,14 @@ import com.noor.launcher.feature.privacy.PrivacyPage
 import com.noor.launcher.feature.privacy.privacyPage
 import com.noor.launcher.feature.settings.SettingsDestinations
 import com.noor.launcher.feature.settings.SettingsPage
+import com.noor.launcher.feature.spaces.SpacesDestinations
+import com.noor.launcher.feature.spaces.SpacesLinks
+import com.noor.launcher.feature.spaces.SpacesScreen
 import com.noor.launcher.feature.widgets.WidgetDestinations
 import com.noor.launcher.islamic.IslamicActivity
 import com.noor.launcher.privacy.PrivacyActivity
 import com.noor.launcher.security.UnlockActivity
+import com.noor.launcher.spaces.SpacesActivity
 import org.junit.Test
 
 /** Features name settings pages by id, as they cannot see each other: every id must open its page. */
@@ -39,6 +44,7 @@ class DestinationsTest {
             IslamicSettingsLinks.LOCATION to SettingsPage.Location,
             IslamicSettingsLinks.ALERTS to SettingsPage.PrayerAlerts,
             WidgetDestinations.SETTINGS_LOCATION to SettingsPage.Location,
+            WidgetDestinations.SETTINGS_MEDIA_ACCESS to SettingsPage.ControlCenter,
             AssistantDestinations.SETTINGS_PRAYER_LOCATION to SettingsPage.Location,
             AlarmsDestinations.SETTINGS_LOCATION to SettingsPage.Location,
             AlarmsDestinations.SETTINGS_PRAYER to SettingsPage.Prayer,
@@ -95,6 +101,30 @@ class DestinationsTest {
         assertThat(NoorScreens.ALARM_RING_SERVICE).isEqualTo(AlarmRingService::class.java.name)
         assertThat(NoorScreens.PRIVACY_ACTIVITY).isEqualTo(PrivacyActivity::class.java.name)
         assertThat(NoorScreens.UNLOCK_ACTIVITY).isEqualTo(UnlockActivity::class.java.name)
+        assertThat(NoorScreens.SPACES_ACTIVITY).isEqualTo(SpacesActivity::class.java.name)
+    }
+
+    @Test
+    fun `every page the spaces open exists, and every built space opens its own page`() {
+        mapOf(
+            SpacesLinks.ISLAMIC_QIBLA to IslamicScreen.Qibla,
+            SpacesLinks.ISLAMIC_PRAYERS to IslamicScreen.Prayers,
+            SpacesLinks.ISLAMIC_NIGHT to IslamicScreen.Night,
+        ).forEach { (id, screen) -> assertWithMessage(id).that(IslamicDestinations.parse(id)).isEqualTo(screen) }
+        assertThat(SettingsDestinations.fromId(SpacesLinks.SETTINGS_LOCATION)).isEqualTo(SettingsPage.Location)
+        assertThat(SettingsDestinations.fromId(SpacesLinks.SETTINGS_MEDIA_ACCESS)).isEqualTo(SettingsPage.ControlCenter)
+        // The night screen is the Islamic Center's own (the activity hands it over); the others are pages here.
+        mapOf(
+            NoorSpace.DRIVING to SpacesScreen.Driving,
+            NoorSpace.TRAVEL to SpacesScreen.Travel,
+            NoorSpace.ENTERTAINMENT to SpacesScreen.Entertainment,
+            NoorSpace.TASKS to SpacesScreen.Tasks(),
+        ).forEach { (space, screen) -> assertWithMessage(space.id).that(SpacesDestinations.parse(space.id)).isEqualTo(screen) }
+        // The tasks widget's links: the page, and the page ready to write a new task.
+        assertThat(SpacesDestinations.parse(WidgetDestinations.SPACES_TASKS)).isEqualTo(SpacesScreen.Tasks())
+        assertThat(SpacesDestinations.parse(WidgetDestinations.SPACES_TASKS_NEW)).isEqualTo(SpacesScreen.Tasks(adding = true))
+        assertThat(SpacesDestinations.parse(SpacesDestinations.idOf(SpacesScreen.Tasks(adding = true)))).isEqualTo(SpacesScreen.Tasks(adding = true))
+        assertThat(NoorSpace.shown.filter { it != NoorSpace.NIGHT_SCREEN }.map { SpacesDestinations.parse(it.id) }).doesNotContain(SpacesScreen.Hub)
     }
 
     @Test

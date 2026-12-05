@@ -16,9 +16,8 @@ enum class WidgetSize { SMALL, SLIM, MEDIUM, LARGE }
  * NOOR's own widgets, drawn by NOOR from what is on the phone. [id] is what is stored; [sizes]
  * the sizes each one is designed for, smallest first.
  *
- * Not here on purpose: weather (NOOR has no weather source and shows no made-up forecast; a
- * weather app's own widget can be added), music (an app's own widget can be added; NOOR's player
- * comes with the Control Center in Phase 8) and tasks (Phase 11).
+ * Not here on purpose: weather. NOOR has no weather source and shows no made-up forecast; a
+ * weather app's own widget can be added.
  */
 enum class NoorWidgetKind(val id: String, val sizes: List<WidgetSize>) {
     PRAYER("prayer", listOf(WidgetSize.SMALL, WidgetSize.MEDIUM, WidgetSize.LARGE)),
@@ -30,6 +29,12 @@ enum class NoorWidgetKind(val id: String, val sizes: List<WidgetSize>) {
 
     /** NOOR AI: opens the assistant, or asks it one of a few suggestions (brief: "AI Widget"). */
     AI("ai", listOf(WidgetSize.SMALL, WidgetSize.MEDIUM)),
+
+    /** The open tasks; a tap on a task's circle ticks it off (brief: "Tasks Widget"). */
+    TASKS("tasks", listOf(WidgetSize.SMALL, WidgetSize.MEDIUM, WidgetSize.LARGE)),
+
+    /** What plays, with its buttons, from Android's media sessions (brief: "Music Widget"). */
+    MUSIC("music", listOf(WidgetSize.SMALL, WidgetSize.MEDIUM)),
     ;
 
     companion object {

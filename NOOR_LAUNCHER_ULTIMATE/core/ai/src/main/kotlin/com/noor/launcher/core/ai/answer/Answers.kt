@@ -71,6 +71,9 @@ data class AnswerAction(val label: String, val target: Target) {
         /** NOOR's settings at [page] (a SettingsDestinations id; null: the main page). */
         data class Settings(val page: String?) : Target
 
+        /** NOOR's spaces at [space] (a NoorSpace id, such as driving mode; null: their hub). */
+        data class Space(val space: String?) : Target
+
         data object SmartTools : Target
         data object AppLibrary : Target
 
@@ -192,6 +195,7 @@ object AnswerCodec {
         when (val t = action.target) {
             is AnswerAction.Target.Islamic -> o.put("to", "islamic").put("destination", t.destination ?: JSONObject.NULL)
             is AnswerAction.Target.Settings -> o.put("to", "settings").put("page", t.page ?: JSONObject.NULL)
+            is AnswerAction.Target.Space -> o.put("to", "space").put("space", t.space ?: JSONObject.NULL)
             AnswerAction.Target.SmartTools -> o.put("to", "smart_tools")
             AnswerAction.Target.AppLibrary -> o.put("to", "app_library")
             is AnswerAction.Target.Search -> o.put("to", "search").put("query", t.query)
@@ -207,6 +211,7 @@ object AnswerCodec {
         val target = when (o.getString("to")) {
             "islamic" -> AnswerAction.Target.Islamic(o.nullableString("destination"))
             "settings" -> AnswerAction.Target.Settings(o.nullableString("page"))
+            "space" -> AnswerAction.Target.Space(o.nullableString("space"))
             "smart_tools" -> AnswerAction.Target.SmartTools
             "app_library" -> AnswerAction.Target.AppLibrary
             "search" -> AnswerAction.Target.Search(o.getString("query"))

@@ -79,6 +79,18 @@ object NoorScreens {
             .putExtra(EXTRA_PRIVACY_PAGE, page)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    const val SPACES_ACTIVITY = "com.noor.launcher.spaces.SpacesActivity"
+
+    /** Which space SpacesActivity opens: a `NoorSpace` id, or the spaces hub when absent. */
+    const val EXTRA_SPACE = "com.noor.launcher.extra.SPACE"
+
+    /** NOOR's spaces, or one of them (a `NoorSpace` id), in a task of their own. */
+    fun spaces(context: Context, space: String? = null): Intent =
+        Intent(Intent.ACTION_VIEW)
+            .setClassName(context, SPACES_ACTIVITY)
+            .putExtra(EXTRA_SPACE, space)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
     const val UNLOCK_ACTIVITY = "com.noor.launcher.security.UnlockActivity"
 
     /** The app to open once unlocked: an [AppKey], flattened. */

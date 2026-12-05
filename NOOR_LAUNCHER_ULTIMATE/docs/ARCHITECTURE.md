@@ -7,7 +7,7 @@
 > Room لتخطيط الشاشة والسجلات والمحادثات، وDataStore للإعدادات. الإنترنت لمساعد NOOR AI السحابي وحده،
 > حين يفعّله المستخدم بمفتاحه هو.
 
-Version 1.0.0-alpha09 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
+Version 1.0.0-alpha12 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
 
 ## 1. Principles
 
@@ -39,6 +39,9 @@ graph TD
   app --> feature_alarms[feature:alarms]
   app --> feature_controlcenter[feature:controlcenter]
   app --> feature_privacy[feature:privacy]
+  app --> feature_spaces[feature:spaces]
+  feature_spaces --> core_ui
+  feature_spaces --> core_search
   feature_controlcenter --> core_ui
   feature_privacy --> core_ui
   feature_ai --> core_ai[core:ai]
@@ -92,7 +95,8 @@ graph TD
 | `feature:alarms` | The alarms: the list with its warnings, each alarm's page, the ring screen and its challenges, and the search source for the alarms. | `AlarmsRoute`, `AlarmsViewModel`, `AlarmPage`, `AlarmRingRoute`, `AlarmRingViewModel`, `MathChallenge`, `AlarmsSearchProvider` |
 | `feature:controlcenter` | The Control Center: the panel over the home with its connectivity module, switch tiles, brightness and volume sliders, media, next prayer and quick apps. What Android lets an app switch it switches; the rest opens Android's own panel or page. | `ControlCenterRoute`, `ControlCenterScreen`, `ControlCenterViewModel`, `VerticalSlider`, `ControlCenterDestinations` |
 | `feature:privacy` | NOOR's lock and privacy center: the lock screen (Android's BiometricPrompt, or NOOR's PIN pad with the fingerprint first), `LockGate` and `SettingsGate` for NOOR's protected pages, the privacy center (App Lock, hidden apps, NOOR's permissions, what NOOR keeps, what leaves the phone, the limits) and setting a NOOR PIN. | `PrivacyRoute`, `PrivacyViewModel`, `UnlockRoute`, `UnlockViewModel`, `LockGate`, `SettingsGate`, `PinSetupPage`, `PinKeypad`, `BiometricPrompter` |
-| `feature:widgets` | Smart Tools: the widget panel beside the home pages, NOOR's seven widgets, other apps' widgets in `AndroidView`, the gallery, and arranging (drag, menu, TalkBack actions). | `SmartToolsRoute`, `SmartToolsScreen`, `SmartToolsViewModel`, `WidgetStack`, `NoorWidgets`, `WidgetGallery`, `WidgetDestinations` |
+| `feature:spaces` | NOOR's spaces: the hub, driving mode (its buttons, settings and app picker), travel, entertainment and the tasks page, and the search source for them. Each page has a stable id (`SpacesDestinations`), shared by gestures, search, shortcuts and NOOR AI. NOOR talks to no car: the car button opens the app the user picks. | `SpacesRoute`, `SpacesViewModel`, `SpacesDestinations`, `HubPage`, `DrivingPage`, `AppPickerPage`, `TravelPage`, `EntertainmentPage`, `TasksPage`, `SpacesSearchProvider` |
+| `feature:widgets` | Smart Tools: the widget panel beside the home pages, NOOR's nine widgets, other apps' widgets in `AndroidView`, the gallery, and arranging (drag, menu, TalkBack actions). | `SmartToolsRoute`, `SmartToolsScreen`, `SmartToolsViewModel`, `WidgetStack`, `NoorWidgets`, `WidgetGallery`, `WidgetDestinations` |
 
 Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
 library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`.
@@ -112,6 +116,7 @@ before (an empty module is a fake feature).
 | 7+ ✅ | `feature:alarms` (Fajr, Jumu'ah and work alarms, added at the owner's request). The engine lives in `core:data` beside the prayer times it is planned from; the ring service, the ring screen and the receivers in `app`, because each needs a manifest entry |
 | 8 ✅ | `feature:controlcenter`. The controls live in `core:data/controls` behind interfaces with fakes (`DeviceControls`, `Torch`, `MediaControls`), so the home's flashlight gesture uses the same torch; the Control Center's settings page lives in `feature:settings`; the notification listener that lets it read media sessions lives in `app`, because it needs a manifest entry |
 | 9 ✅ | `feature:privacy` (the lock screen, `LockGate`, the privacy center, NOOR's PIN). The lock itself lives in `core:data/security` behind `AppLock`, because the app launcher (`LauncherAppActions`) and the shortcuts repository gate every launch through it; `SettingsGate` wraps the settings screens in `app`; `UnlockActivity` and `PrivacyActivity` live in `app`, because each needs a manifest entry. Android's BiometricPrompt comes from the platform, with no AndroidX library |
+| 11 ✅ | `feature:spaces` (the 22nd module). `NoorSpace` and `DrivingSettings` live in `core:model` and the driving choices in the settings DataStore; the tasks are the `tasks` table NOOR AI already used (`TasksRepository` in `core:data`, which the tasks widget in `feature:widgets` reads too). `SpacesActivity`, its launcher alias and `SpacesShortcuts` live in `app`, because each needs a manifest entry. Planned spaces stay in `NoorSpace` with `built = false` and never show ([ECOSYSTEM.md](ECOSYSTEM.md)) |
 
 ## 3. Layers inside a feature
 
@@ -507,11 +512,12 @@ The state is refreshed on every resume, because the user can change it outside N
   when "Reduce motion" is on.
 * `NoorMotion(reduced = true)` turns every animation spec into an instant snap. It is forced on in
   Battery Saver and when system animations are off.
-* Refresh rate: **System** (default) leaves it to XOS. **Smooth** asks for the highest mode (up to
-  144 Hz on the HOT 60 Pro) while NOOR is in front. **Battery** asks for 60 Hz. This uses
+* Refresh rate: **System** (default) leaves it to XOS. **Smooth** asks for the highest mode the
+  panel offers while NOOR is in front. **Battery** asks for 60 Hz. This uses
   `preferredDisplayModeId` only; the system decides.
-* `profileinstaller` lets the Baseline Profiles shipped inside AndroidX/Compose be compiled on
-  sideloaded installs. NOOR's own Baseline Profile is a Phase 10 task, and needs the real device.
+* NOOR's own Baseline Profile (`app/src/main/baseline-prof.txt`, Phase 10) ships in the release APK
+  with the ones inside AndroidX/Compose, and `profileinstaller` has them compiled on sideloaded
+  installs too. Its effect on start-up time is measured on the phone, not here.
 
 ## 7. Dependency injection
 

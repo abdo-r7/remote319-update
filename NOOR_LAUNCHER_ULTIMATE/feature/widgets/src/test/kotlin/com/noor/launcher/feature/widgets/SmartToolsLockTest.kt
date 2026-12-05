@@ -3,17 +3,9 @@ package com.noor.launcher.feature.widgets
 import android.provider.AlarmClock
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.noor.launcher.core.data.islamic.QuranRepository
-import com.noor.launcher.core.data.islamic.QuranSearchHit
-import com.noor.launcher.core.data.islamic.TasbihRepository
 import com.noor.launcher.core.data.prayer.PrayerRepository
 import com.noor.launcher.core.islamic.JavaTimeHijriConverter
 import com.noor.launcher.core.islamic.PrayerTimesCalculator
-import com.noor.launcher.core.islamic.quran.Ayah
-import com.noor.launcher.core.islamic.quran.AyahRef
-import com.noor.launcher.core.islamic.quran.QuranMetadata
-import com.noor.launcher.core.islamic.tasbih.TasbihPhrase
-import com.noor.launcher.core.islamic.tasbih.TasbihState
 import com.noor.launcher.core.model.LockSettings
 import com.noor.launcher.core.model.LockTarget
 import com.noor.launcher.core.model.SmartWidget
@@ -22,9 +14,12 @@ import com.noor.launcher.core.testing.FakeAppActions
 import com.noor.launcher.core.testing.FakeAppLock
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeBatteryStatus
+import com.noor.launcher.core.testing.FakeDefaultAppsResolver
+import com.noor.launcher.core.testing.FakeMediaControls
 import com.noor.launcher.core.testing.FakeNextAlarm
 import com.noor.launcher.core.testing.FakeSettingsRepository
 import com.noor.launcher.core.testing.FakeSmartToolsRepository
+import com.noor.launcher.core.testing.FakeTasksRepository
 import com.noor.launcher.core.testing.FakeTimeSource
 import com.noor.launcher.core.testing.FakeWidgetHost
 import com.noor.launcher.core.testing.MainDispatcherRule
@@ -33,9 +28,6 @@ import com.noor.launcher.core.testing.testApp
 import com.noor.launcher.core.testing.testWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +76,9 @@ class SmartToolsLockTest {
             apps = FakeAppsRepository(listOf(chat)),
             appActions = actions,
             lock = lock,
+            tasksRepository = FakeTasksRepository(),
+            media = FakeMediaControls(),
+            defaults = FakeDefaultAppsResolver(),
             appScope = CoroutineScope(Dispatchers.Unconfined),
             io = Dispatchers.Unconfined,
         )
@@ -142,23 +137,5 @@ class SmartToolsLockTest {
         val vm = viewModel()
         assertThat(vm.openClock()).isTrue()
         assertThat(actions.opened.single().action).isEqualTo(AlarmClock.ACTION_SHOW_ALARMS)
-    }
-
-    /** No Quran widget is in these stacks, so nothing reads it. */
-    private object NoQuran : QuranRepository {
-        override suspend fun metadata(): QuranMetadata = error("unused")
-        override suspend fun surah(number: Int): List<Ayah> = emptyList()
-        override suspend fun bismillah(): String = ""
-        override suspend fun search(query: String, limit: Int): List<QuranSearchHit> = emptyList()
-        override suspend fun prepareSearch() = Unit
-        override val progress: Flow<AyahRef?> = flowOf(null)
-        override suspend fun saveProgress(ref: AyahRef) = Unit
-        override val bookmarks: Flow<List<AyahRef>> = flowOf(emptyList())
-        override suspend fun setBookmarked(ref: AyahRef, bookmarked: Boolean) = Unit
-    }
-
-    private object NoTasbih : TasbihRepository {
-        override fun observe(phrase: TasbihPhrase): Flow<TasbihState> = emptyFlow()
-        override suspend fun save(phrase: TasbihPhrase, state: TasbihState) = Unit
     }
 }
