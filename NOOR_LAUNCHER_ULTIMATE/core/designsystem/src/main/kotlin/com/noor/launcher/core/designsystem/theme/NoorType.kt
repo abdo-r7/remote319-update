@@ -42,8 +42,7 @@ private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0
 data class NoorTypography(
     val clock: TextStyle = style(84, 92, FontWeight.Light, -0.02).copy(fontFeatureSettings = "tnum"),
     val display: TextStyle = style(34, 44, FontWeight.Light),
-    /** A page's large title, before it folds into the top bar as the page scrolls. */
-    val largeTitle: TextStyle = style(32, 44, FontWeight.SemiBold),
+    /** A page's title, before it folds into the top bar as the page scrolls; section heroes. */
     val headline: TextStyle = style(26, 36, FontWeight.SemiBold),
     val title: TextStyle = style(20, 28, FontWeight.Medium),
     val titleSmall: TextStyle = style(17, 24, FontWeight.Medium),
@@ -52,6 +51,8 @@ data class NoorTypography(
     val label: TextStyle = style(12, 16, FontWeight.Medium),
     val caption: TextStyle = style(11, 15, FontWeight.Normal),
     val number: TextStyle = style(22, 28, FontWeight.Medium).copy(fontFeatureSettings = "tnum"),
+    /** Times in a row, such as the five prayers on the home screen: tabular, so the columns align. */
+    val numberSmall: TextStyle = style(13, 18, FontWeight.Medium).copy(fontFeatureSettings = "tnum"),
     /** The Quran: stacked marks need about twice the type size between lines. */
     val quran: TextStyle = quranStyle(25, 54),
     /** Surah names and the Bismillah heading. */

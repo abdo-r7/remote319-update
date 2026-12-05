@@ -103,7 +103,7 @@ fun Modifier.pressScale(interactionSource: InteractionSource, pressedScale: Floa
     val motion = Noor.motion
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
-        animationSpec = if (pressed) motion.quick() else motion.bouncySpring(),
+        animationSpec = if (pressed) motion.press() else motion.bouncySpring(),
         label = "press",
     )
     return graphicsLayer {
@@ -112,8 +112,8 @@ fun Modifier.pressScale(interactionSource: InteractionSource, pressedScale: Floa
     }
 }
 
-/** How far a pressed card or button shrinks. */
-const val PRESSED_SCALE = 0.97f
+/** How far a pressed card or button shrinks: enough to feel, too little to shift the layout around it. */
+const val PRESSED_SCALE = 0.98f
 
 private const val PRESSED_LEVEL = 1f
 private const val FOCUSED_LEVEL = 0.7f

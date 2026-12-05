@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -226,6 +227,7 @@ fun SettingsRoute(
 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = Noor.motion
+    val density = LocalDensity.current
     // A page keeps its scroll, and its title's fold, while a deeper one is open, as on iOS.
     val pages = rememberSaveableStateHolder()
     // Each entry is keyed by its depth too, so the same page twice in the stack keeps two states.
@@ -234,7 +236,7 @@ fun SettingsRoute(
         AnimatedContent(
             targetState = entry,
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
-            transitionSpec = { motion.pagePush(forward = targetState.depth >= initialState.depth, rtl = rtl) },
+            transitionSpec = { motion.pagePush(forward = targetState.depth >= initialState.depth, rtl = rtl, density = density) },
             label = "settings-page",
         ) { key ->
             val shown = SettingsPage.valueOf(key.substringAfter('|'))

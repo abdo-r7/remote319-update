@@ -1,10 +1,8 @@
 package com.noor.launcher.feature.home
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntOffsetAsState
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -47,10 +45,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,6 +93,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.noor.launcher.core.data.home.HomeLayoutRepository
+import com.noor.launcher.core.designsystem.component.NoorDock
 import com.noor.launcher.core.designsystem.component.PageIndicator
 import com.noor.launcher.core.designsystem.component.glass
 import com.noor.launcher.core.designsystem.icon.NoorIcons
@@ -421,7 +418,6 @@ private fun HomeScreenContent(
                 }
                 LaunchedEffect(editing) { if (!editing && pagerState.currentPage >= pageCount.intValue) pagerState.scrollToPage(pageCount.intValue - 1) }
 
-                val halo = haloPulse(editing && !Noor.motion.reduced)
                 Column(Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
@@ -442,7 +438,6 @@ private fun HomeScreenContent(
                                 iconSize = iconSize,
                                 showLabels = appearance.showLabels,
                                 editing = editing,
-                                halo = halo,
                                 drag = drag,
                                 callbacks = callbacks,
                                 onRemove = edit.onRemove,
@@ -462,7 +457,7 @@ private fun HomeScreenContent(
                         drag = drag,
                         onRemove = edit.onRemove,
                         onNudge = { id, by -> HomeArrangement.nudge(base, id, by)?.also(edit.onArrange) != null },
-                        modifier = Modifier.padding(horizontal = NoorSpacing.md).padding(bottom = NoorSpacing.sm),
+                        modifier = Modifier.padding(horizontal = NoorSpacing.lg).padding(bottom = NoorSpacing.sm),
                     )
                 }
                 PagerSync(pagerState, drag)
@@ -527,18 +522,6 @@ private fun PagerSync(pagerState: PagerState, drag: HomeDragController) {
 }
 
 @Composable
-private fun haloPulse(active: Boolean): State<Float> {
-    if (!active) return remember { mutableFloatStateOf(0.5f) }
-    val transition = rememberInfiniteTransition(label = "halo")
-    return transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = Noor.motion.pulse(),
-        label = "haloPulse",
-    )
-}
-
-@Composable
 private fun EditBar(onDone: () -> Unit) {
     Row(
         Modifier
@@ -566,7 +549,7 @@ private fun SearchPill(onOpenSearch: () -> Unit, onVoiceSearch: (() -> Unit)?) {
             .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm)
             .fillMaxWidth()
             .height(NoorSizes.searchBarHeight)
-            .glass(colors, NoorShapes.pill)
+            .glass(colors, NoorShapes.pill, floating = true)
             .clickable(role = Role.Button, onClickLabel = hint, onClick = onOpenSearch)
             .padding(horizontal = NoorSpacing.lg),
         verticalAlignment = Alignment.CenterVertically,
@@ -601,7 +584,6 @@ private fun AppGridPage(
     iconSize: Dp,
     showLabels: Boolean,
     editing: Boolean,
-    halo: State<Float>,
     drag: HomeDragController,
     callbacks: HomeCallbacks,
     onRemove: (HomeEntry) -> Unit,
@@ -659,7 +641,7 @@ private fun AppGridPage(
                         .size(cellWidth, cellHeight),
                     contentAlignment = Alignment.Center,
                 ) {
-                    GridTile(entry, iconSize, showLabels, HomeSurface.Page, editing, halo, drag, callbacks, onRemove, onNudge)
+                    GridTile(entry, iconSize, showLabels, HomeSurface.Page, editing, drag, callbacks, onRemove, onNudge)
                 }
             }
         }
@@ -698,7 +680,6 @@ private fun GridTile(
     showLabels: Boolean,
     surface: HomeSurface,
     editing: Boolean,
-    halo: State<Float>,
     drag: HomeDragController,
     callbacks: HomeCallbacks,
     onRemove: (HomeEntry) -> Unit,
@@ -726,7 +707,8 @@ private fun GridTile(
                         .drawBehind {
                             val inset = 2.dp.toPx()
                             drawRoundRect(
-                                color = glow.copy(alpha = 0.16f + 0.22f * halo.value),
+                                // Arranging marks every icon with a steady ring: a state, not a show, so it does not pulse.
+                                color = glow.copy(alpha = EDIT_RING_ALPHA),
                                 topLeft = Offset((size.width - iconSize.toPx()) / 2 - inset, 6.dp.toPx() - inset),
                                 size = androidx.compose.ui.geometry.Size(iconSize.toPx() + inset * 2, iconSize.toPx() + inset * 2),
                                 cornerRadius = CornerRadius(iconSize.toPx() * 0.3f),
@@ -826,8 +808,9 @@ internal fun FolderIcon(folder: HomeEntry.Folder, iconSize: Dp) {
 }
 
 /**
- * The dock: its apps around the App Library button. Apps are keyed children placed in evenly
- * spaced slots, so they glide aside when an app is dragged in.
+ * The dock: its apps around the App Library button, on one floating capsule ([NoorDock]). Apps are
+ * keyed children placed in evenly spaced slots, so they glide aside when an app is dragged in, and
+ * the capsule lights while the held app would drop into it.
  */
 @Composable
 private fun Dock(
@@ -843,50 +826,52 @@ private fun Dock(
     val iconSize = NoorSizes.dockIcon
     val density = LocalDensity.current
     val reduceMotion = Noor.motion.reduced
-    val halo = remember { mutableFloatStateOf(0.5f) }
-    BoxWithConstraints(
+    NoorDock(
         modifier
             .fillMaxWidth()
             .height(NoorSizes.dockHeight)
-            .glass(Noor.colors, NoorShapes.extraLarge)
             .onGloballyPositioned { coordinates ->
                 val bounds = drag.boundsOf(coordinates) ?: return@onGloballyPositioned
                 drag.dock = HomeDropResolver.Dock(bounds, slack = with(density) { 16.dp.toPx() })
-            }
-            .padding(horizontal = NoorSpacing.sm),
+            },
+        active = drag.moved && drag.shown is DropTarget.DockSlot,
     ) {
-        val slots = dock.size + 1
-        val split = (dock.size + 1) / 2
-        val slotWidth = maxWidth / slots
-        fun slotOffset(visual: Int): IntOffset = with(density) { IntOffset((slotWidth * visual).roundToPx(), 0) }
-        dock.forEachIndexed { index, entry ->
-            key(entry.itemId) {
-                val target = slotOffset(if (index < split) index else index + 1)
-                val animated by animateIntOffsetAsState(target, Noor.motion.settle(), label = "dock")
-                Box(
-                    Modifier.offset { if (reduceMotion) target else animated }.size(slotWidth, NoorSizes.dockHeight),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    GridTile(entry, iconSize, showLabels = false, HomeSurface.Dock, editing, halo, drag, callbacks, onRemove, onNudge)
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = NoorSpacing.md)) {
+            val slots = dock.size + 1
+            val split = (dock.size + 1) / 2
+            val slotWidth = maxWidth / slots
+            fun slotOffset(visual: Int): IntOffset = with(density) { IntOffset((slotWidth * visual).roundToPx(), 0) }
+            dock.forEachIndexed { index, entry ->
+                key(entry.itemId) {
+                    val target = slotOffset(if (index < split) index else index + 1)
+                    val animated by animateIntOffsetAsState(target, Noor.motion.settle(), label = "dock")
+                    Box(
+                        Modifier.offset { if (reduceMotion) target else animated }.size(slotWidth, NoorSizes.dockHeight),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        GridTile(entry, iconSize, showLabels = false, HomeSurface.Dock, editing, drag, callbacks, onRemove, onNudge)
+                    }
                 }
             }
-        }
-        val library = slotOffset(split)
-        val animatedLibrary by animateIntOffsetAsState(library, Noor.motion.settle(), label = "library")
-        Box(
-            Modifier.offset { if (reduceMotion) library else animatedLibrary }.size(slotWidth, NoorSizes.dockHeight),
-            contentAlignment = Alignment.Center,
-        ) {
+            val library = slotOffset(split)
+            val animatedLibrary by animateIntOffsetAsState(library, Noor.motion.settle(), label = "library")
             Box(
-                Modifier
-                    .size(iconSize)
-                    .clip(NoorShapes.medium)
-                    .background(Noor.colors.glassStrong)
-                    .clickable(role = Role.Button, onClickLabel = libraryLabel, onClick = callbacks.onOpenLibrary)
-                    .semantics { contentDescription = libraryLabel },
+                Modifier.offset { if (reduceMotion) library else animatedLibrary }.size(slotWidth, NoorSizes.dockHeight),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(NoorIcons.Apps, contentDescription = null, tint = Noor.colors.textPrimary, modifier = Modifier.size(26.dp))
+                // The way into the App Library: the same size as the apps beside it, on a quiet tone of
+                // its own rather than a tile that competes with their colours.
+                Box(
+                    Modifier
+                        .size(iconSize)
+                        .clip(NoorShapes.medium)
+                        .background(Noor.colors.glass)
+                        .clickable(role = Role.Button, onClickLabel = libraryLabel, onClick = callbacks.onOpenLibrary)
+                        .semantics { contentDescription = libraryLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(NoorIcons.Apps, contentDescription = null, tint = Noor.colors.textPrimary, modifier = Modifier.size(NoorSizes.icon))
+                }
             }
         }
     }
@@ -1150,3 +1135,6 @@ private const val MERGE_DWELL_MS = 320L
 private const val EDGE_DWELL_MS = 550L
 private const val EDGE_REPEAT_MS = 750L
 private const val PENDING_TIMEOUT_MS = 1_500L
+
+/** The ring round each icon while the home is arranged. */
+private const val EDIT_RING_ALPHA = 0.3f

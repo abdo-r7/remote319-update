@@ -2,10 +2,7 @@ package com.noor.launcher.core.designsystem.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.InfiniteRepeatableSpec
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -15,6 +12,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 /**
  * Motion tokens. When [reduced] is true (user setting, Battery Saver or system animations off)
  * every spec collapses to an instant snap: performance and comfort beat decoration.
+ *
+ * There is no looping spec: nothing in NOOR moves for decoration alone. What animates on its own
+ * explains a state while it lasts (NOOR AI listening or thinking), and stops with it.
  */
 @Immutable
 data class NoorMotion(val reduced: Boolean = false) {
@@ -36,18 +36,23 @@ data class NoorMotion(val reduced: Boolean = false) {
     /** A touch highlight fading once the finger lifts (it comes on at once, as on iOS). */
     fun <T> release(): FiniteAnimationSpec<T> = if (reduced) snap() else tween(DURATION_RELEASE, easing = EaseOutQuint)
 
-    /**
-     * A slow breathing loop (the edit-mode halo). A loop never ends, so it has no snap form:
-     * callers do not start it at all when [reduced].
-     */
-    fun <T> pulse(): InfiniteRepeatableSpec<T> = infiniteRepeatable(tween(DURATION_PULSE), RepeatMode.Reverse)
+    /** A card or button giving under the finger: short, so the press is felt at once. */
+    fun <T> press(): FiniteAnimationSpec<T> = if (reduced) snap() else tween(DURATION_PRESS, easing = EaseOutQuint)
+
+    /** A page arriving in a stack: a fade with a short drift ([pagePush]). */
+    fun <T> pageEnter(): FiniteAnimationSpec<T> = if (reduced) snap() else tween(DURATION_PAGE_ENTER, easing = EaseOutQuint)
+
+    /** The page it covers, leaving: a little quicker, so the two never compete. */
+    fun <T> pageExit(): FiniteAnimationSpec<T> = if (reduced) snap() else tween(DURATION_PAGE_EXIT, easing = EaseOutQuint)
 
     companion object {
         const val DURATION_QUICK = 140
         const val DURATION_STANDARD = 240
         const val DURATION_EMPHASIZED = 360
         const val DURATION_RELEASE = 260
-        const val DURATION_PULSE = 1400
+        const val DURATION_PRESS = 100
+        const val DURATION_PAGE_ENTER = 220
+        const val DURATION_PAGE_EXIT = 180
         val EaseOutQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
         val EaseInOutCubic = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
     }

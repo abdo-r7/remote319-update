@@ -1,9 +1,7 @@
 package com.noor.launcher.feature.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,19 +16,35 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.data.prayer.displayDay
+import com.noor.launcher.core.data.prayer.hasPassed
 import com.noor.launcher.core.data.prayer.isFriday
 import com.noor.launcher.core.data.prayer.isNext
+import com.noor.launcher.core.data.prayer.progressToNext
 import com.noor.launcher.core.data.prayer.showsTomorrow
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
 import com.noor.launcher.core.designsystem.component.NoorSecondaryButton
@@ -53,7 +67,11 @@ import com.noor.launcher.core.ui.isArabicUi
 import com.noor.launcher.core.ui.remainingText
 import com.noor.launcher.core.ui.use24HourClock
 
-/** Page 1: time, both calendars, the next prayer and on-device suggestions. */
+/**
+ * Page 1, Today: one calm view of the day. The clock is the focal point, the date sits under it on
+ * one line, the next prayer is the one card, and a few on-device suggestions follow without a card
+ * of their own. The rest of the page is left to the sky.
+ */
 @Composable
 internal fun TodayPage(state: HomeUiState, callbacks: HomeCallbacks, iconSize: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState()
@@ -66,9 +84,9 @@ internal fun TodayPage(state: HomeUiState, callbacks: HomeCallbacks, iconSize: a
             .padding(horizontal = NoorSpacing.screen),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(NoorSpacing.lg))
-        ClockBlock(state, callbacks)
         Spacer(Modifier.height(NoorSpacing.xxl))
+        ClockBlock(state, callbacks)
+        Spacer(Modifier.height(NoorSpacing.xxxl))
         if (state.settings.home.showPrayerCard) {
             PrayerCard(state.prayer, onClick = callbacks.onPrayerCardClick, onSetLocation = callbacks.onSetLocation)
         }
@@ -81,12 +99,15 @@ internal fun TodayPage(state: HomeUiState, callbacks: HomeCallbacks, iconSize: a
             )
         }
         if (state.suggestions.isNotEmpty()) {
-            Spacer(Modifier.height(NoorSpacing.md))
-            SuggestionsRow(state.suggestions, iconSize, state.settings.appearance.showLabels, callbacks)
+            Spacer(Modifier.height(NoorSpacing.xxl))
+            SuggestionsRow(state.suggestions.take(MAX_SUGGESTIONS), iconSize, state.settings.appearance.showLabels, callbacks)
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(NoorSpacing.lg))
     }
 }
+
+/** At most one row of suggestions: a hint, not a second home page. */
+private const val MAX_SUGGESTIONS = 4
 
 @Composable
 private fun ClockBlock(state: HomeUiState, callbacks: HomeCallbacks) {
@@ -97,8 +118,8 @@ private fun ClockBlock(state: HomeUiState, callbacks: HomeCallbacks) {
     val arabic = isArabicUi()
     val clock = NoorFormat.clock(now, is24, appearance.numerals)
     val weekday = NoorFormat.weekday(now.toLocalDate(), locale)
-    val hijriLine = state.hijri?.let { "$weekday ${NoorFormat.hijri(it, arabic, appearance.numerals)} ${stringResource(UiR.string.noor_hijri_suffix)}" } ?: weekday
-    val gregorianLine = "${NoorFormat.gregorian(now.toLocalDate(), locale, appearance.numerals)} ${stringResource(UiR.string.noor_gregorian_suffix)}"
+    val hijri = state.hijri?.let { "$weekday ${NoorFormat.hijri(it, arabic, appearance.numerals)} ${stringResource(UiR.string.noor_hijri_suffix)}" } ?: weekday
+    val gregorian = "${NoorFormat.gregorian(now.toLocalDate(), locale, appearance.numerals)} ${stringResource(UiR.string.noor_gregorian_suffix)}"
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(
             Modifier.clip(NoorShapes.large).clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_open_clock), onClick = callbacks.onClockClick)
@@ -115,23 +136,68 @@ private fun ClockBlock(state: HomeUiState, callbacks: HomeCallbacks) {
                 )
             }
         }
-        Column(
-            Modifier.clip(NoorShapes.medium).clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_open_calendar), onClick = callbacks.onDateClick)
+        DateLine(
+            hijri,
+            gregorian,
+            Modifier
+                .clip(NoorShapes.medium)
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_open_calendar), onClick = callbacks.onDateClick)
                 .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.xs),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(hijriLine, style = Noor.type.titleSmall.onWallpaper(), color = Noor.colors.textPrimary, textAlign = TextAlign.Center)
-            Text(gregorianLine, style = Noor.type.bodySmall.onWallpaper(), color = Noor.colors.secondaryOnWallpaper(), textAlign = TextAlign.Center)
+        )
+    }
+}
+
+/**
+ * The date under the clock: the Hijri date leads and the Gregorian follows in the quieter tone and
+ * size, on one line when both fit. When they do not (a narrow screen, larger text) each takes a line
+ * of its own, so a date is never broken in the middle and the separator never dangles at a line's end.
+ */
+@Composable
+private fun DateLine(hijri: String, gregorian: String, modifier: Modifier = Modifier) {
+    val secondary = Noor.colors.secondaryOnWallpaper()
+    val quiet = Noor.type.body.onWallpaper()
+    Layout(
+        content = {
+            Text(hijri, style = Noor.type.titleSmall.onWallpaper(), color = Noor.colors.textPrimary, textAlign = TextAlign.Center)
+            Text(DATE_SEPARATOR, style = quiet, color = secondary, modifier = Modifier.clearAndSetSemantics {})
+            Text(gregorian, style = quiet, color = secondary, textAlign = TextAlign.Center)
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val (first, separator, second) = measurables
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val oneLine = measurables.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) }
+        if (!constraints.hasBoundedWidth || oneLine <= constraints.maxWidth) {
+            val parts = listOf(first.measure(loose), separator.measure(loose), second.measure(loose))
+            val baseline = parts.maxOf { it[FirstBaseline] }
+            val height = parts.maxOf { baseline - it[FirstBaseline] + it.height }
+            layout(parts.sumOf { it.width }.coerceAtLeast(constraints.minWidth), height) {
+                var x = 0
+                parts.forEach { part ->
+                    part.placeRelative(x, baseline - part[FirstBaseline])
+                    x += part.width
+                }
+            }
+        } else {
+            val top = first.measure(loose)
+            val bottom = second.measure(loose)
+            val width = maxOf(top.width, bottom.width, constraints.minWidth)
+            layout(width, top.height + bottom.height) {
+                top.placeRelative((width - top.width) / 2, 0)
+                bottom.placeRelative((width - bottom.width) / 2, top.height)
+            }
         }
     }
 }
+
+private const val DATE_SEPARATOR = "  ·  "
 
 @Composable
 internal fun PrayerCard(prayer: PrayerState, onClick: () -> Unit, onSetLocation: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Noor.colors
     when (prayer) {
         PrayerState.NeedsLocation -> Column(
-            modifier.fillMaxWidth().glass(colors, NoorShapes.large).padding(NoorSpacing.lg),
+            modifier.fillMaxWidth().glass(colors, NoorShapes.extraLarge).padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,7 +209,8 @@ internal fun PrayerCard(prayer: PrayerState, onClick: () -> Unit, onSetLocation:
             NoorSecondaryButton(stringResource(R.string.home_set_location_action), onSetLocation, icon = NoorIcons.Location, contentColor = colors.islamic)
         }
         is PrayerState.Unavailable -> Column(
-            modifier.fillMaxWidth().glass(colors, NoorShapes.large).clickable(onClick = onClick).padding(NoorSpacing.lg),
+            modifier.fillMaxWidth().glass(colors, NoorShapes.extraLarge).clickable(onClick = onClick)
+                .padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.lg),
         ) {
             Text(stringResource(R.string.home_prayer_times), style = Noor.type.titleSmall, color = colors.textPrimary)
             Text(stringResource(R.string.home_prayer_unavailable), style = Noor.type.bodySmall, color = colors.textSecondary)
@@ -152,6 +219,11 @@ internal fun PrayerCard(prayer: PrayerState, onClick: () -> Unit, onSetLocation:
     }
 }
 
+/**
+ * The next prayer, the one card on the Today page: its name and time, the time left, then the day's
+ * five prayers on a timeline, and where the times are for. Every figure comes from the prayer
+ * times themselves; nothing is shown that they do not give.
+ */
 @Composable
 private fun ReadyPrayerCard(state: PrayerState.Ready, onClick: () -> Unit, modifier: Modifier) {
     val colors = Noor.colors
@@ -167,53 +239,134 @@ private fun ReadyPrayerCard(state: PrayerState.Ready, onClick: () -> Unit, modif
     Column(
         modifier
             .fillMaxWidth()
-            .glass(colors, NoorShapes.large, islamicTint = true)
+            .glass(colors, NoorShapes.extraLarge, islamicTint = true)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
-            .padding(NoorSpacing.lg),
+            .padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.lg),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.home_next_prayer), style = Noor.type.label, color = colors.textSecondary)
-                Text(name, style = Noor.type.headline, color = colors.islamic)
-                Text(remaining, style = Noor.type.bodySmall, color = colors.textSecondary)
-            }
-            Text(time, style = Noor.type.display, color = colors.textPrimary)
+        Text(stringResource(R.string.home_next_prayer), style = Noor.type.label, color = colors.textSecondary)
+        Row(Modifier.fillMaxWidth()) {
+            Text(name, style = Noor.type.headline, color = colors.islamic, modifier = Modifier.weight(1f).alignByBaseline())
+            Text(time, style = Noor.type.display, color = colors.textPrimary, modifier = Modifier.alignByBaseline())
         }
-        Spacer(Modifier.height(NoorSpacing.md))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.divider))
-        Spacer(Modifier.height(NoorSpacing.sm))
-        val day = state.displayDay
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Prayer.entries.filter { it.isObligatoryPrayer }.forEach { p ->
-                val t = day[p]
-                val isNext = state.isNext(p)
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        if (arabic) p.arabicNameOn(day.isFriday) else p.englishNameOn(day.isFriday),
-                        style = Noor.type.caption,
-                        color = if (isNext) colors.islamic else colors.textSecondary,
-                    )
-                    Text(
-                        t?.let { NoorFormat.clock(it, is24, appearance.numerals) } ?: "—",
-                        style = Noor.type.label,
-                        color = if (isNext) colors.islamic else colors.textPrimary,
-                    )
-                }
-            }
-        }
+        Text(remaining, style = Noor.type.body, color = colors.textSecondary)
+        Spacer(Modifier.height(NoorSpacing.xl))
+        PrayerTimeline(state)
         val place = state.today.location.displayName().ifEmpty { stringResource(R.string.home_current_location) }
         val method = if (arabic) state.today.method.arabicLabel else state.today.method.englishLabel
         val prefix = if (state.showsTomorrow) stringResource(R.string.home_tomorrow) + " · " else ""
         Text(
             "$prefix$place · $method",
-            style = Noor.type.caption,
+            style = Noor.type.label,
             color = colors.textTertiary,
             maxLines = 1,
-            modifier = Modifier.padding(top = NoorSpacing.sm),
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = NoorSpacing.lg),
         )
     }
 }
+
+/**
+ * The five prayers of the day shown, in reading order, on one line. A dot marks each: a small solid
+ * dot once it has come, a ring while it is still to come, and the next one larger with a halo, so the
+ * state shows in shape as well as colour. Gold is kept for the next prayer alone; the day already
+ * gone is drawn in the quiet secondary tone. The line fills up to the last prayer and then on towards
+ * the next by the share of that time already gone ([progressToNext]); when that share cannot be
+ * worked out from the times (before Fajr, or on tomorrow's timetable), nothing is filled.
+ */
+@Composable
+private fun PrayerTimeline(state: PrayerState.Ready) {
+    val colors = Noor.colors
+    val appearance = LocalAppearance.current
+    val arabic = isArabicUi()
+    val is24 = use24HourClock()
+    val day = state.displayDay
+    val prayers = remember { Prayer.entries.filter { it.isObligatoryPrayer } }
+    val nextIndex = prayers.indexOfFirst { state.isNext(it) }
+    val passed = prayers.map { state.hasPassed(it) }
+    val progress = state.progressToNext
+    // Where each column's middle is, measured once laid out: the names differ in width.
+    val centers = remember { mutableStateListOf(*Array(prayers.size) { Float.NaN }) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                if (centers.any { it.isNaN() }) return@drawBehind
+                val y = TimelineDot.toPx() / 2f
+                val stroke = TimelineStroke.toPx()
+                fun radius(i: Int) = when {
+                    i == nextIndex -> TimelineHalo
+                    passed[i] -> TimelinePassed
+                    else -> TimelineUpcoming
+                }.toPx()
+                // The line runs between the dots, stopping short of each: filled where the day has
+                // already been, and along the stretch to the next prayer by the share gone.
+                for (i in 0 until prayers.lastIndex) {
+                    val direction = if (centers[i + 1] >= centers[i]) 1f else -1f
+                    val from = centers[i] + direction * (radius(i) + TimelineGap.toPx())
+                    val to = centers[i + 1] - direction * (radius(i + 1) + TimelineGap.toPx())
+                    if ((to - from) * direction <= 0f) continue
+                    val filled = when {
+                        passed[i] && passed[i + 1] -> 1f
+                        passed[i] && i + 1 == nextIndex -> progress ?: 0f
+                        else -> 0f
+                    }
+                    val reach = from + (to - from) * filled
+                    if (filled < 1f) drawLine(colors.track, Offset(reach, y), Offset(to, y), stroke, StrokeCap.Round)
+                    if (filled > 0f) drawLine(colors.textSecondary, Offset(from, y), Offset(reach, y), stroke, StrokeCap.Round)
+                }
+                prayers.indices.forEach { i ->
+                    val c = Offset(centers[i], y)
+                    when {
+                        i == nextIndex -> {
+                            drawCircle(colors.islamic.copy(alpha = TIMELINE_HALO_ALPHA), TimelineHalo.toPx(), c)
+                            drawCircle(colors.islamic, TimelineNext.toPx(), c)
+                        }
+                        passed[i] -> drawCircle(colors.textSecondary, TimelinePassed.toPx(), c)
+                        else -> drawCircle(colors.textTertiary, TimelineUpcoming.toPx(), c, style = Stroke(stroke * 0.75f))
+                    }
+                }
+            },
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        prayers.forEachIndexed { i, p ->
+            val isNext = i == nextIndex
+            val tone = when {
+                isNext -> colors.islamic
+                passed[i] -> colors.textTertiary
+                else -> colors.textPrimary
+            }
+            Column(
+                Modifier.onPlaced { coordinates -> centers[i] = coordinates.positionInParent().x + coordinates.size.width / 2f },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(TimelineDot + NoorSpacing.sm))
+                Text(
+                    if (arabic) p.arabicNameOn(day.isFriday) else p.englishNameOn(day.isFriday),
+                    style = Noor.type.label,
+                    color = if (isNext) colors.islamic else if (passed[i]) colors.textTertiary else colors.textSecondary,
+                    maxLines = 1,
+                )
+                Text(
+                    day[p]?.let { NoorFormat.clock(it, is24, appearance.numerals) } ?: "—",
+                    style = Noor.type.numberSmall,
+                    color = tone,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** The timeline's geometry: the row of dots is [TimelineDot] tall. */
+private val TimelineDot = 18.dp
+private val TimelineStroke = 2.dp
+private val TimelinePassed = 3.dp
+private val TimelineUpcoming = 4.dp
+private val TimelineNext = 5.dp
+private val TimelineHalo = 9.dp
+private val TimelineGap = 3.dp
+private const val TIMELINE_HALO_ALPHA = 0.22f
 
 @Composable
 private fun WelcomeCard(isDefaultHome: Boolean, onMakeDefault: () -> Unit, onDismiss: () -> Unit) {
@@ -235,21 +388,22 @@ private fun WelcomeCard(isDefaultHome: Boolean, onMakeDefault: () -> Unit, onDis
     }
 }
 
+/** Up to four apps NOOR suggests from on-device use: a label and a row, with no card around them. */
 @Composable
 private fun SuggestionsRow(apps: List<LauncherApp>, iconSize: androidx.compose.ui.unit.Dp, showLabels: Boolean, callbacks: HomeCallbacks) {
-    Column(Modifier.fillMaxWidth().glass(Noor.colors, NoorShapes.large).padding(vertical = NoorSpacing.sm)) {
+    Column(Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.home_suggested),
-            style = Noor.type.label,
-            color = Noor.colors.textSecondary,
-            modifier = Modifier.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.xs),
+            style = Noor.type.label.onWallpaper(),
+            color = Noor.colors.secondaryOnWallpaper(),
+            modifier = Modifier.padding(horizontal = NoorSpacing.xs).semantics { heading() },
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth().padding(top = NoorSpacing.xs), horizontalArrangement = Arrangement.SpaceEvenly) {
             apps.forEach { app ->
                 AppTile(
                     appKey = app.key,
                     label = app.label,
-                    iconSize = iconSize * 0.86f,
+                    iconSize = iconSize,
                     showLabel = showLabels,
                     longClickLabel = stringResource(UiR.string.menu_options),
                     onClick = { bounds -> callbacks.onLaunch(app, bounds) },

@@ -11,7 +11,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noor.launcher.core.designsystem.theme.Noor
 import com.noor.launcher.core.designsystem.theme.NoorColors
@@ -56,10 +55,14 @@ internal data class GlassLayers(
 }
 
 /**
- * NOOR glass: a translucent layered fill plus a light-catching hairline border. No real-time blur
- * (RenderEffect blur re-renders every frame and costs battery); depth comes from layering only.
+ * NOOR glass: a translucent layered fill. No real-time blur (RenderEffect blur re-renders every
+ * frame and costs battery); depth comes from layering only.
  *
- * Text goes on normal glass. Strong glass is for icons (folders, the library button).
+ * A surface is set apart by its tone, not by an outline. Only a [floating] surface, one that sits
+ * above the content (the dock, the search field, the AI composer), gets a hairline edge, lit at the
+ * top and fading towards the bottom.
+ *
+ * Text goes on normal glass. Strong glass is for icons (folders) and a lifted state.
  * [islamicTint] adds the faint Islamic wash used on the prayer and location cards.
  */
 fun Modifier.glass(
@@ -67,7 +70,7 @@ fun Modifier.glass(
     shape: Shape = NoorShapes.large,
     strong: Boolean = false,
     islamicTint: Boolean = false,
-    borderWidth: Dp = 1.dp,
+    floating: Boolean = false,
 ): Modifier {
     val layers = GlassLayers.of(colors, strong, islamicTint)
     // Three cheap layers instead of a backdrop blur (no RenderEffect, no offscreen buffer):
@@ -78,14 +81,22 @@ fun Modifier.glass(
     } else {
         null
     }
-    val border = Brush.verticalGradient(listOf(colors.glassBorderTop, colors.glassBorderBottom))
     return this
         .clip(shape)
         .background(layers.body, shape)
         .background(sheen, shape)
         .then(if (tinted != null) Modifier.background(tinted, shape) else Modifier)
-        .border(borderWidth, border, shape)
+        .then(
+            if (floating) {
+                Modifier.border(FloatingEdgeWidth, Brush.verticalGradient(listOf(colors.glassBorderTop, colors.glassBorderBottom)), shape)
+            } else {
+                Modifier
+            },
+        )
 }
+
+/** The hairline round a floating surface. */
+private val FloatingEdgeWidth = 1.dp
 
 @Composable
 fun GlassSurface(
@@ -93,7 +104,8 @@ fun GlassSurface(
     shape: Shape = NoorShapes.large,
     strong: Boolean = false,
     islamicTint: Boolean = false,
+    floating: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Box(modifier.glass(Noor.colors, shape, strong, islamicTint), content = content)
+    Box(modifier.glass(Noor.colors, shape, strong, islamicTint, floating), content = content)
 }

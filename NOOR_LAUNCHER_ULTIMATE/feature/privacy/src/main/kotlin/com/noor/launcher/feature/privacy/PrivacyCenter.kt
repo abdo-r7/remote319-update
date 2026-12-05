@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -193,6 +194,7 @@ fun PrivacyRoute(
 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = Noor.motion
+    val density = LocalDensity.current
     // A page keeps its scroll, and its title's fold, while a deeper one is open, as on iOS.
     val pages = rememberSaveableStateHolder()
     // Each entry is keyed by its depth too, so the same page twice in the stack keeps two states.
@@ -201,7 +203,7 @@ fun PrivacyRoute(
         AnimatedContent(
             targetState = entry,
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
-            transitionSpec = { motion.pagePush(forward = targetState.depth >= initialState.depth, rtl = rtl) },
+            transitionSpec = { motion.pagePush(forward = targetState.depth >= initialState.depth, rtl = rtl, density = density) },
             label = "privacy-page",
         ) { key ->
             val shown = PrivacyPage.valueOf(key.substringAfter('|'))

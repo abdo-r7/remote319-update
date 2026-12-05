@@ -107,7 +107,8 @@ class CatalogCompletenessTest {
                 (FiniteAnimationSpec::class.java.isAssignableFrom(it.returnType) || InfiniteRepeatableSpec::class.java.isAssignableFrom(it.returnType))
         }.associateBy { it.name }
         for (motion in listOf(NoorMotion(reduced = false), NoorMotion(reduced = true))) {
-            val tokens = motionCurves(motion) + motionLoops(motion)
+            // A looping spec would be counted too, and fail: NOOR keeps none (nothing moves for decoration).
+            val tokens = motionCurves(motion)
             assertThat(names(tokens)).containsExactlyElementsIn(specs.keys)
             tokens.forEach { (name, spec) -> assertWithMessage(name).that(specs.getValue(name).invoke(motion)).isEqualTo(spec) }
         }

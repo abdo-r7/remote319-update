@@ -3,8 +3,10 @@ package com.noor.launcher.core.data
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.data.prayer.displayDay
+import com.noor.launcher.core.data.prayer.hasPassed
 import com.noor.launcher.core.data.prayer.isFriday
 import com.noor.launcher.core.data.prayer.isNext
+import com.noor.launcher.core.data.prayer.progressToNext
 import com.noor.launcher.core.data.prayer.showsTomorrow
 import com.noor.launcher.core.model.HijriDate
 import com.noor.launcher.core.model.LocationSource
@@ -66,6 +68,49 @@ class PrayerDisplayTest {
         assertThat(state.isNext(Prayer.DHUHR)).isFalse()
         assertThat(state.displayDay.isFriday).isTrue()
         assertThat(Prayer.DHUHR.arabicNameOn(state.displayDay.isFriday)).isEqualTo("الجمعة")
+    }
+
+    @Test
+    fun `the timeline fills the exact share of the time from the last prayer to the next`() {
+        // Asr 14:35 to Maghrib 16:55 is 140 minutes; at 15:45, 70 of them have gone.
+        val state = stateAt("15:45", Prayer.MAGHRIB, thursday)
+
+        assertThat(state.progressToNext).isWithin(1e-6f).of(0.5f)
+        assertThat(state.hasPassed(Prayer.FAJR)).isTrue()
+        assertThat(state.hasPassed(Prayer.ASR)).isTrue()
+        assertThat(state.hasPassed(Prayer.MAGHRIB)).isFalse()
+    }
+
+    @Test
+    fun `sunrise is not a prayer, so after it the timeline still counts from Fajr`() {
+        // Fajr 05:05 to Dhuhr 11:45 is 400 minutes; at 06:45 (after sunrise), 100 of them have gone.
+        val state = stateAt("06:45", Prayer.DHUHR, thursday)
+
+        assertThat(state.progressToNext).isWithin(1e-6f).of(0.25f)
+    }
+
+    @Test
+    fun `at a prayer's own minute it has passed and the next stretch starts empty`() {
+        val state = stateAt("11:45", Prayer.ASR, thursday)
+
+        assertThat(state.hasPassed(Prayer.DHUHR)).isTrue()
+        assertThat(state.progressToNext).isWithin(1e-6f).of(0f)
+    }
+
+    @Test
+    fun `before Fajr the last prayer was yesterday's, so nothing is filled or passed`() {
+        val state = stateAt("03:10", Prayer.FAJR, thursday)
+
+        assertThat(state.progressToNext).isNull()
+        Prayer.entries.forEach { assertThat(state.hasPassed(it)).isFalse() }
+    }
+
+    @Test
+    fun `after Isha the timeline is tomorrow's, so nothing is filled or passed`() {
+        val state = stateAt("20:40", Prayer.FAJR, friday)
+
+        assertThat(state.progressToNext).isNull()
+        Prayer.entries.forEach { assertThat(state.hasPassed(it)).isFalse() }
     }
 
     @Test

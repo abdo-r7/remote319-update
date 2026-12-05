@@ -38,17 +38,18 @@ enum class OrbState { Idle, Listening, Thinking, Writing }
 
 /**
  * NOOR AI's light: a sphere of NOOR's blues with an eight-pointed star (two squares, a motif of
- * Islamic geometry) turning inside it. It breathes while idle, swells with the voice while it
- * listens ([level], 0 to 1), and its star turns faster and a ring runs round it while it thinks.
- * With Reduce Motion or Battery Saver it holds still, as it does when not [animated] (a widget): a
- * full ring shows thinking and writing, and it still grows with the voice while it listens. The
- * animation only redraws the orb; nothing around it is recomposed.
+ * Islamic geometry) inside it. While idle it holds still: it moves only to show what NOOR AI is
+ * doing. It breathes and swells with the voice while it listens ([level], 0 to 1), and its star
+ * turns and a ring runs round it while it thinks and writes. With Reduce Motion or Battery Saver it
+ * holds still, as it does when not [animated] (a widget): a full ring shows thinking and writing,
+ * and it still grows with the voice while it listens. The animation only redraws the orb; nothing
+ * around it is recomposed.
  */
 @Composable
 fun NoorOrb(state: OrbState, modifier: Modifier = Modifier, level: Float = 0f, animated: Boolean = true) {
     val colors = Noor.colors
     val motion = Noor.motion
-    val still = motion.reduced || !animated
+    val still = motion.reduced || !animated || state == OrbState.Idle
     val voice by animateFloatAsState(if (state == OrbState.Listening) level.coerceIn(0f, 1f) else 0f, motion.responsive(), label = "orbVoice")
     val breath: State<Float>
     val turn: State<Float>
@@ -63,7 +64,7 @@ fun NoorOrb(state: OrbState, modifier: Modifier = Modifier, level: Float = 0f, a
             0f, 1f, infiniteRepeatable(tween(BREATH_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "orbBreath",
         )
         turn = transition.animateFloat(
-            0f, 360f, infiniteRepeatable(tween(if (state == OrbState.Thinking) TURN_THINKING_MS else TURN_IDLE_MS, easing = LinearEasing)),
+            0f, 360f, infiniteRepeatable(tween(if (state == OrbState.Thinking) TURN_THINKING_MS else TURN_SLOW_MS, easing = LinearEasing)),
             label = "orbTurn",
         )
         sweep = transition.animateFloat(0f, 360f, infiniteRepeatable(tween(SWEEP_MS, easing = LinearEasing)), label = "orbSweep")
@@ -161,7 +162,7 @@ fun NoorVoiceWave(level: Float, modifier: Modifier = Modifier, bars: Int = 5) {
 }
 
 private const val BREATH_MS = 2_800
-private const val TURN_IDLE_MS = 48_000
+private const val TURN_SLOW_MS = 48_000
 private const val TURN_THINKING_MS = 4_800
 private const val SWEEP_MS = 1_300
 private const val SHIMMER_MS = 1_100

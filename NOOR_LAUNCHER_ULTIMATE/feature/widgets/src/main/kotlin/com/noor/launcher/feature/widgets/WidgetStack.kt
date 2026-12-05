@@ -2,9 +2,7 @@ package com.noor.launcher.feature.widgets
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -240,11 +238,8 @@ internal fun WidgetStack(
         }
     }
 
-    val halo = if (editing && !Noor.motion.reduced) {
-        rememberInfiniteTransition(label = "halo").animateFloat(HALO_LOW, HALO_HIGH, Noor.motion.pulse(), label = "halo").value
-    } else {
-        HALO_LOW
-    }
+    // Arranging marks every widget with a steady ring: a state, not a show, so it does not pulse.
+    val halo = HALO
 
     Box(
         modifier
@@ -419,5 +414,4 @@ private val LIFT_SHADOW = 18.dp
 private val AUTOSCROLL_EDGE = 72.dp
 private val AUTOSCROLL_STEP = 10.dp
 private const val LIFT_SCALE = 1.03f
-private const val HALO_LOW = 0.22f
-private const val HALO_HIGH = 0.6f
+private const val HALO = 0.4f

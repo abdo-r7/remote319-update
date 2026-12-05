@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.noor.launcher.core.designsystem.theme.Noor
@@ -125,12 +126,13 @@ fun IslamicRoute(
     val holder = rememberSaveableStateHolder()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = Noor.motion
+    val density = LocalDensity.current
     // Each entry is keyed by its depth too, so the same page twice in the stack keeps two states.
     val entry = "${stack.size}|${stack.last()}"
     AnimatedContent(
         targetState = entry,
         modifier = modifier.fillMaxSize().background(Noor.colors.background),
-        transitionSpec = { motion.pagePush(forward, rtl) },
+        transitionSpec = { motion.pagePush(forward, rtl, density) },
         label = "islamic-page",
     ) { key ->
         val id = key.substringAfter('|')

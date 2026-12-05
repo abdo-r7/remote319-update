@@ -85,6 +85,8 @@ data class NoorColors(
     val switchThumbRim: Color,
     /** The soft highlight over a row or button under the finger, in place of a ripple. */
     val pressHighlight: Color,
+    /** The empty part of a track, such as the prayer timeline on the home screen. */
+    val track: Color,
     /** The night screen, the same in both themes (ContrastTest measures it). */
     val night: Color = NoorPalette.Night,
     val nightText: Color = NoorPalette.NightAmber,
@@ -117,6 +119,7 @@ fun noorDarkColors(islamic: Color = NoorPalette.SacredGold, islamicDeep: Color =
     switchTrackOff = NoorPalette.PearlWhite.copy(alpha = 0.16f),
     switchThumbRim = NoorPalette.NavyDeep.copy(alpha = 0.28f),
     pressHighlight = NoorPalette.PearlWhite.copy(alpha = 0.10f),
+    track = NoorPalette.PearlWhite.copy(alpha = 0.16f),
 )
 
 fun noorLightColors(islamic: Color = NoorPalette.SacredGoldInk, islamicDeep: Color = NoorPalette.SacredGoldDeep) = NoorColors(
@@ -145,6 +148,7 @@ fun noorLightColors(islamic: Color = NoorPalette.SacredGoldInk, islamicDeep: Col
     switchTrackOff = NoorPalette.MidnightNavy.copy(alpha = 0.10f),
     switchThumbRim = NoorPalette.SlateTextSoft,
     pressHighlight = NoorPalette.MidnightNavy.copy(alpha = 0.07f),
+    track = NoorPalette.MidnightNavy.copy(alpha = 0.12f),
 )
 
 val LocalNoorColors = staticCompositionLocalOf { noorDarkColors() }

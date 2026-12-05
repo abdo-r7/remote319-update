@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -126,11 +127,12 @@ fun AlarmsRoute(
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = Noor.motion
+    val density = LocalDensity.current
     Box(modifier.fillMaxSize().alarmsSky(Noor.colors).statusBarsPadding()) {
         val current = state ?: return@Box
         AnimatedContent(
             targetState = page,
-            transitionSpec = { motion.pagePush(forward = targetState != null, rtl = rtl) },
+            transitionSpec = { motion.pagePush(forward = targetState != null, rtl = rtl, density = density) },
             label = "alarm-page",
         ) { shown ->
             if (shown == null) {

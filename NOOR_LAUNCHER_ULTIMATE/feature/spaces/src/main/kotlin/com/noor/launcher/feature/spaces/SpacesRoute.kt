@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -171,11 +172,12 @@ fun SpacesScreen(
     val holder = rememberSaveableStateHolder()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = Noor.motion
+    val density = LocalDensity.current
     val entry = "${stack.size}|${stack.last()}"
     AnimatedContent(
         targetState = entry,
         modifier = modifier.fillMaxSize().background(Noor.colors.background),
-        transitionSpec = { motion.pagePush(forward, rtl) },
+        transitionSpec = { motion.pagePush(forward, rtl, density) },
         label = "spaces-page",
     ) { key ->
         holder.SaveableStateProvider(key) {

@@ -29,7 +29,7 @@ object NoorSizes {
     val icon = 24.dp
     val touchTarget = 48.dp
     val appIcon = 56.dp
-    val dockIcon = 54.dp
-    val dockHeight = 84.dp
+    val dockIcon = 52.dp
+    val dockHeight = 76.dp
     val searchBarHeight = 52.dp
 }

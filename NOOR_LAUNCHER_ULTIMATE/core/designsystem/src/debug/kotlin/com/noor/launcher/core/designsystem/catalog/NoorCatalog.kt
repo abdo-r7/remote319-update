@@ -1,10 +1,7 @@
 package com.noor.launcher.core.designsystem.catalog
 
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.InfiniteRepeatableSpec
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -57,6 +54,7 @@ import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.HoldToConfirmButton
 import com.noor.launcher.core.designsystem.component.NavigationRow
+import com.noor.launcher.core.designsystem.component.NoorDock
 import com.noor.launcher.core.designsystem.component.NoorIconButton
 import com.noor.launcher.core.designsystem.component.NoorOrb
 import com.noor.launcher.core.designsystem.component.NoorPrimaryButton
@@ -181,6 +179,7 @@ internal fun colorTokens(c: NoorColors): List<Pair<String, Color>> = listOf(
     "switchTrackOff" to c.switchTrackOff,
     "switchThumbRim" to c.switchThumbRim,
     "pressHighlight" to c.pressHighlight,
+    "track" to c.track,
     "night" to c.night,
     "nightText" to c.nightText,
     "nightTextDim" to c.nightTextDim,
@@ -217,7 +216,6 @@ internal fun paletteTokens(): List<Pair<String, Color>> = with(NoorPalette) {
 internal fun typeTokens(t: NoorTypography): List<Pair<String, TextStyle>> = listOf(
     "clock" to t.clock,
     "display" to t.display,
-    "largeTitle" to t.largeTitle,
     "headline" to t.headline,
     "title" to t.title,
     "titleSmall" to t.titleSmall,
@@ -226,6 +224,7 @@ internal fun typeTokens(t: NoorTypography): List<Pair<String, TextStyle>> = list
     "label" to t.label,
     "caption" to t.caption,
     "number" to t.number,
+    "numberSmall" to t.numberSmall,
     "quran" to t.quran,
     "quranHeading" to t.quranHeading,
     "dhikr" to t.dhikr,
@@ -275,17 +274,19 @@ internal fun motionCurves(m: NoorMotion): List<Pair<String, FiniteAnimationSpec<
     "settle" to m.settle(),
     "responsive" to m.responsive(),
     "release" to m.release(),
+    "press" to m.press(),
+    "pageEnter" to m.pageEnter(),
+    "pageExit" to m.pageExit(),
 )
-
-/** Every looping motion spec, by its function name. */
-internal fun motionLoops(m: NoorMotion): List<Pair<String, InfiniteRepeatableSpec<Float>>> = listOf("pulse" to m.pulse())
 
 private fun motionNote(name: String): String = when (name) {
     "quick" -> "quick · ${NoorMotion.DURATION_QUICK} ms"
     "standard" -> "standard · ${NoorMotion.DURATION_STANDARD} ms"
     "emphasized" -> "emphasized · ${NoorMotion.DURATION_EMPHASIZED} ms"
     "release" -> "release · ${NoorMotion.DURATION_RELEASE} ms"
-    "pulse" -> "pulse · ${NoorMotion.DURATION_PULSE} ms loop"
+    "press" -> "press · ${NoorMotion.DURATION_PRESS} ms"
+    "pageEnter" -> "pageEnter · ${NoorMotion.DURATION_PAGE_ENTER} ms"
+    "pageExit" -> "pageExit · ${NoorMotion.DURATION_PAGE_EXIT} ms"
     else -> name
 }
 
@@ -399,7 +400,7 @@ private fun TypeSection() {
     typeTokens(Noor.type).forEach { (name, style) ->
         val sample = when (name) {
             "clock", "nightClock" -> "10:22"
-            "number" -> "11:46 · 24"
+            "number", "numberSmall" -> "11:46 · 24"
             // Al-Fatiha 1:1 as bundled (Tanzil Uthmani), the Islamic Center's heading and a dhikr.
             "quran" -> BASMALA
             "quranHeading" -> "سورة الفاتحة"
@@ -555,10 +556,15 @@ private fun RowsDemo(onTap: (String) -> Unit) {
 
 @Composable
 private fun SurfacesSection(islamicAccent: IslamicAccent, onTap: (String) -> Unit) {
-    CatalogTitle("Surfaces", "Glass: frosted body, top sheen, hairline border, no blur. Text goes on normal glass; strong glass carries icons.")
+    CatalogTitle(
+        "Surfaces",
+        "Glass: frosted body and top sheen, no blur, set apart by tone. Only a floating surface has a top-lit edge. Text goes on normal glass; strong glass carries icons.",
+    )
     Demo { GlassSamples(Modifier.padding(horizontal = NoorSpacing.lg)) }
     SectionHeader("On the home sky (the home is always dark)")
     Demo { SkyDemo(islamicAccent) }
+    SectionHeader("NoorDock, at rest and as a drop target")
+    Demo { DockDemo(islamicAccent) }
     SectionHeader("NoorOrb and NoorVoiceWave (NOOR AI), held still")
     Demo { AssistantDemo() }
     SectionHeader("Shapes · continuous corners")
@@ -677,15 +683,46 @@ private fun GlassSamples(modifier: Modifier) {
         GlassSample("glass", "Text", Modifier.weight(1f))
         GlassSample("strong", "Icons", Modifier.weight(1f), strong = true)
         GlassSample("Islamic wash", "Prayer", Modifier.weight(1f), islamicTint = true)
+        GlassSample("floating", "Edge", Modifier.weight(1f), floating = true)
     }
 }
 
+/** The dock on the home sky with four stand-in icons, at rest and lit as a drop target. */
 @Composable
-private fun GlassSample(name: String, use: String, modifier: Modifier, strong: Boolean = false, islamicTint: Boolean = false) {
+private fun DockDemo(islamicAccent: IslamicAccent) {
+    CompositionLocalProvider(LocalNoorColors provides noorColorsFor(darkTheme = true, islamicAccent = islamicAccent)) {
+        Box(Modifier.padding(horizontal = NoorSpacing.lg).fillMaxWidth().clip(NoorShapes.large)) {
+            NoorDynamicWallpaper(SkyPhase.NIGHT, moonIllumination = 0.7f, moonWaxing = true, animated = false, modifier = Modifier.matchParentSize())
+            Column(Modifier.padding(NoorSpacing.md), verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
+                listOf(false, true).forEach { active ->
+                    NoorDock(Modifier.fillMaxWidth().height(NoorSizes.dockHeight), active = active) {
+                        Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                            repeat(DOCK_DEMO_SLOTS) {
+                                Box(Modifier.size(NoorSizes.dockIcon).glass(Noor.colors, NoorShapes.medium, strong = true))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private const val DOCK_DEMO_SLOTS = 4
+
+@Composable
+private fun GlassSample(
+    name: String,
+    use: String,
+    modifier: Modifier,
+    strong: Boolean = false,
+    islamicTint: Boolean = false,
+    floating: Boolean = false,
+) {
     Column(
         modifier
             .height(88.dp)
-            .glass(Noor.colors, NoorShapes.medium, strong = strong, islamicTint = islamicTint)
+            .glass(Noor.colors, NoorShapes.medium, strong = strong, islamicTint = islamicTint, floating = floating)
             .padding(NoorSpacing.md),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -734,15 +771,6 @@ private fun MotionDemo() {
                 val t = if (rtl) 1f - progress else progress
                 drawCircle(dot, radius, Offset(radius + t * (size.width - 2 * radius), center.y))
             }
-        }
-    }
-    motionLoops(motion).forEach { (name, spec) ->
-        // A loop runs while the demo plays forward, so the catalog is not animating while it is read.
-        // It has no snap form: with reduced motion it does not run, and the dot stays lit.
-        val glow = if (forward && !motion.reduced) rememberInfiniteTransition(label = name).animateFloat(0.25f, 1f, spec, label = name).value else 1f
-        Row(Modifier.padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            Text(motionNote(name), style = Noor.type.caption, color = Noor.colors.textSecondary, modifier = Modifier.width(150.dp))
-            Canvas(Modifier.size(16.dp)) { drawCircle(dot.copy(alpha = glow)) }
         }
     }
     NoorSecondaryButton(

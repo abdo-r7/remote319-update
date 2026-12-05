@@ -149,6 +149,22 @@ class ContrastTest {
     }
 
     @Test
+    fun `the prayer timeline's marks stand out on the prayer card`() {
+        val failures = mutableListOf<String>()
+        // The timeline is on the home's prayer card, and the home is always dark.
+        for (scheme in schemes.filter { it.colors.isDark }) {
+            val c = scheme.colors
+            val behind = LinkedHashMap(flatSurfaces(c)).apply { putAll(skySamples()) }
+            for ((cardName, card) in glassCards(c, behind).filterKeys { it.startsWith("Islamic") }) {
+                check(scheme, "timeline (next)", c.islamic, cardName, card, UI, failures)
+                check(scheme, "timeline (passed)", c.textSecondary, cardName, card, UI, failures)
+                check(scheme, "timeline (to come)", c.textTertiary, cardName, card, UI, failures)
+            }
+        }
+        assertWithMessage(failures.joinToString("\n")).that(failures).isEmpty()
+    }
+
+    @Test
     fun `page dots stand out from the sky and the skyline`() {
         val failures = mutableListOf<String>()
         // The home is always dark (it sits on NOOR's night-blue sky).

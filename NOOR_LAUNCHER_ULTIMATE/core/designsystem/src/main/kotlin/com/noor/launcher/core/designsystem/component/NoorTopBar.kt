@@ -205,7 +205,7 @@ fun NoorTopBar(
         if (largeTitle) {
             Text(
                 title,
-                style = Noor.type.largeTitle,
+                style = Noor.type.headline,
                 color = Noor.colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
