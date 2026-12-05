@@ -24,6 +24,7 @@ import com.noor.launcher.core.search.files.SearchFolders
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
 import com.noor.launcher.core.testing.FakeGestureService
+import com.noor.launcher.core.testing.FakeStartupHistory
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeIconRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
@@ -68,6 +69,8 @@ class GestureSettingsScreenTest {
             contactsDirectory = NoContacts,
             searchFolders = SearchFolders(context, Dispatchers.Unconfined),
             gestureService = gestureService,
+            startupHistory = FakeStartupHistory(),
+            io = Dispatchers.Unconfined,
         )
         compose.setContent {
             CompositionLocalProvider(LocalIconRepository provides FakeIconRepository(), LocalLayoutDirection provides LayoutDirection.Rtl) {

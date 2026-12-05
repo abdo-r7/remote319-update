@@ -73,7 +73,8 @@ class LocationRepository @Inject constructor(
             val names = TimeZoneNames.getInstance(ULocale.forLocale(locale))
             tab.map { e ->
                 val city = names.getExemplarLocationName(e.zoneId) ?: e.zoneId.substringAfterLast('/').replace('_', ' ')
-                val country = Locale("", e.countryCode).getDisplayCountry(locale)
+                // A region-only locale names the country in the user's language; a code Java can't read stays as it is.
+                val country = runCatching { Locale.Builder().setRegion(e.countryCode).build().getDisplayCountry(locale) }.getOrDefault(e.countryCode)
                 City(
                     zoneId = e.zoneId, countryCode = e.countryCode,
                     latitude = e.latitude, longitude = e.longitude,

@@ -100,17 +100,29 @@
     <string name="privacy_hidden_apps">التطبيقات المخفية</string>
 
     <!-- Performance -->
+    <string name="performance_measured">مقاس على هذا الهاتف</string>
+    <string name="performance_start_cold">فتح من البداية</string>
+    <string name="performance_start_cold_sub">بعد إعادة تشغيل الهاتف، أو حين يستعيد أندرويد ذاكرة نور</string>
+    <string name="performance_start_warm">بناء الرئيسية من جديد</string>
+    <string name="performance_start_warm_sub">نور يعمل، والرئيسية تُبنى من جديد</string>
+    <string name="performance_start_hot">عودة إلى الرئيسية</string>
+    <string name="performance_start_hot_sub">الرئيسية جاهزة وتعود إلى الواجهة</string>
+    <string name="performance_millis">%1$s ملّي ثانية</string>
+    <string name="performance_fully_drawn">كاملة بعد %1$s ملّي ثانية</string>
+    <string name="performance_measured_none">لم يُقس بعد: يقيس أندرويد فتح نور القادم</string>
+    <string name="performance_measured_unsupported">يقيس أندرويد 15 وما بعده فتح نور، وهاتفك أقدم منه</string>
+    <string name="performance_measured_note">يقيسها أندرويد نفسه في كل فتح لنور: من طلب الفتح حتى أول إطار، وحتى اكتمال الرئيسية بصفحاتها وتطبيقاتها. تبقى على الهاتف، ولا يرسلها نور إلى أي مكان.</string>
     <string name="performance_refresh">معدل تحديث الشاشة</string>
     <string name="refresh_system">حسب النظام</string>
     <string name="refresh_system_sub">يترك XOS يختار المعدل المناسب</string>
     <string name="refresh_smooth">سلس</string>
-    <string name="refresh_smooth_sub">يطلب أعلى معدل تدعمه الشاشة (حتى 144 هرتز) أثناء ظهور نور</string>
+    <string name="refresh_smooth_sub">يطلب أعلى معدل تدعمه الشاشة أثناء ظهور نور</string>
     <string name="refresh_battery">موفّر للبطارية</string>
     <string name="refresh_battery_sub">يطلب 60 هرتز أثناء ظهور نور</string>
     <string name="performance_motion">الحركة</string>
     <string name="performance_reduce_motion">تقليل الحركة</string>
     <string name="performance_reduce_motion_sub">انتقالات فورية بدل الحركات. تُفعَّل تلقائيًا في وضع توفير الطاقة أو عند إيقاف الحركات في النظام.</string>
-    <string name="performance_note">لا ينظّف نور الذاكرة ولا يغلق التطبيقات قسرًا: أندرويد يدير الذاكرة بكفاءة، والإغلاق القسري يزيد استهلاك البطارية. لا يشغّل نور أي خدمة دائمة في الخلفية.</string>
+    <string name="performance_note">لا ينظّف نور الذاكرة ولا يغلق التطبيقات قسرًا: أندرويد يدير الذاكرة بكفاءة، والإغلاق القسري يزيد استهلاك البطارية. ولا يشغّل نور خدمة دائمة في الخلفية إلا ما تشغّله أنت: خدمة الإيماءات و"عرض ما يُشغَّل"، وكلتاهما مطفأة حتى تشغّلها.</string>
 
     <!-- About -->
     <string name="about_name">لانشر نور</string>

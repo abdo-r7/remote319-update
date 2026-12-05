@@ -9,6 +9,7 @@ import android.provider.CalendarContract
 import android.speech.RecognizerIntent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -79,6 +80,9 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Tells Android when the home is complete (pages, dock and apps read), so it measures how long
+    // NOOR takes to be usable on this phone: its "fully drawn" time, shown on the Performance page.
+    ReportDrawnWhen { !state.isLoading }
     val context = LocalContext.current
     val view = LocalView.current
     var menu by remember { mutableStateOf<Triple<LauncherApp, HomeEntry?, HomeSurface>?>(null) }

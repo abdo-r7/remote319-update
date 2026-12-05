@@ -1,0 +1,40 @@
+# NOOR's baseline profile: the code on the way from "open the home" to a complete home, and what the
+# first gestures open (the app library, Smart Tools, the Control Center). Android compiles it ahead
+# of time when NOOR is installed or updated, so the first open does not wait for the JIT to warm up.
+# Compose, coroutines, Room and DataStore bring their own rules; the build merges them with these,
+# and R8 rewrites the names to the shrunk ones.
+#
+# Format: H = hot, S = run at startup, P = run after startup; L... names the classes to load early.
+# "**" matches anything, "*" anything within one package.
+
+# The application, its dependency graph (Hilt's generated components), the home activity and theme.
+HSPLcom/noor/launcher/*;->**(**)**
+Lcom/noor/launcher/*;
+
+# Shared building blocks: models, settings, the database, the data layer.
+HSPLcom/noor/launcher/core/common/**;->**(**)**
+Lcom/noor/launcher/core/common/**;
+HSPLcom/noor/launcher/core/model/**;->**(**)**
+Lcom/noor/launcher/core/model/**;
+HSPLcom/noor/launcher/core/datastore/**;->**(**)**
+Lcom/noor/launcher/core/datastore/**;
+HSPLcom/noor/launcher/core/database/**;->**(**)**
+Lcom/noor/launcher/core/database/**;
+HSPLcom/noor/launcher/core/data/**;->**(**)**
+Lcom/noor/launcher/core/data/**;
+
+# The look: theme, components, icons, the sky wallpaper, app icons.
+HSPLcom/noor/launcher/core/designsystem/**;->**(**)**
+Lcom/noor/launcher/core/designsystem/**;
+HSPLcom/noor/launcher/core/ui/**;->**(**)**
+Lcom/noor/launcher/core/ui/**;
+
+# The home itself.
+HSPLcom/noor/launcher/feature/home/**;->**(**)**
+Lcom/noor/launcher/feature/home/**;
+
+# What the first gestures open: swipe up, the edges, swipe down. Used soon after the home shows.
+HPLcom/noor/launcher/feature/appdrawer/**;->**(**)**
+HPLcom/noor/launcher/core/search/**;->**(**)**
+HPLcom/noor/launcher/feature/widgets/**;->**(**)**
+HPLcom/noor/launcher/feature/controlcenter/**;->**(**)**

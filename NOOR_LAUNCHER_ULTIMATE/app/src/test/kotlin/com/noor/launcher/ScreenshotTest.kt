@@ -14,12 +14,15 @@ import com.noor.launcher.Shots.appsPageState
 import com.noor.launcher.Shots.cairo
 import com.noor.launcher.Shots.cairoTime
 import com.noor.launcher.Shots.callbacks
-import com.noor.launcher.Shots.homeState
 import com.noor.launcher.Shots.contact
+import com.noor.launcher.Shots.homeState
 import com.noor.launcher.Shots.libraryState
 import com.noor.launcher.Shots.result
 import com.noor.launcher.Shots.section
 import com.noor.launcher.Shots.settingsViewModel
+import com.noor.launcher.core.data.performance.StartKind
+import com.noor.launcher.core.data.performance.StartupRecord
+import com.noor.launcher.core.data.performance.StartupSummary
 import com.noor.launcher.core.model.AppearanceSettings
 import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.NumeralStyle
@@ -187,8 +190,9 @@ class ScreenshotTest {
         settings: NoorSettings = NoorSettings(prayer = PrayerSettings(location = cairo)),
         readableFolders: List<String> = emptyList(),
         gestureServiceOn: Boolean = false,
+        startups: StartupSummary = StartupSummary(supported = true),
     ) {
-        val vm = settingsViewModel(settings, readableFolders, gestureServiceOn)
+        val vm = settingsViewModel(settings, readableFolders, gestureServiceOn, startups)
         captureRoboImage("src/test/screenshots/$name.png") {
             Themed(settings) { SettingsRoute(startPage = page, appVersion = Shots.VERSION, onFinish = {}, viewModel = vm) }
         }
@@ -207,6 +211,21 @@ class ScreenshotTest {
 
     /** What swipe up does: NOOR's actions (those that need the gesture service say so) or an app. */
     @Test fun settings_gesture_action() = settingsShot("settings_gesture_action_ar", SettingsPage.GestureAction)
+
+    /**
+     * Performance & battery with Android's record of NOOR's starts. The times are round test values
+     * to check the layout, not a measurement: the real ones come from the phone.
+     */
+    @Test
+    fun settings_performance() = settingsShot(
+        "settings_performance_ar", SettingsPage.Performance,
+        startups = StartupSummary(
+            supported = true,
+            cold = StartupRecord(StartKind.COLD, firstFrameMillis = 480, fullyDrawnMillis = 720),
+            warm = StartupRecord(StartKind.WARM, firstFrameMillis = 210, fullyDrawnMillis = 330),
+            hot = StartupRecord(StartKind.HOT, firstFrameMillis = 90, fullyDrawnMillis = null),
+        ),
+    )
 
     /** A pinch on Home: every page as a card, to open, move, delete, or add a page. */
     @Test

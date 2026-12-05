@@ -16,16 +16,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.noor.launcher.core.designsystem.theme.NoorPalette
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.random.Random
-import kotlinx.coroutines.delay
 
 /**
  * NOOR's own wallpaper: a sky that follows the prayer day, the moon in its real phase
@@ -92,7 +93,9 @@ fun NoorDynamicWallpaper(
     ) {
         if (palette.starAlpha > 0f) {
             val twinkle by produceTwinkle(animated)
-            Canvas(Modifier.fillMaxSize()) { drawStars(stars, palette.starAlpha, twinkle) }
+            // Its own layer: each twinkle redraws the stars alone, not the sky, the moon, the
+            // skyline or the home drawn over them. The time is read while drawing, so no recomposition.
+            Canvas(Modifier.fillMaxSize().graphicsLayer {}) { drawStars(stars, palette.starAlpha, twinkle) }
         }
     }
 }

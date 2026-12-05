@@ -3,9 +3,9 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha10 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+**الإصدار 1.0.0-alpha11 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
 و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) و9 (Privacy &
-Security) مبنية ومختبرة آليًا، ومعها منبهات الفجر والجمعة والعمل (775 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
+Security) و10 (Performance) مبنية ومختبرة آليًا، ومعها منبهات الفجر والجمعة والعمل (786 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
 وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
@@ -75,7 +75,7 @@ Security) مبنية ومختبرة آليًا، ومعها منبهات الف�
   يحميه القفل: ما يُفتح من خارج نور.
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
 - **الإعدادات:** المظهر، والرئيسية، والإيماءات، ومركز التحكم، والبحث، وNOOR AI، والمنبهات، والصلاة والموقع،
-  والخصوصية والأمان، والأداء (حتى 144Hz أو توفير 60Hz).
+  والخصوصية والأمان، والأداء (أزمنة فتح نور كما قاسها هاتفك، ومعدل تحديث سلس أو توفير 60Hz).
 - **الخصوصية:** لا إعلانات ولا تحليلات. الإنترنت لمساعد NOOR AI السحابي وحده، ولا يعمل إلا بعد تفعيله
   وموافقتك ومفتاحك. لا مفتاح في التطبيق، وفحص آلي يمنع بناء نسخة إصدار فيها مفتاح. الموقع التقريبي وجهات
   الاتصال والإشعارات والميكروفون لا تُطلب إلا عند استخدام ميزتها، وخدمة الإيماءات مطفأة حتى تشغّلها
@@ -130,7 +130,7 @@ Room and DataStore, split into 21 modules. It has no ads and no analytics. Only 
 assistant uses the internet, and only after the user turns it on, accepts what it sends and adds
 their own key.
 
-Version 1.0.0-alpha10 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha11 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -208,6 +208,16 @@ And Phase 9, Privacy & Security:
 - honest limits: an app opened from outside NOOR (a notification, Recents, another app) opens
   without NOOR's lock, and hiding an app is not protection; the screen says so.
 
+And Phase 10, Performance:
+- "Measured on this phone" on the Performance page: how long NOOR's latest cold start, home rebuild
+  and return took, to the first frame and to a complete home, read from Android 15's own record
+  and kept on the phone,
+- a baseline profile, so the home and what the first gestures open are compiled ahead of time,
+- app icons that give memory back when Android asks for it, and twinkling stars on a layer of
+  their own,
+- no performance figure that was not measured: the steps to measure on the phone are in
+  [docs/TESTING.md](docs/TESTING.md).
+
 And alarms the owner asked for:
 - a Fajr alarm that follows the adhan where the user is, every day, with snoozes that end before
   sunrise and an optional "are you awake?" check,
@@ -215,5 +225,5 @@ And alarms the owner asked for:
 - a work alarm on the user's country's work days, or the days they choose,
 - a ring screen over the lock screen that works before the first unlock after a restart.
 
-All 775 automated tests pass. On-device QA is pending. Start with
+All 786 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

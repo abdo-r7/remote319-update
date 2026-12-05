@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -67,7 +66,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noor.launcher.core.common.text.Numerals
 import com.noor.launcher.core.data.location.City
 import com.noor.launcher.core.designsystem.component.ChoiceRow
-import com.noor.launcher.core.designsystem.component.EmptyState
 import com.noor.launcher.core.designsystem.component.GlassGroup
 import com.noor.launcher.core.designsystem.component.GroupDivider
 import com.noor.launcher.core.designsystem.component.NavigationRow
@@ -91,14 +89,12 @@ import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.core.model.NumeralStyle
 import com.noor.launcher.core.model.Prayer
 import com.noor.launcher.core.model.PrayerMethod
-import com.noor.launcher.core.model.RefreshRateMode
 import com.noor.launcher.core.model.SearchSettings
 import com.noor.launcher.core.model.ThemeMode
 import com.noor.launcher.core.model.WallpaperMode
 import com.noor.launcher.core.search.files.SearchFolder
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HomeGesture
-import com.noor.launcher.core.ui.AppIcon
 import com.noor.launcher.core.ui.GestureServiceSheet
 import com.noor.launcher.core.ui.R as UiR
 import com.noor.launcher.core.ui.NoorFormat
@@ -288,7 +284,7 @@ fun SettingsRoute(
                     CityPickerPage(state, viewModel::onCityQuery, viewModel::chooseCity)
                 }
                 SettingsPage.ManualLocation -> ManualLocationPage(state, viewModel::saveManual)
-                SettingsPage.Performance -> PerformancePage(state.settings, update)
+                SettingsPage.Performance -> PerformancePage(state.settings, state.startups, update)
                 SettingsPage.About -> AboutPage(appVersion, push)
                 SettingsPage.PrayerAlerts -> PrayerAlertsPage(onOpenLocation = { push(SettingsPage.Location) })
                 SettingsPage.Licenses -> LicensesPage { file ->
@@ -896,33 +892,6 @@ private fun FolderRow(folder: SearchFolder, onRemove: () -> Unit) {
 }
 
 @Composable
-private fun PerformancePage(settings: NoorSettings, update: ((NoorSettings) -> NoorSettings) -> Unit) = SettingsList {
-    val pf = settings.performance
-    fun set(block: (com.noor.launcher.core.model.PerformanceSettings) -> com.noor.launcher.core.model.PerformanceSettings) = update { it.copy(performance = block(it.performance)) }
-    item { SectionHeader(stringResource(R.string.performance_refresh)) }
-    item {
-        GlassGroup {
-            RefreshRateMode.entries.forEachIndexed { i, mode ->
-                if (i > 0) GroupDivider()
-                ChoiceRow(stringResource(mode.labelRes()), pf.refreshRateMode == mode, { set { it.copy(refreshRateMode = mode) } }, subtitle = stringResource(mode.subtitleRes()))
-            }
-        }
-    }
-    item { SectionHeader(stringResource(R.string.performance_motion)) }
-    item {
-        GlassGroup {
-            ToggleRow(stringResource(R.string.performance_reduce_motion), pf.reduceMotion, { v -> set { it.copy(reduceMotion = v) } }, subtitle = stringResource(R.string.performance_reduce_motion_sub))
-        }
-    }
-    item {
-        Text(
-            stringResource(R.string.performance_note), style = Noor.type.caption, color = Noor.colors.textTertiary,
-            modifier = Modifier.padding(horizontal = NoorSpacing.xl, vertical = NoorSpacing.lg),
-        )
-    }
-}
-
-@Composable
 private fun AboutPage(version: String, push: (SettingsPage) -> Unit) = SettingsList {
     item {
         Column(
@@ -1001,18 +970,6 @@ private fun IconShape.labelRes() = when (this) {
     IconShape.ROUNDED_SQUARE -> R.string.shape_rounded_square
     IconShape.TEARDROP -> R.string.shape_teardrop
     IconShape.SYSTEM_DEFAULT -> R.string.shape_system
-}
-
-private fun RefreshRateMode.labelRes() = when (this) {
-    RefreshRateMode.SYSTEM -> R.string.refresh_system
-    RefreshRateMode.SMOOTH -> R.string.refresh_smooth
-    RefreshRateMode.BATTERY -> R.string.refresh_battery
-}
-
-private fun RefreshRateMode.subtitleRes() = when (this) {
-    RefreshRateMode.SYSTEM -> R.string.refresh_system_sub
-    RefreshRateMode.SMOOTH -> R.string.refresh_smooth_sub
-    RefreshRateMode.BATTERY -> R.string.refresh_battery_sub
 }
 
 /** Opens the first of [intents] this phone has; false when it has none of them. */

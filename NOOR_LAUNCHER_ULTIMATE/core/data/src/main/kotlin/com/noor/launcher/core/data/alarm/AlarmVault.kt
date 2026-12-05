@@ -27,7 +27,7 @@ object DirectBoot {
  * show). NOOR's settings stay in the encrypted storage that opens with the first unlock.
  */
 @Singleton
-class AlarmVault @Inject constructor(@param:ApplicationContext context: Context) {
+class AlarmVault @Inject constructor(@ApplicationContext context: Context) {
     private val file = AtomicFile(File(context.createDeviceProtectedStorageContext().noBackupFilesDir, PATH))
     private val lock = Any()
 

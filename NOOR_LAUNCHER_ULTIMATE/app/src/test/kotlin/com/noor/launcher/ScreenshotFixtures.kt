@@ -17,6 +17,7 @@ import com.noor.launcher.core.common.text.MatchRank
 import com.noor.launcher.core.data.apps.IconRepository
 import com.noor.launcher.core.data.islamic.IslamicAssets
 import com.noor.launcher.core.data.location.LocationRepository
+import com.noor.launcher.core.data.performance.StartupSummary
 import com.noor.launcher.core.data.prayer.PrayerRepository
 import com.noor.launcher.core.data.prayer.PrayerState
 import com.noor.launcher.core.designsystem.theme.NoorTheme
@@ -48,6 +49,7 @@ import com.noor.launcher.core.search.files.SearchFolders
 import com.noor.launcher.core.testing.FakeAppsRepository
 import com.noor.launcher.core.testing.FakeDefaultHomeManager
 import com.noor.launcher.core.testing.FakeGestureService
+import com.noor.launcher.core.testing.FakeStartupHistory
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
 import com.noor.launcher.core.testing.FakeTimeSource
@@ -228,7 +230,12 @@ internal object Shots {
     fun section(source: SearchSource, vararg results: SearchResult) = SearchBlock.Section(SearchSection(source, results.toList()))
 
     /** Settings with no contacts permission given, and [readableFolders] that NOOR may read. */
-    fun settingsViewModel(settings: NoorSettings, readableFolders: List<String> = emptyList(), gestureServiceOn: Boolean = false): SettingsViewModel {
+    fun settingsViewModel(
+        settings: NoorSettings,
+        readableFolders: List<String> = emptyList(),
+        gestureServiceOn: Boolean = false,
+        startups: StartupSummary = StartupSummary(supported = true),
+    ): SettingsViewModel {
         val context = RuntimeEnvironment.getApplication()
         readableFolders.forEach { context.contentResolver.takePersistableUriPermission(Uri.parse(it), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         return SettingsViewModel(
@@ -240,6 +247,8 @@ internal object Shots {
             contactsDirectory = NoContacts,
             searchFolders = SearchFolders(context, Dispatchers.Unconfined),
             gestureService = FakeGestureService(gestureServiceOn),
+            startupHistory = FakeStartupHistory(startups),
+            io = Dispatchers.Unconfined,
         )
     }
 
@@ -249,7 +258,7 @@ internal object Shots {
         override fun forget() = Unit
     }
 
-    const val VERSION = "1.0.0-alpha10"
+    const val VERSION = "1.0.0-alpha11"
 }
 
 /** Search screens shared by several screenshot classes. */

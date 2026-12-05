@@ -121,3 +121,16 @@ class FakeNoorPermissions(var allowed: Set<NoorPermission> = emptySet()) : NoorP
 }
 
 private val PAGES = setOf(LockTarget.HiddenApps.sessionKey, LockTarget.Settings.sessionKey, LockTarget.LockPage.sessionKey)
+
+/** Android's record of NOOR's starts, as a test sets it; [reads] counts how often it was asked. */
+class FakeStartupHistory(
+    var current: com.noor.launcher.core.data.performance.StartupSummary = com.noor.launcher.core.data.performance.StartupSummary(supported = true),
+) : com.noor.launcher.core.data.performance.StartupHistory {
+    var reads = 0
+        private set
+
+    override fun summary(): com.noor.launcher.core.data.performance.StartupSummary {
+        reads++
+        return current
+    }
+}

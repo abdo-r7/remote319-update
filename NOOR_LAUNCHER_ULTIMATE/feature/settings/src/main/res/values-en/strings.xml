@@ -100,17 +100,29 @@
     <string name="privacy_hidden_apps">Hidden apps</string>
 
     <!-- Performance -->
+    <string name="performance_measured">Measured on this phone</string>
+    <string name="performance_start_cold">Fresh start</string>
+    <string name="performance_start_cold_sub">After the phone restarts, or after Android reclaims NOOR\'s memory</string>
+    <string name="performance_start_warm">Home rebuilt</string>
+    <string name="performance_start_warm_sub">NOOR was running, and the home was built again</string>
+    <string name="performance_start_hot">Back to the home</string>
+    <string name="performance_start_hot_sub">The home was ready and came back to the front</string>
+    <string name="performance_millis">%1$s ms</string>
+    <string name="performance_fully_drawn">Complete after %1$s ms</string>
+    <string name="performance_measured_none">Not measured yet: Android measures NOOR\'s next start</string>
+    <string name="performance_measured_unsupported">Android 15 and later measure NOOR\'s starts, and this phone runs an older version</string>
+    <string name="performance_measured_note">Android measures each start itself: from the request to open NOOR to its first frame, and to a complete home with its pages and apps. The times stay on the phone; NOOR sends them nowhere.</string>
     <string name="performance_refresh">Screen refresh rate</string>
     <string name="refresh_system">System</string>
     <string name="refresh_system_sub">Let XOS choose</string>
     <string name="refresh_smooth">Smooth</string>
-    <string name="refresh_smooth_sub">Ask for the highest rate the display supports (up to 144 Hz) while NOOR is in front</string>
+    <string name="refresh_smooth_sub">Ask for the highest rate the display supports while NOOR is in front</string>
     <string name="refresh_battery">Battery saver</string>
     <string name="refresh_battery_sub">Ask for 60 Hz while NOOR is in front</string>
     <string name="performance_motion">Motion</string>
     <string name="performance_reduce_motion">Reduce motion</string>
     <string name="performance_reduce_motion_sub">Instant transitions instead of animations. Turns on automatically in Battery Saver or when system animations are off.</string>
-    <string name="performance_note">NOOR never “cleans RAM” or force-stops apps: Android manages memory well, and force-stopping costs battery. NOOR runs no permanent background service.</string>
+    <string name="performance_note">NOOR never “cleans RAM” or force-stops apps: Android manages memory well, and force-stopping costs battery. NOOR runs no permanent background service but the ones you turn on: the gesture service and “Show what is playing”, both off until you do.</string>
 
     <!-- About -->
     <string name="about_name">NOOR Launcher</string>

@@ -181,7 +181,7 @@ class AndroidWidgetHost @Inject constructor(
         return WidgetProvider(
             component = provider,
             userSerial = serial,
-            label = loadLabel(pm)?.toString().orEmpty().ifBlank { provider.shortClassName },
+            label = loadLabel(pm).orEmpty().ifBlank { provider.shortClassName },
             appLabel = appLabelOf(this, serial),
             description = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) loadDescription(context)?.toString()?.takeIf { it.isNotBlank() } else null,
             spec = AppWidgetSpec(

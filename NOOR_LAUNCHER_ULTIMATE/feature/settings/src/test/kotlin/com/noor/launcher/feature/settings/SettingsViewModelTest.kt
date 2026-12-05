@@ -6,6 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.noor.launcher.core.data.location.LocationRepository
+import com.noor.launcher.core.data.performance.StartKind
+import com.noor.launcher.core.data.performance.StartupRecord
+import com.noor.launcher.core.data.performance.StartupSummary
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.LocationSource
@@ -21,6 +24,7 @@ import com.noor.launcher.core.testing.FakeDefaultHomeManager
 import com.noor.launcher.core.testing.FakeGestureService
 import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
+import com.noor.launcher.core.testing.FakeStartupHistory
 import com.noor.launcher.core.testing.MainDispatcherRule
 import com.noor.launcher.core.testing.awaitUntil
 import com.noor.launcher.core.testing.testApp
@@ -45,6 +49,7 @@ class SettingsViewModelTest {
     private val hidden = FakeHiddenAppsRepository()
     private val contacts = FakeContacts()
     private val gestureService = FakeGestureService()
+    private val startupHistory = FakeStartupHistory()
     private val context: Application = ApplicationProvider.getApplicationContext()
 
     private class FakeContacts(var allowed: Boolean = false) : ContactsDirectory {
@@ -62,6 +67,8 @@ class SettingsViewModelTest {
         contactsDirectory = contacts,
         searchFolders = SearchFolders(context, Dispatchers.Unconfined),
         gestureService = gestureService,
+        startupHistory = startupHistory,
+        io = Dispatchers.Unconfined,
     )
 
     @Test
@@ -77,6 +84,29 @@ class SettingsViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         assertThat(settings.settings.first().gestures.doubleTap).isEqualTo(GestureAction.LockScreen)
+    }
+
+    @Test
+    fun `the performance page shows Android's latest record of NOOR's starts, read again each time it opens`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            // Not read yet: the page shows no measured section rather than an empty one.
+            assertThat(awaitUntil { it.apps.isNotEmpty() }.startups).isNull()
+            vm.refreshSystemState()
+            assertThat(awaitUntil { it.startups != null }.startups?.measured).isFalse()
+
+            val cold = StartupRecord(StartKind.COLD, firstFrameMillis = 480, fullyDrawnMillis = 720)
+            startupHistory.current = StartupSummary(supported = true, cold = cold)
+            vm.refreshSystemState() // The page opened again.
+            assertThat(awaitUntil { it.startups?.cold != null }.startups?.cold).isEqualTo(cold)
+            assertThat(startupHistory.reads).isEqualTo(2)
+
+            // An older Android keeps no records, which the page says instead of a number.
+            startupHistory.current = StartupSummary(supported = false)
+            vm.refreshSystemState()
+            assertThat(awaitUntil { it.startups?.supported == false }.startups?.measured).isFalse()
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test

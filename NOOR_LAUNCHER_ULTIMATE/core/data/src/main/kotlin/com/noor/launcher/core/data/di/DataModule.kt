@@ -8,6 +8,8 @@ import com.noor.launcher.core.data.islamic.IslamicAssets
 import com.noor.launcher.core.data.islamic.QuranRepository
 import com.noor.launcher.core.data.islamic.RoomTasbihRepository
 import com.noor.launcher.core.data.islamic.TasbihRepository
+import com.noor.launcher.core.data.performance.AndroidStartupHistory
+import com.noor.launcher.core.data.performance.StartupHistory
 import com.noor.launcher.core.data.prayer.AlarmPrayerAlertScheduler
 import com.noor.launcher.core.data.prayer.PrayerAlertScheduler
 import com.noor.launcher.core.data.apps.AndroidIconRepository
@@ -105,6 +107,7 @@ interface DataBindingsModule {
     @Binds fun appLock(impl: NoorAppLock): AppLock
     @Binds fun deviceAuth(impl: AndroidDeviceAuth): DeviceAuth
     @Binds fun permissions(impl: AndroidNoorPermissions): NoorPermissions
+    @Binds fun startupHistory(impl: AndroidStartupHistory): StartupHistory
 }
 
 /** The lock's secrets, on their own so tests can use a hasher without the Android Keystore. */

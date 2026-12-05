@@ -52,9 +52,18 @@ class NoorApplication : Application() {
     override fun onCreate() {
         if (BuildConfig.DEBUG) {
             // Debug builds log (never crash on) main-thread disk/network access and leaks, so
-            // jank sources are caught during development.
+            // jank sources are caught during development: unclosed files and databases, screens
+            // kept after they closed, and receivers or services never unregistered.
             StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
-            StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().detectActivityLeaks().penaltyLog().build())
+            StrictMode.setVmPolicy(
+                StrictMode.VmPolicy.Builder()
+                    .detectLeakedClosableObjects()
+                    .detectLeakedSqlLiteObjects()
+                    .detectActivityLeaks()
+                    .detectLeakedRegistrationObjects()
+                    .penaltyLog()
+                    .build(),
+            )
         }
         super.onCreate()
         // Channels live in the system, not in NOOR's storage: safe before the first unlock.

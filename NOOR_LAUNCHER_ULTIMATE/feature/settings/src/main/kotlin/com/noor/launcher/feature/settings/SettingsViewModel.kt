@@ -10,8 +10,11 @@ import com.noor.launcher.core.data.apps.HiddenAppsRepository
 import com.noor.launcher.core.data.location.City
 import com.noor.launcher.core.data.location.LocationRepository
 import com.noor.launcher.core.data.location.LocationResult
+import com.noor.launcher.core.data.performance.StartupHistory
+import com.noor.launcher.core.data.performance.StartupSummary
 import com.noor.launcher.core.data.settings.SettingsRepository
 import com.noor.launcher.core.data.system.DefaultHomeManager
+import com.noor.launcher.core.common.di.IoDispatcher
 import com.noor.launcher.core.common.text.ArabicText
 import com.noor.launcher.core.data.system.GestureService
 import com.noor.launcher.core.model.GestureAction
@@ -26,6 +29,7 @@ import com.noor.launcher.core.search.contacts.ContactsDirectory
 import com.noor.launcher.core.search.files.SearchFolder
 import com.noor.launcher.core.search.files.SearchFolders
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +61,8 @@ data class SettingsUiState(
     val gestureServiceOn: Boolean = false,
     /** Every launchable app: the gestures' app picker, and the names of apps gestures open. */
     val apps: List<LauncherApp> = emptyList(),
+    /** NOOR's latest starts as Android measured them on this phone; null until read. */
+    val startups: StartupSummary? = null,
 )
 
 sealed interface SettingsEvent {
@@ -80,6 +86,8 @@ class SettingsViewModel @Inject constructor(
     private val contactsDirectory: ContactsDirectory,
     private val searchFolders: SearchFolders,
     private val gestureService: GestureService,
+    private val startupHistory: StartupHistory,
+    @param:IoDispatcher private val io: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val isDefault = MutableStateFlow(defaultHome.isDefaultHome())
@@ -87,6 +95,7 @@ class SettingsViewModel @Inject constructor(
     private val cityQuery = MutableStateFlow("")
     private val locating = MutableStateFlow(false)
     private val contactsAllowed = MutableStateFlow(contactsDirectory.canRead())
+    private val startups = MutableStateFlow<StartupSummary?>(null)
     private val events = Channel<SettingsEvent>(Channel.BUFFERED)
     val settingsEvents: Flow<SettingsEvent> = events.receiveAsFlow()
 
@@ -119,15 +128,17 @@ class SettingsViewModel @Inject constructor(
     }
 
     val uiState: StateFlow<SettingsUiState> = combine(
-        base, contactsAllowed, folders, gestureService.isOn, apps.catalog,
-    ) { state, allowed, chosen, serviceOn, catalog ->
-        state.copy(contactsAllowed = allowed, searchFolders = chosen, gestureServiceOn = serviceOn, apps = catalog.apps)
+        base, contactsAllowed, folders, gestureService.isOn, combine(apps.catalog, startups) { catalog, starts -> catalog to starts },
+    ) { state, allowed, chosen, serviceOn, (catalog, starts) ->
+        state.copy(contactsAllowed = allowed, searchFolders = chosen, gestureServiceOn = serviceOn, apps = catalog.apps, startups = starts)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
-    /** Re-reads what can change outside NOOR: the default home app and the contacts permission. */
+    /** Re-reads what can change outside NOOR: the default home app, the contacts permission and NOOR's starts. */
     fun refreshSystemState() {
         isDefault.value = defaultHome.isDefaultHome()
         contactsAllowed.value = contactsDirectory.canRead()
+        // Android adds a record each time NOOR opens; read afresh whenever settings come back.
+        viewModelScope.launch(io) { startups.value = startupHistory.summary() }
     }
 
     fun defaultHomeIntent(): Intent = defaultHome.requestRoleIntent() ?: defaultHome.homeSettingsIntent()
