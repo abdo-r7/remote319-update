@@ -57,7 +57,7 @@ class BackupViewModelTest {
             assertThat(shown.numerals).isEqualTo(NumeralStyle.EASTERN_ARABIC)
             assertThat(backups.imported).isEmpty()
 
-            backups.result = ImportResult(settings = 118, apps = 22, skippedApps = 2)
+            backups.result = ImportResult(settings = 89, apps = 22, skippedApps = 2)
             vm.restore()
             val done = awaitUntil { it.status != null }
             assertThat(done.status).isEqualTo(BackupStatus.Imported(skippedApps = 2))

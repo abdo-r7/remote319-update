@@ -18,7 +18,7 @@ class FakeBackupPreview(override val summary: BackupSummary) : BackupPreview
 fun sampleBackupSummary(missingApps: Int = 0) = BackupSummary(
     createdAt = ZonedDateTime.of(2026, 12, 1, 21, 40, 0, 0, ZoneId.of("Africa/Cairo")).toInstant().toEpochMilli(),
     appVersion = "1.0.0",
-    settings = 118,
+    settings = 89, // what a phone carries with its location, calculation method and quick apps chosen
     pages = 3,
     apps = 24,
     missingApps = missingApps,
@@ -36,7 +36,7 @@ class FakeBackupRepository(
     var exportProblem: BackupProblem? = null,
     var read: BackupRead = BackupRead.Ready(FakeBackupPreview(sampleBackupSummary())),
     var importFails: Boolean = false,
-    var result: ImportResult = ImportResult(settings = 118, apps = 24, skippedApps = 0),
+    var result: ImportResult = ImportResult(settings = 89, apps = 24, skippedApps = 0),
 ) : BackupRepository {
     val exported = mutableListOf<Uri>()
     val imported = mutableListOf<BackupPreview>()

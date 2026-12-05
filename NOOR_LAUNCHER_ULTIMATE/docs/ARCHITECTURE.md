@@ -99,7 +99,9 @@ graph TD
 | `feature:widgets` | Smart Tools: the widget panel beside the home pages, NOOR's nine widgets, other apps' widgets in `AndroidView`, the gallery, and arranging (drag, menu, TalkBack actions). | `SmartToolsRoute`, `SmartToolsScreen`, `SmartToolsViewModel`, `WidgetStack`, `NoorWidgets`, `WidgetGallery`, `WidgetDestinations` |
 
 Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
-library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`.
+library, compose, feature, Hilt, Room, JVM). Versions live in `gradle/libs.versions.toml`. Android
+Lint runs on every module with the same rules, the pure Kotlin ones included (since 1.0.0), through
+`:app:lintRelease`, and fails the build on any error.
 
 ### Modules planned by phase
 
