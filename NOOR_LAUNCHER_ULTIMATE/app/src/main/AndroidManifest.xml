@@ -33,6 +33,15 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Keeps the CPU awake while an alarm rings, so its sound does not stop with the screen off. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Control Center (Phase 8): reads whether Wi-Fi and mobile data are on and connected. NOOR
+         switches neither: their tiles open Android's own panels. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Control Center: whether Bluetooth is on. Needed for that on Android 10 and 11 only. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- Control Center: brightness and rotation lock, once the user allows "Modify system settings"
+         on Android's own page. Without it those controls open that page. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
 
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
@@ -174,6 +183,28 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/noor_gesture_service" />
+        </service>
+
+        <!-- Optional, and off until the user allows it in Android's notification access settings:
+             lets the Control Center show what plays (title, artist, artwork) through Android's
+             media sessions. It reads no notification and asks Android to unbind it at once; only
+             Android can bind to it. See docs/PERMISSIONS.md, section 3.2. -->
+        <service
+            android:name=".media.NoorMediaListener"
+            android:exported="true"
+            android:label="@string/media_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <!-- Android 12+: should Android bridge anything before it unbinds, only ongoing
+                 notifications (media players' own); the user cannot widen that. -->
+            <meta-data
+                android:name="android.service.notification.default_filter_types"
+                android:value="ongoing" />
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations|alerting|silent" />
         </service>
 
         <!-- NOOR's alarms: the list and each alarm's settings. Not exported: only NOOR opens it. -->

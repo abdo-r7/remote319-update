@@ -39,6 +39,7 @@ internal object NoorSettingsIndex {
     private val appearance = R.string.settings_appearance
     private val home = R.string.settings_home
     private val gestures = R.string.settings_gestures
+    private val controlCenter = R.string.settings_control_center
     private val search = R.string.settings_search
     private val prayer = R.string.settings_prayer
     private val privacy = R.string.settings_privacy
@@ -110,6 +111,23 @@ internal object NoorSettingsIndex {
         NoorSetting(
             "gestures.haptics", D.GESTURES, R.string.gestures_haptics, gestures, SearchGlyph.GESTURE,
             listOf("haptics", "vibration", "اهتزاز", "vibrate"),
+        ),
+
+        NoorSetting(
+            "control_center", D.CONTROL_CENTER, controlCenter, null, SearchGlyph.CONTROL_CENTER,
+            listOf("control center", "control centre", "quick settings", "toggles", "مركز التحكم", "التحكم السريع", "ازرار سريعة", "مفاتيح"),
+        ),
+        NoorSetting(
+            "control_center.quick_apps", D.CONTROL_CENTER, R.string.cc_settings_quick_apps, controlCenter, SearchGlyph.CONTROL_CENTER,
+            listOf("quick apps", "camera", "calculator", "تطبيقات سريعة", "كاميرا", "حاسبة"),
+        ),
+        NoorSetting(
+            "control_center.media", D.CONTROL_CENTER, R.string.cc_settings_media_show, controlCenter, SearchGlyph.CONTROL_CENTER,
+            listOf("media", "music", "now playing", "notification access", "وسائط", "موسيقى", "ما يشغل", "الوصول الى الاشعارات"),
+        ),
+        NoorSetting(
+            "control_center.write_settings", D.CONTROL_CENTER, R.string.cc_settings_write, controlCenter, SearchGlyph.CONTROL_CENTER,
+            listOf("brightness", "rotation", "auto rotate", "modify system settings", "سطوع", "اضاءة", "تدوير الشاشة", "تعديل اعدادات النظام"),
         ),
 
         NoorSetting("search", D.SEARCH, search, null, SearchGlyph.SEARCH, listOf("search", "search sources", "find", "بحث", "مصادر البحث")),

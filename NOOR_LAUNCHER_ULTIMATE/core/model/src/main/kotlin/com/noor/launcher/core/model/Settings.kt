@@ -12,6 +12,7 @@ data class NoorSettings(
     val islamic: IslamicSettings = IslamicSettings(),
     val ai: AiSettings = AiSettings(),
     val alarms: AlarmSettings = AlarmSettings(),
+    val controlCenter: ControlCenterSettings = ControlCenterSettings(),
     val onboardingCompleted: Boolean = false,
 )
 

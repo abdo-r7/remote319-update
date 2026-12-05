@@ -253,6 +253,7 @@ internal fun SearchGlyph.icon(): ImageVector = when (this) {
     SearchGlyph.NIGHT -> NoorIcons.Crescent
     SearchGlyph.ASSISTANT -> NoorIcons.Sparkle
     SearchGlyph.ALARM -> NoorIcons.Alarm
+    SearchGlyph.CONTROL_CENTER -> NoorIcons.Toggles
 }
 
 /** Glyphs drawn in NOOR's Islamic accent instead of the blue one. */

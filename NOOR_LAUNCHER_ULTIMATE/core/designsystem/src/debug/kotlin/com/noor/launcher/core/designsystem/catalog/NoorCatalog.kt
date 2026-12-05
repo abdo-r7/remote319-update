@@ -299,6 +299,10 @@ internal fun iconTokens(): List<Pair<String, ImageVector>> = with(NoorIcons) {
         "Widgets" to Widgets, "Battery" to Battery,
         "Send" to Send, "Stop" to Stop, "Attach" to Attach, "Key" to Key, "Compose" to Compose,
         "Alarm" to Alarm, "Sunrise" to Sunrise, "Briefcase" to Briefcase,
+        "Wifi" to Wifi, "Bluetooth" to Bluetooth, "Airplane" to Airplane, "Cellular" to Cellular, "DarkTheme" to DarkTheme,
+        "RotationLock" to RotationLock, "BatterySaver" to BatterySaver, "Speaker" to Speaker, "PlayFilled" to PlayFilled,
+        "Pause" to Pause, "SkipNext" to SkipNext, "SkipPrevious" to SkipPrevious, "Music" to Music,
+        "ArrowUpRight" to ArrowUpRight, "Toggles" to Toggles,
     )
 }
 

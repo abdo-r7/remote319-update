@@ -35,7 +35,13 @@
     <string name="gesture_action_islamic_center">فتح المركز الإسلامي</string>
     <string name="gesture_action_qibla">اتجاه القبلة</string>
     <string name="gesture_action_night_screen">شاشة الليل</string>
+    <string name="gesture_action_control_center">مركز التحكم</string>
+    <string name="gesture_action_flashlight">تشغيل الكشاف أو إطفاؤه</string>
     <string name="gesture_action_launch_app">فتح تطبيق…</string>
     <string name="gesture_action_launch_named">فتح %1$s</string>
     <string name="gesture_action_app_missing">تطبيق لم يعد مثبّتًا</string>
+    <string name="flashlight_busy">الكشاف غير متاح الآن: تطبيق آخر يستخدم الكاميرا</string>
+    <string name="flashlight_missing">لا يوجد كشاف في هذا الهاتف</string>
+    <!-- The notification listener that only lets the Control Center follow media sessions. -->
+    <string name="media_listener_label">نور: عرض ما يُشغَّل</string>
 </resources>

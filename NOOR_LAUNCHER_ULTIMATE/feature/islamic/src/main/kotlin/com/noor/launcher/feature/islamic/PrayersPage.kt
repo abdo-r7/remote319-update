@@ -237,7 +237,7 @@ private fun Timetable(day: PrayerDay, ready: PrayerState.Ready?, settings: NoorS
                         style = Noor.type.titleSmall,
                         color = if (prayer.isObligatoryPrayer) Noor.colors.textPrimary else Noor.colors.textSecondary,
                     )
-                    if (isNext && ready != null) {
+                    if (isNext) {
                         Text(remainingText(ready.next.minutesRemaining), style = Noor.type.caption, color = Noor.colors.accentGlow)
                     }
                 }

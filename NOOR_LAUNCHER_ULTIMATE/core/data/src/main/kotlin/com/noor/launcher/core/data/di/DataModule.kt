@@ -22,6 +22,12 @@ import com.noor.launcher.core.data.apps.LauncherShortcutsRepository
 import com.noor.launcher.core.data.apps.RoomAppCategoryOverrides
 import com.noor.launcher.core.data.apps.ShortcutsRepository
 import com.noor.launcher.core.data.apps.RoomHiddenAppsRepository
+import com.noor.launcher.core.data.controls.AndroidDeviceControls
+import com.noor.launcher.core.data.controls.AndroidMediaControls
+import com.noor.launcher.core.data.controls.AndroidTorch
+import com.noor.launcher.core.data.controls.DeviceControls
+import com.noor.launcher.core.data.controls.MediaControls
+import com.noor.launcher.core.data.controls.Torch
 import com.noor.launcher.core.data.home.HomeLayoutRepository
 import com.noor.launcher.core.data.home.RoomHomeLayoutRepository
 import com.noor.launcher.core.data.prayer.IcuHijriConverter
@@ -84,6 +90,9 @@ interface DataBindingsModule {
     @Binds fun battery(impl: AndroidBatteryStatus): BatteryStatus
     @Binds fun nextAlarm(impl: AlarmManagerNextAlarm): NextAlarmSource
     @Binds fun tasks(impl: RoomTasksRepository): TasksRepository
+    @Binds fun deviceControls(impl: AndroidDeviceControls): DeviceControls
+    @Binds fun torch(impl: AndroidTorch): Torch
+    @Binds fun media(impl: AndroidMediaControls): MediaControls
 }
 
 /** Android's widget hosting, on its own so tests can put a fake host in its place. */

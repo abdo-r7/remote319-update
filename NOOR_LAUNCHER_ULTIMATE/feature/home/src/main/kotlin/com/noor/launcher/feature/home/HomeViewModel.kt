@@ -11,6 +11,7 @@ import com.noor.launcher.core.data.apps.AppCatalog
 import com.noor.launcher.core.data.apps.AppsRepository
 import com.noor.launcher.core.data.apps.HiddenAppsRepository
 import com.noor.launcher.core.data.apps.ShortcutsRepository
+import com.noor.launcher.core.data.controls.Torch
 import com.noor.launcher.core.data.home.HomeGrid
 import com.noor.launcher.core.data.home.HomeLayoutRepository
 import com.noor.launcher.core.data.prayer.PrayerRepository
@@ -97,6 +98,9 @@ sealed interface HomeEvent {
 
     /** The app chosen for a gesture is no longer installed. */
     data object GestureAppMissing : HomeEvent
+
+    /** The flashlight gesture could not switch it: the phone has none ([present] false), or the camera is busy. */
+    data class FlashlightUnavailable(val present: Boolean) : HomeEvent
 }
 
 @HiltViewModel
@@ -115,6 +119,7 @@ class HomeViewModel @Inject constructor(
     private val grid: HomeGrid,
     private val shortcuts: ShortcutsRepository,
     private val gestureService: GestureService,
+    private val torch: Torch,
 ) : ViewModel() {
 
     private val events = Channel<HomeEvent>(Channel.BUFFERED)
@@ -256,6 +261,13 @@ class HomeViewModel @Inject constructor(
     fun gestureServiceSettingsIntent(): Intent = gestureService.settingsIntent()
 
     fun gestureServiceAppInfoIntent(): Intent = gestureService.appInfoIntent()
+
+    /** The flashlight gesture: on if it was off, off if it was on, as Android reports it. */
+    fun toggleFlashlight() {
+        viewModelScope.launch {
+            if (!torch.toggle()) events.send(HomeEvent.FlashlightUnavailable(present = torch.state.first().present))
+        }
+    }
 
     /** A gesture set to open an app; it may have been uninstalled since. */
     fun launchFromGesture(key: AppKey) {

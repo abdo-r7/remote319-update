@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cc_title">Control Center</string>
+    <string name="cc_close">Close Control Center</string>
+
+    <string name="cc_airplane">Airplane mode</string>
+    <string name="cc_mobile_data">Mobile data</string>
+    <string name="cc_wifi">Wi-Fi</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_flashlight">Flashlight</string>
+    <string name="cc_dark_theme">Dark mode</string>
+    <string name="cc_rotation_lock">Rotation lock</string>
+    <string name="cc_location">Location</string>
+    <string name="cc_battery_saver">Battery saver</string>
+    <string name="cc_brightness">Brightness</string>
+    <string name="cc_volume">Media volume</string>
+
+    <string name="cc_on">On</string>
+    <string name="cc_off">Off</string>
+    <string name="cc_connected">Connected</string>
+    <string name="cc_no_sim">No SIM ready</string>
+    <string name="cc_unavailable">Unavailable</string>
+    <string name="cc_scheduled">Scheduled</string>
+    <string name="cc_auto">Auto</string>
+    <string name="cc_opens_android">Opens Android settings</string>
+    <string name="cc_percent">%1$s%%</string>
+
+    <string name="cc_media">Media</string>
+    <string name="cc_not_playing">Not playing</string>
+    <string name="cc_playing">Playing</string>
+    <string name="cc_play">Play</string>
+    <string name="cc_pause">Pause</string>
+    <string name="cc_next">Next</string>
+    <string name="cc_previous">Previous</string>
+    <string name="cc_show_what_plays">Show what’s playing</string>
+    <string name="cc_open_player">Open %1$s</string>
+
+    <string name="cc_next_prayer">Next prayer</string>
+    <string name="cc_prayer_needs_location">Set your location for prayer times</string>
+    <string name="cc_prayer_unavailable">Prayer times are unavailable here today</string>
+
+    <string name="cc_add_apps">Add your apps</string>
+    <string name="cc_customize">Customize</string>
+    <string name="cc_system_quick_settings">Android Quick Settings</string>
+
+    <string name="cc_needs_write_settings">Allow NOOR to “Modify system settings” to set brightness and rotation lock</string>
+    <string name="cc_volume_fixed">This phone doesn’t let apps change the media volume</string>
+    <string name="cc_dark_theme_android">Android changes the dark theme in its settings</string>
+    <string name="cc_page_missing">This phone couldn’t open that page</string>
+    <string name="cc_launch_failed">Couldn’t open %1$s</string>
+    <string name="cc_quick_settings_failed">Couldn’t open Android Quick Settings</string>
+</resources>

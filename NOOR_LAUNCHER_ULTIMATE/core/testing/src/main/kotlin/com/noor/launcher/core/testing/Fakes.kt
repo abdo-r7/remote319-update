@@ -313,8 +313,12 @@ class FakeDefaultHomeManager(var isDefault: Boolean = false) : com.noor.launcher
     override fun homeSettingsIntent(): android.content.Intent = android.content.Intent("android.settings.HOME_SETTINGS")
 }
 
-class FakeDefaultAppsResolver(private val packages: List<String> = emptyList()) : com.noor.launcher.core.data.system.DefaultAppsResolver {
+class FakeDefaultAppsResolver(
+    private val packages: List<String> = emptyList(),
+    private val controlCenter: List<String> = emptyList(),
+) : com.noor.launcher.core.data.system.DefaultAppsResolver {
     override fun dockPackages(): List<String> = packages
+    override fun controlCenterPackages(): List<String> = controlCenter
 }
 
 class FakeAppActions(var launchSucceeds: Boolean = true) : com.noor.launcher.core.data.system.AppActions {

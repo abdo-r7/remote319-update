@@ -10,6 +10,7 @@ import com.noor.launcher.core.ai.AssistantDestinations
 import com.noor.launcher.core.data.system.NoorScreens
 import com.noor.launcher.feature.alarms.AlarmsDestinations
 import com.noor.launcher.feature.appdrawer.LibraryDestinations
+import com.noor.launcher.feature.controlcenter.ControlCenterDestinations
 import com.noor.launcher.feature.home.HomeDestinations
 import com.noor.launcher.feature.islamic.IslamicDestinations
 import com.noor.launcher.feature.islamic.IslamicScreen
@@ -37,16 +38,19 @@ class DestinationsTest {
             AssistantDestinations.SETTINGS_PRAYER_LOCATION to SettingsPage.Location,
             AlarmsDestinations.SETTINGS_LOCATION to SettingsPage.Location,
             AlarmsDestinations.SETTINGS_PRAYER to SettingsPage.Prayer,
+            ControlCenterDestinations.SETTINGS_CONTROL_CENTER to SettingsPage.ControlCenter,
+            ControlCenterDestinations.SETTINGS_LOCATION to SettingsPage.Location,
         ).forEach { (id, page) -> assertWithMessage(id).that(SettingsDestinations.fromId(id)).isEqualTo(page) }
     }
 
     @Test
-    fun `every Islamic Center page the home opens exists`() {
+    fun `every Islamic Center page the home and its Control Center open exists`() {
         mapOf(
             HomeDestinations.ISLAMIC_HUB to IslamicScreen.Hub,
             HomeDestinations.ISLAMIC_PRAYERS to IslamicScreen.Prayers,
             HomeDestinations.ISLAMIC_QIBLA to IslamicScreen.Qibla,
             HomeDestinations.ISLAMIC_NIGHT to IslamicScreen.Night,
+            ControlCenterDestinations.ISLAMIC_PRAYERS to IslamicScreen.Prayers,
         ).forEach { (id, screen) -> assertWithMessage(id).that(IslamicDestinations.parse(id)).isEqualTo(screen) }
     }
 

@@ -70,9 +70,11 @@ fun HomeRoute(
     onOpenSmartTools: (editing: Boolean) -> Unit,
     /** Opens NOOR AI, the assistant. */
     onOpenNoorAi: () -> Unit,
+    /** Opens NOOR's Control Center over the home. */
+    onOpenControlCenter: () -> Unit,
     modifier: Modifier = Modifier,
     homeResetSignal: Int = 0,
-    /** The App Library or Smart Tools is over the home. */
+    /** The App Library, Smart Tools, NOOR AI or the Control Center is over the home. */
     covered: Boolean = false,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -94,6 +96,7 @@ fun HomeRoute(
     val openIslamic by rememberUpdatedState(onOpenIslamic)
     val openSmartTools by rememberUpdatedState(onOpenSmartTools)
     val openNoorAi by rememberUpdatedState(onOpenNoorAi)
+    val openControlCenter by rememberUpdatedState(onOpenControlCenter)
 
     // Any Home press closes NOOR's own sheets and menus, like a system launcher.
     LaunchedEffect(homeResetSignal) {
@@ -133,6 +136,7 @@ fun HomeRoute(
                 is HomeEvent.AddedToDock -> context.getString(UiR.string.event_added_dock, event.label)
                 is HomeEvent.Hidden -> context.getString(UiR.string.event_hidden, event.label)
                 HomeEvent.GestureAppMissing -> context.getString(R.string.home_gesture_app_missing)
+                is HomeEvent.FlashlightUnavailable -> context.getString(if (event.present) UiR.string.flashlight_busy else UiR.string.flashlight_missing)
             }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
@@ -162,6 +166,8 @@ fun HomeRoute(
                     GestureAction.OpenSearch -> openSearch(null)
                     GestureAction.OpenSmartTools -> openSmartTools(false)
                     GestureAction.OpenNoorAi -> openNoorAi()
+                    GestureAction.OpenControlCenter -> openControlCenter()
+                    GestureAction.ToggleFlashlight -> viewModel.toggleFlashlight()
                     GestureAction.OpenNotifications, GestureAction.OpenQuickSettings, GestureAction.LockScreen ->
                         when (viewModel.performSystemAction(action)) {
                             SystemActionResult.DONE -> Unit
@@ -179,8 +185,6 @@ fun HomeRoute(
                     GestureAction.OpenQibla -> openIslamic(HomeDestinations.ISLAMIC_QIBLA)
                     GestureAction.OpenNightScreen -> openIslamic(HomeDestinations.ISLAMIC_NIGHT)
                     is GestureAction.LaunchApp -> viewModel.launchFromGesture(action.app)
-                    // Not offered in this version (see GestureAction.offered).
-                    GestureAction.OpenControlCenter, GestureAction.ToggleFlashlight -> Unit
                 }
             },
             onPrayerCardClick = { showPrayerSheet = true },

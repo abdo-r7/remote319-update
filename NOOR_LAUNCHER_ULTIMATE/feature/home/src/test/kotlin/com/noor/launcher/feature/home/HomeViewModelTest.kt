@@ -2,6 +2,7 @@ package com.noor.launcher.feature.home
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.noor.launcher.core.data.controls.TorchState
 import com.noor.launcher.core.data.home.HomeGrid
 import com.noor.launcher.core.data.system.SystemAction
 import com.noor.launcher.core.data.prayer.PrayerRepository
@@ -28,6 +29,7 @@ import com.noor.launcher.core.testing.FakeHiddenAppsRepository
 import com.noor.launcher.core.testing.FakeHomeLayoutRepository
 import com.noor.launcher.core.testing.FakeSettingsRepository
 import com.noor.launcher.core.testing.FakeTimeSource
+import com.noor.launcher.core.testing.FakeTorch
 import com.noor.launcher.core.testing.FakeUsageRepository
 import com.noor.launcher.core.testing.MainDispatcherRule
 import com.noor.launcher.core.testing.awaitUntil
@@ -63,6 +65,7 @@ class HomeViewModelTest {
     private fun viewModel(
         settings: FakeSettingsRepository = FakeSettingsRepository(),
         dockPackages: List<String> = listOf(phone, messages, browser, camera).map(LauncherApp::packageName),
+        torch: FakeTorch = FakeTorch(),
     ) = HomeViewModel(
         settingsRepository = settings,
         apps = apps,
@@ -78,6 +81,7 @@ class HomeViewModelTest {
         grid = HomeGrid(),
         shortcuts = shortcuts,
         gestureService = gestureService,
+        torch = torch,
     )
 
     @Test
@@ -95,6 +99,29 @@ class HomeViewModelTest {
         // Anything else is not the service's to do.
         assertThat(vm.performSystemAction(GestureAction.OpenSearch)).isEqualTo(SystemActionResult.FAILED)
         assertThat(gestureService.performed).hasSize(3)
+    }
+
+    @Test
+    fun `the flashlight gesture switches it, and says why when it cannot`() = runTest {
+        val torch = FakeTorch()
+        val vm = viewModel(torch = torch)
+        vm.homeEvents.test {
+            // viewModelScope runs on the unconfined test dispatcher: each toggle is done on return.
+            vm.toggleFlashlight()
+            assertThat(torch.torch.value.on).isTrue()
+            vm.toggleFlashlight()
+            assertThat(torch.torch.value.on).isFalse()
+
+            // Another app holds the camera.
+            torch.torch.value = TorchState(present = true, available = false)
+            vm.toggleFlashlight()
+            assertThat(awaitItem()).isEqualTo(HomeEvent.FlashlightUnavailable(present = true))
+
+            // The phone has no flashlight at all.
+            torch.torch.value = TorchState()
+            vm.toggleFlashlight()
+            assertThat(awaitItem()).isEqualTo(HomeEvent.FlashlightUnavailable(present = false))
+        }
     }
 
     @Test

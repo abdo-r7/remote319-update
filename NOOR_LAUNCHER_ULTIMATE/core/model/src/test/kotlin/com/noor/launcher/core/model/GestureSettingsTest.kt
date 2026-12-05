@@ -16,11 +16,18 @@ class GestureSettingsTest {
     }
 
     @Test
-    fun `features of later phases are not offered yet`() {
-        val later = listOf(GestureAction.OpenControlCenter, GestureAction.ToggleFlashlight)
-        later.forEach { assertThat(GestureAction.isOffered(it)).isFalse() }
-        assertThat(GestureAction.offered).containsNoneIn(later)
+    fun `every action is offered now that the Control Center and the flashlight exist`() {
+        assertThat(GestureAction.offered).containsExactlyElementsIn(GestureAction.simpleActions)
         assertThat(GestureAction.isOffered(GestureAction.LaunchApp(AppKey("a", "a.Main", 0)))).isTrue()
+    }
+
+    @Test
+    fun `two fingers down open NOOR's Control Center, as the brief says, without the gesture service`() {
+        val defaults = GestureSettings()
+        assertThat(defaults.actionFor(HomeGesture.TWO_FINGER_SWIPE_DOWN)).isEqualTo(GestureAction.OpenControlCenter)
+        listOf(GestureAction.OpenControlCenter, GestureAction.ToggleFlashlight).forEach {
+            assertThat(it.needsGestureService).isFalse()
+        }
     }
 
     @Test
@@ -52,8 +59,8 @@ class GestureSettingsTest {
     fun `only notifications, Quick Settings and locking the screen need the gesture service`() {
         val needing = GestureAction.simpleActions.filter { it.needsGestureService }
         assertThat(needing).containsExactly(GestureAction.OpenNotifications, GestureAction.OpenQuickSettings, GestureAction.LockScreen)
-        assertThat(GestureSettings(twoFingerSwipeDown = GestureAction.None).needsGestureService).isFalse()
-        assertThat(GestureSettings().needsGestureService).isTrue()
+        assertThat(GestureSettings().needsGestureService).isFalse()
+        assertThat(GestureSettings(twoFingerSwipeDown = GestureAction.OpenQuickSettings).needsGestureService).isTrue()
     }
 
     @Test

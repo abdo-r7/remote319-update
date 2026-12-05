@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
+import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.provider.Telephony
@@ -58,6 +59,9 @@ class RoleDefaultHomeManager @Inject constructor(
 interface DefaultAppsResolver {
     /** Dock order from the NOOR design: phone, messages, (App Library), browser, camera. */
     fun dockPackages(): List<String>
+
+    /** The Control Center's apps until the user picks their own: camera, calculator, clock, calendar. */
+    fun controlCenterPackages(): List<String>
 }
 
 @Singleton
@@ -81,6 +85,13 @@ class PackageManagerDefaultAppsResolver @Inject constructor(
 
     override fun dockPackages(): List<String> =
         listOfNotNull(dialerPackage(), smsPackage(), browserPackage(), cameraPackage()).distinct()
+
+    override fun controlCenterPackages(): List<String> = listOfNotNull(
+        cameraPackage(),
+        resolve(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALCULATOR)),
+        resolve(Intent(AlarmClock.ACTION_SHOW_ALARMS)),
+        resolve(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)),
+    ).distinct()
 
     private fun resolve(intent: Intent): String? {
         val pm = context.packageManager

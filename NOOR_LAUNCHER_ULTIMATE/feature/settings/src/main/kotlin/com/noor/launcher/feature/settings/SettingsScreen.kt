@@ -112,7 +112,7 @@ import kotlin.math.abs
 /** Pages of the settings flow. Names are stable: they are saved across process death. */
 enum class SettingsPage {
     Main, Appearance, Home, Gestures, GestureAction, GestureApp, Search, Prayer, Method, Location, CityPicker, ManualLocation,
-    Privacy, Performance, About, PrayerAlerts, Licenses, LicenseText,
+    Privacy, Performance, About, PrayerAlerts, Licenses, LicenseText, ControlCenter, ControlCenterApps,
 }
 
 /** Stable ids of the pages that can be opened directly: from the home screen and from search. */
@@ -130,6 +130,7 @@ object SettingsDestinations {
     const val ABOUT = "about"
     const val PRAYER_ALERTS = "prayer_alerts"
     const val LICENSES = "licenses"
+    const val CONTROL_CENTER = "control_center"
 
     private val pages = mapOf(
         MAIN to SettingsPage.Main,
@@ -145,6 +146,7 @@ object SettingsDestinations {
         ABOUT to SettingsPage.About,
         PRAYER_ALERTS to SettingsPage.PrayerAlerts,
         LICENSES to SettingsPage.Licenses,
+        CONTROL_CENTER to SettingsPage.ControlCenter,
     )
 
     fun fromId(id: String?): SettingsPage = pages[id] ?: SettingsPage.Main
@@ -283,6 +285,11 @@ fun SettingsRoute(
                     push(SettingsPage.LicenseText)
                 }
                 SettingsPage.LicenseText -> LicenseTextPage(licenseFile)
+                SettingsPage.ControlCenter -> ControlCenterSettingsPage(
+                    onChooseApps = { push(SettingsPage.ControlCenterApps) },
+                    onGestures = { push(SettingsPage.Gestures) },
+                )
+                SettingsPage.ControlCenterApps -> ControlCenterAppsPage()
             }
         }
     }
@@ -323,6 +330,8 @@ private fun SettingsPage.titleRes(): Int = when (this) {
     SettingsPage.Licenses -> R.string.settings_licenses
     // Titled with the licence's own name.
     SettingsPage.LicenseText -> R.string.settings_licenses
+    SettingsPage.ControlCenter -> R.string.settings_control_center
+    SettingsPage.ControlCenterApps -> R.string.cc_settings_quick_apps
 }
 
 @Composable
@@ -351,6 +360,13 @@ private fun MainPage(state: SettingsUiState, push: (SettingsPage) -> Unit, onDef
             NavigationRow(stringResource(R.string.settings_home), icon = NoorIcons.Pages, onClick = { push(SettingsPage.Home) })
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_gestures), icon = NoorIcons.Gesture, onClick = { push(SettingsPage.Gestures) })
+            GroupDivider()
+            NavigationRow(
+                stringResource(R.string.settings_control_center),
+                subtitle = stringResource(R.string.settings_control_center_sub),
+                icon = NoorIcons.Toggles,
+                onClick = { push(SettingsPage.ControlCenter) },
+            )
             GroupDivider()
             NavigationRow(stringResource(R.string.settings_search), icon = NoorIcons.Search, onClick = { push(SettingsPage.Search) })
             GroupDivider()
@@ -1032,6 +1048,9 @@ private fun RefreshRateMode.subtitleRes() = when (this) {
     RefreshRateMode.SMOOTH -> R.string.refresh_smooth_sub
     RefreshRateMode.BATTERY -> R.string.refresh_battery_sub
 }
+
+/** Opens the first of [intents] this phone has; false when it has none of them. */
+internal fun Context.startFirst(intents: List<Intent>): Boolean = intents.any { startSafely(it) }
 
 internal fun Context.startSafely(intent: Intent): Boolean = try {
     startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

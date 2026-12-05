@@ -35,7 +35,13 @@
     <string name="gesture_action_islamic_center">Open the Islamic Center</string>
     <string name="gesture_action_qibla">Qibla direction</string>
     <string name="gesture_action_night_screen">Night screen</string>
+    <string name="gesture_action_control_center">Control Center</string>
+    <string name="gesture_action_flashlight">Flashlight on or off</string>
     <string name="gesture_action_launch_app">Open an app…</string>
     <string name="gesture_action_launch_named">Open %1$s</string>
     <string name="gesture_action_app_missing">An app that is no longer installed</string>
+    <string name="flashlight_busy">The flashlight is unavailable: another app is using the camera</string>
+    <string name="flashlight_missing">This phone has no flashlight</string>
+    <!-- The notification listener that only lets the Control Center follow media sessions. -->
+    <string name="media_listener_label">NOOR: show what is playing</string>
 </resources>

@@ -7,7 +7,7 @@
 > Room لتخطيط الشاشة والسجلات والمحادثات، وDataStore للإعدادات. الإنترنت لمساعد NOOR AI السحابي وحده،
 > حين يفعّله المستخدم بمفتاحه هو.
 
-Version 1.0.0-alpha08 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
+Version 1.0.0-alpha09 · target device Infinix HOT 60 Pro (X6885), Android 15 / XOS 15.
 
 ## 1. Principles
 
@@ -37,6 +37,8 @@ graph TD
   app --> feature_widgets[feature:widgets]
   app --> feature_ai[feature:ai]
   app --> feature_alarms[feature:alarms]
+  app --> feature_controlcenter[feature:controlcenter]
+  feature_controlcenter --> core_ui
   feature_ai --> core_ai[core:ai]
   feature_ai --> core_ui
   feature_alarms --> core_ui
@@ -68,7 +70,7 @@ graph TD
 
 | Module | Responsibility | Key types |
 |---|---|---|
-| `app` | The process and window. Hosts `HomeActivity` (the HOME activity, which lays the App Library, Smart Tools and NOOR AI over the home, because features never depend on each other), `SettingsActivity`, `IslamicActivity` (the Islamic Center, in its own task, with its own icon and shortcuts), `NoorAiActivity` (NOOR AI's settings opened from NOOR's settings), `AlarmsActivity`, `AlarmRingActivity` (over the lock screen, Direct Boot aware) and `AddWidgetActivity` (Android's steps for adding another app's widget). Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring, the prayer-alert and alarm receivers, the alarm ring service and the optional gesture service, because each needs a manifest entry. | `NoorApplication`, `HomeActivity`, `IslamicActivity`, `NoorAiActivity`, `AlarmsActivity`, `AlarmRingActivity`, `AlarmRingService`, `AlarmReceiver`, `AlarmRescheduleReceiver`, `AddWidgetActivity`, `IslamicShortcuts`, `PrayerAlertReceiver`, `PrayerAlertRescheduleReceiver`, `WindowTuning` |
+| `app` | The process and window. Hosts `HomeActivity` (the HOME activity, which lays the App Library, Smart Tools, NOOR AI and the Control Center over the home, because features never depend on each other), `SettingsActivity`, `IslamicActivity` (the Islamic Center, in its own task, with its own icon and shortcuts), `NoorAiActivity` (NOOR AI's settings opened from NOOR's settings), `AlarmsActivity`, `AlarmRingActivity` (over the lock screen, Direct Boot aware) and `AddWidgetActivity` (Android's steps for adding another app's widget). Hilt entry point, window tuning (refresh rate, wallpaper flag), theme wiring, the prayer-alert and alarm receivers, the alarm ring service, the optional gesture service and the optional "show what is playing" listener, because each needs a manifest entry. | `NoorApplication`, `HomeActivity`, `IslamicActivity`, `NoorAiActivity`, `AlarmsActivity`, `AlarmRingActivity`, `AlarmRingService`, `AlarmReceiver`, `AlarmRescheduleReceiver`, `AddWidgetActivity`, `IslamicShortcuts`, `PrayerAlertReceiver`, `PrayerAlertRescheduleReceiver`, `NoorMediaListener`, `WindowTuning` |
 | `core:model` | Plain Kotlin models shared by every layer. No Android dependency except where unavoidable. | `LauncherApp`, `AppKey`, `HomeItem`, `NoorSettings`, `Prayer`, `GestureAction`, `SmartWidget`, `WidgetSize`, `WidgetFrame`, `AppWidgetSpec`, `AiSettings`, `AiModel`, `AiDepth`, `AlarmSettings`, `AlarmKind`, `AlarmChallenge` |
 | `core:common` | Utilities without UI: Arabic/Latin search normalisation and match ranking, bidi isolation for numbers, numerals, time source, device conditions (Battery Saver, animator scale), coroutine dispatchers. | `ArabicText`, `TextMatch`, `BidiText`, `Numerals`, `TimeSource`, `DeviceConditions` |
 | `core:designsystem` | Design tokens and base components. The **only** place that declares colours. | `NoorPalette`, `NoorColors`, `NoorTypography`, `NoorShapes`, `NoorMotion`, `Glass`, `NoorIcons`, `NoorDynamicWallpaper`, `NoorSky`, `NoorOrb`, `NoorVoiceWave`, `NoorTimeWheel`, `WeekdayPicker`, `HoldToConfirmButton` |
@@ -76,7 +78,7 @@ graph TD
 | `core:database` | Room database `noor.db` (schema v3, migrated automatically from v1 and v2) and DAOs. | `NoorDatabase`, `LauncherItemDao`, `SmartToolDao`, `FirstRunDao`, `TaskDao`, `AiDao`, … |
 | `core:datastore` | DataStore Preferences → `NoorSettings`. | `SettingsDataSource` |
 | `core:islamic` | Pure-JVM Islamic logic: prayer times, next-prayer logic, Hijri conversion and month layout, Qibla bearing and compass smoothing, moon phase, Islamic events, method recommendation, IANA zone table, Quran text and metadata parsing, the adhkar file, and alert planning. No Android dependency, so all of it is tested on the JVM. | `PrayerTimesCalculator`, `NextPrayerResolver`, `HijriConverter`, `HijriMonth`, `Qibla`, `HeadingSmoother`, `QiblaAlignment`, `QuranText`, `QuranMetadata`, `AdhkarParser`, `PrayerAlertPlanner` |
-| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor`, `GestureService`, `QuranRepository`, `AdhkarRepository`, `TasbihRepository`, `PrayerAlertScheduler`, `PrayerNotifier`, `NoorScreens`, `PrayerDisplay`, `SmartToolsRepository`, `WidgetHost`, `WidgetBinder`, `BatteryStatus`, `NextAlarm`, `TasksRepository`; the alarms: `AlarmPlanner` (pure), `AlarmEngine`, `AlarmClock`, `AlarmVault`, `AlarmRinging`, `AlarmSoundPlayer`, `AlarmNotifier`, `WorkWeek` |
+| `core:data` | Repositories: the single source of truth for each kind of data. | `AppsRepository`, `AppCategoryOverrides`, `ShortcutsRepository`, `IconRepository`, `HomeLayoutRepository`, `PrayerRepository`, `LocationRepository`, `UsageRepository`, `SearchHistoryRepository`, `SettingsRepository`, `DefaultHomeManager`, `PackageJanitor`, `GestureService`, `QuranRepository`, `AdhkarRepository`, `TasbihRepository`, `PrayerAlertScheduler`, `PrayerNotifier`, `NoorScreens`, `PrayerDisplay`, `SmartToolsRepository`, `WidgetHost`, `WidgetBinder`, `BatteryStatus`, `NextAlarm`, `TasksRepository`; the alarms: `AlarmPlanner` (pure), `AlarmEngine`, `AlarmClock`, `AlarmVault`, `AlarmRinging`, `AlarmSoundPlayer`, `AlarmNotifier`, `WorkWeek`; the Control Center's controls: `DeviceControls`, `Torch`, `MediaControls`, `BrightnessCurve` (pure), `ControlPages`, `QuickApps` (pure) |
 | `core:search` | Smart Search beyond the apps: one engine over a Hilt set of sources (calculator, app shortcuts, the phone's settings, contacts, files), each of which the user can turn off. | `SearchEngine`, `SearchProvider`, `SearchResult`, `BilingualIndex`, `ContactsDirectory`, `FileIndex`, `SearchFolders` |
 | `core:testing` | Fakes for every repository, a main-dispatcher rule and flow helpers. | `FakeAppsRepository`, `FakeHomeLayoutRepository`, … |
 | `feature:home` | The home surface: Today page, app pages, dock, folders, drag-and-drop editing, home gestures, page overview, sheets (prayer, folder, customise). | `HomeRoute`, `HomeScreen`, `HomeViewModel`, `HomeArrangement`, `HomeDropResolver`, `HomeGestureTracker`, `HomeGestureInput`, `PageOverview` |
@@ -86,6 +88,7 @@ graph TD
 | `core:ai` | NOOR AI without UI: the assistant that answers on the phone first (intent parser, app matcher, surah index, local answers from the bundled texts), the Claude client over HTTPS with its tools and instructions, the encrypted key store, conversations and attachments, and the search source for its commands. | `NoorAssistant`, `LocalAssistant`, `IntentParser`, `ClaudeClient`, `ClaudeApi`, `NoorTools`, `NoorPrompt`, `ApiKeyStore`, `ConversationStore`, `Attachments`, `AssistantSearchProvider` |
 | `feature:ai` | NOOR AI's screens: the conversation with its orb, voice wave, composer and answer cards; the conversation list; its settings, consent and key pages. | `NoorAiRoute`, `NoorAiViewModel`, `ChatScreen`, `Composer`, `VoiceInput`, `AnswerCards`, `ConversationsPage`, `AiSettingsPage` |
 | `feature:alarms` | The alarms: the list with its warnings, each alarm's page, the ring screen and its challenges, and the search source for the alarms. | `AlarmsRoute`, `AlarmsViewModel`, `AlarmPage`, `AlarmRingRoute`, `AlarmRingViewModel`, `MathChallenge`, `AlarmsSearchProvider` |
+| `feature:controlcenter` | The Control Center: the panel over the home with its connectivity module, switch tiles, brightness and volume sliders, media, next prayer and quick apps. What Android lets an app switch it switches; the rest opens Android's own panel or page. | `ControlCenterRoute`, `ControlCenterScreen`, `ControlCenterViewModel`, `VerticalSlider`, `ControlCenterDestinations` |
 | `feature:widgets` | Smart Tools: the widget panel beside the home pages, NOOR's seven widgets, other apps' widgets in `AndroidView`, the gallery, and arranging (drag, menu, TalkBack actions). | `SmartToolsRoute`, `SmartToolsScreen`, `SmartToolsViewModel`, `WidgetStack`, `NoorWidgets`, `WidgetGallery`, `WidgetDestinations` |
 
 Build logic lives in `build-logic/convention`: one convention plugin per module kind (application,
@@ -104,7 +107,7 @@ before (an empty module is a fake feature).
 | 6 ✅ | `feature:widgets` (Smart Tools). The AppWidgetHost and the widget list live in `core:data` (`WidgetHost`, `SmartToolsRepository`), so the app module's `AddWidgetActivity` and the panel share them; the prayer display rules moved from `feature:home` to `core:data` (`PrayerDisplay`), so the home and the prayer widget agree |
 | 7 ✅ | `core:ai` and `feature:ai`. The assistant lives in a core module because the App Library's search reads it too (`AssistantSearchProvider`); the key store, the Claude client and the conversations are in `core:ai`, so no screen touches the key |
 | 7+ ✅ | `feature:alarms` (Fajr, Jumu'ah and work alarms, added at the owner's request). The engine lives in `core:data` beside the prayer times it is planned from; the ring service, the ring screen and the receivers in `app`, because each needs a manifest entry |
-| 8 | `feature:controlcenter` (Settings panels, flashlight, official intents) |
+| 8 ✅ | `feature:controlcenter`. The controls live in `core:data/controls` behind interfaces with fakes (`DeviceControls`, `Torch`, `MediaControls`), so the home's flashlight gesture uses the same torch; the Control Center's settings page lives in `feature:settings`; the notification listener that lets it read media sessions lives in `app`, because it needs a manifest entry |
 | 9 | `feature:privacy` (BiometricPrompt for NOOR's protected features) |
 
 ## 3. Layers inside a feature
@@ -162,7 +165,11 @@ first run it never had (alpha06 did this with the dock, which stayed empty after
 gestures, search, prayer, privacy, performance, NOOR AI, alarms). An unknown or corrupt value falls
 back to its default, so a bad value can never crash the home screen. A default that changes keeps
 an explicit choice: the edge swipe left, "none" until alpha07 and NOOR AI since, is read as NOOR AI
-only when it was saved before alpha08 (`gesture.edge_left_saved_since_alpha08`).
+only when it was saved before alpha08 (`gesture.edge_left_saved_since_alpha08`); the two-finger swipe
+down, Android's Quick Settings until alpha08 and the Control Center since, is read as the Control
+Center only when it was saved before alpha09 (`gesture.two_finger_saved_since_alpha09`). The Control
+Center's quick apps are stored only once the user picks them (`control_center.quick_apps`); without
+the key the panel shows NOOR's choice, and an empty value means "none".
 
 ### Files
 
@@ -384,6 +391,38 @@ every exchange ─► ConversationStore (Room), marked LOCAL or CLOUD
 * **Voice** uses Android's `SpeechRecognizer` only after a tap on the microphone, and stops when the
   user stops speaking; NOOR receives text, never audio. Without a recognition service on the phone,
   the system's speech activity opens instead.
+
+### Control Center (Phase 8)
+
+```
+two fingers down / any gesture ─► HomeActivity lays ControlCenterRoute over the home (covered: its sky rests)
+panel shown, or back from Android's settings (ON_RESUME) ─► ControlCenterViewModel.onShown()
+   ─► DeviceControls.refresh(): connectivity, switches, brightness, volume read once
+   ─► flows collected while the panel is visible (WhileSubscribed): DeviceControls, Torch,
+      MediaControls (media sessions only with listener access), PrayerRepository, quick apps
+tile or slider ─► switched by NOOR? (torch, volume; brightness and rotation with WRITE_SETTINGS;
+                  dark theme where UiModeManager allows)
+   yes ─► the state is read back from Android, never assumed
+   no  ─► ControlPages: Android's Settings panel or page for it, with fallbacks; a toast says why
+```
+
+* **Truth only.** Every value on the panel is read from Android (`ConnectivityManager`,
+  `WifiManager`, `BluetoothAdapter`, `LocationManager`, `PowerManager`, `Settings.System`,
+  `AudioManager`, `CameraManager`, `MediaSessionManager`); nothing is kept between openings, and
+  nothing is watched while the panel is closed.
+* **What Android forbids, NOOR opens.** Since Android 10 no ordinary app may switch Wi-Fi, mobile
+  data, airplane mode, Bluetooth, location or Battery Saver. Those tiles are buttons that say they
+  open Android, and `PermissionsGuardTest` keeps the permissions that would pretend otherwise
+  (`CHANGE_WIFI_STATE`, `BLUETOOTH_CONNECT`, `WRITE_SECURE_SETTINGS`…) out of the manifest.
+* **Brightness on Android's curve.** `BrightnessCurve` is the HLG curve Android's own slider uses,
+  so half of NOOR's slider is half of Android's. Sliders move from where they are, show the finger's
+  level while it is down, then wait briefly for Android's level so they never jump back.
+* **Media.** Transport buttons send media keys to the app that last played sound, which needs no
+  permission. Title, artist, artwork and the player's app come from `MediaSessionManager`, which
+  Android opens only to an app with notification access: `NoorMediaListener` asks to be unbound as
+  soon as Android binds it, so it never receives a notification.
+* **The backdrop is opaque.** NOOR's night sky, as behind Smart Tools: a see-through veil without a
+  blur would leave the home's text as ghosts, and a full-screen blur costs a render pass per frame.
 
 ### Alarms (Fajr, Jumu'ah, work)
 

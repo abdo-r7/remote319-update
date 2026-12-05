@@ -3,10 +3,10 @@
 لانشر أندرويد بهوية إسلامية زرقاء هادئة: بساطة وأناقة بنكهة أبل، وذكاء أندرويد، وخفة على
 البطارية والذاكرة. مصمم حصريًا لهاتف **Infinix HOT 60 Pro (X6885)**، Android 15 / XOS 15.
 
-**الإصدار 1.0.0-alpha08 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
-و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) مبنية ومختبرة آليًا، ومعها منبهات
-الفجر والجمعة والعمل (660 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**، وقائمته في
-[docs/TESTING.md](docs/TESTING.md).
+**الإصدار 1.0.0-alpha09 — المراحل 1 (Core Launcher) و2 (Design System) و3 (App Library & Search)
+و4 (Gesture Engine) و5 (Islamic Center) و6 (Widgets) و7 (NOOR AI) و8 (Control Center) مبنية ومختبرة
+آليًا، ومعها منبهات الفجر والجمعة والعمل (717 اختبارًا ناجحًا). الفحص على الهاتف الفعلي لم يُجرَ بعد**،
+وقائمته في [docs/TESTING.md](docs/TESTING.md).
 
 | صفحة "اليوم" | صفحة التطبيقات | وضع الترتيب | إدارة الصفحات | مكتبة التطبيقات | البحث |
 |---|---|---|---|---|---|
@@ -23,6 +23,10 @@
 | NOOR AI | آية ومواقيت | قبل المساعد السحابي | المنبهات | رنين الفجر | رنين الجمعة |
 |---|---|---|---|---|---|
 | ![NOOR AI](app/src/test/screenshots/ai_welcome_ar.png) | ![آية ومواقيت](app/src/test/screenshots/ai_chat_ar.png) | ![الموافقة](app/src/test/screenshots/ai_consent_ar.png) | ![المنبهات](app/src/test/screenshots/alarms_list_ar.png) | ![رنين الفجر](app/src/test/screenshots/alarm_ring_fajr_ar.png) | ![رنين الجمعة](app/src/test/screenshots/alarm_ring_jumuah_ar.png) |
+
+| مركز التحكم | ما يُشغَّل | ما لا يُسمح به | Control Center | إعداداته | التطبيقات السريعة |
+|---|---|---|---|---|---|
+| ![مركز التحكم](app/src/test/screenshots/control_center_ar.png) | ![ما يُشغَّل](app/src/test/screenshots/control_center_playing_ar.png) | ![ما لا يُسمح به](app/src/test/screenshots/control_center_locked_ar.png) | ![Control Center](app/src/test/screenshots/control_center_en.png) | ![إعداداته](app/src/test/screenshots/settings_control_center_ar.png) | ![التطبيقات السريعة](app/src/test/screenshots/settings_control_center_apps_ar.png) |
 
 <sub>لقطات حقيقية من الكود بمقاس شاشة الهاتف (1224×2720). أيقونات التطبيقات فيها عينات محايدة،
 أما على هاتفك فتظهر أيقوناتك الحقيقية.</sub>
@@ -56,8 +60,12 @@
   للجمعة قبل أذانها، مع تذكير بسورة الكهف. ومنبّه للعمل بأيام العمل في بلدك أو بالأيام التي تختارها.
   شاشة رنين فوق القفل تعمل حتى قبل أول فتح للقفل بعد إعادة التشغيل، والإيقاف بلمسة أو بضغط مطوّل أو
   بمسائل حساب، و"هل استيقظت؟" بعد الفجر. كلها متوقفة حتى تشغّلها.
+- **مركز التحكم:** لوحة بنكهة أبل بالسحب بإصبعين للأسفل، فيها حالة هاتفك الحقيقية: الاتصال، والكشاف،
+  والوضع الداكن، وقفل التدوير، والموقع، وتوفير البطارية، وشريطا السطوع والصوت، والوسائط، والصلاة القادمة،
+  وأربعة تطبيقات تختارها. ما يسمح أندرويد لتطبيق بتبديله يتبدّل منها، وما لا يسمح به يفتح لوحة أندرويد وعليه
+  سهم صغير: لا ادعاء بما لا يستطيعه تطبيق.
 - **خلفية ديناميكية:** سماء تتبع يوم الصلاة، والقمر بطوره الحقيقي، وأفق مسجد.
-- **الإعدادات:** المظهر، والرئيسية، والإيماءات، والبحث، وNOOR AI، والمنبهات، والصلاة والموقع،
+- **الإعدادات:** المظهر، والرئيسية، والإيماءات، ومركز التحكم، والبحث، وNOOR AI، والمنبهات، والصلاة والموقع،
   والخصوصية، والأداء (حتى 144Hz أو توفير 60Hz).
 - **الخصوصية:** لا إعلانات ولا تحليلات. الإنترنت لمساعد NOOR AI السحابي وحده، ولا يعمل إلا بعد تفعيله
   وموافقتك ومفتاحك. لا مفتاح في التطبيق، وفحص آلي يمنع بناء نسخة إصدار فيها مفتاح. الموقع التقريبي وجهات
@@ -109,11 +117,11 @@ tzdata (ملكية عامة). المساعد السحابي: واجهة Claude A
 HOT 60 Pro (Android 15 / XOS 15).
 
 It is written in Kotlin with Jetpack Compose, and follows Clean Architecture with MVVM, Hilt,
-Room and DataStore, split into 19 modules. It has no ads and no analytics. Only NOOR AI's online
+Room and DataStore, split into 20 modules. It has no ads and no analytics. Only NOOR AI's online
 assistant uses the internet, and only after the user turns it on, accepts what it sends and adds
 their own key.
 
-Version 1.0.0-alpha08 delivers Phase 1, Core Launcher:
+Version 1.0.0-alpha09 delivers Phase 1, Core Launcher:
 - a Today page with real on-device prayer times and Hijri date,
 - app pages, dock and folders with full drag and drop,
 - an App Library with Arabic-aware instant search,
@@ -170,6 +178,15 @@ And Phase 7, NOOR AI:
 - a build check that fails if a release APK carries any API key, private key, keystore or signing
   password.
 
+And Phase 8, Control Center:
+- an Apple-style panel opened with a two-finger swipe down, showing the phone's real state: Wi-Fi,
+  mobile data, airplane mode, Bluetooth, flashlight, dark theme, rotation lock, location, Battery
+  Saver, brightness and volume sliders, media, the next prayer and four quick apps,
+- what Android lets an app switch is switched from the panel (flashlight, volume, and brightness and
+  rotation lock after the user allows "Modify system settings"); what it does not opens Android's own
+  panel or page, marked with a small arrow, with no claim to switch it,
+- an optional listener that lets the panel show what is playing; it reads no notification.
+
 And alarms the owner asked for:
 - a Fajr alarm that follows the adhan where the user is, every day, with snoozes that end before
   sunrise and an optional "are you awake?" check,
@@ -177,5 +194,5 @@ And alarms the owner asked for:
 - a work alarm on the user's country's work days, or the days they choose,
 - a ring screen over the lock screen that works before the first unlock after a restart.
 
-All 660 automated tests pass. On-device QA is pending. Start with
+All 717 automated tests pass. On-device QA is pending. Start with
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Test
+import org.w3c.dom.Element
 
 /**
  * NOOR asks for few permissions and says why for each. This fails the build if the shipped
@@ -43,6 +44,12 @@ class PermissionsGuardTest {
             "android.permission.INTERNET",
             // ...and voice input, asked for on the first tap of the microphone.
             "android.permission.RECORD_AUDIO",
+            // Control Center: whether Wi-Fi, mobile data and Bluetooth are on (it switches none)...
+            "android.permission.ACCESS_WIFI_STATE",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.BLUETOOTH",
+            // ...and brightness and rotation, once the user allows it on Android's own page.
+            "android.permission.WRITE_SETTINGS",
         )
         // What NOOR says on its own screens: no storage, no background location, no service but a
         // ringing alarm's, and Do Not Disturb left as the user set it.
@@ -57,6 +64,29 @@ class PermissionsGuardTest {
             "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
             "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
             "android.permission.DISABLE_KEYGUARD",
+            // The Control Center switches no radio itself: Android's panels do.
+            "android.permission.CHANGE_WIFI_STATE",
+            "android.permission.BLUETOOTH_CONNECT",
+            "android.permission.BLUETOOTH_ADMIN",
+            "android.permission.READ_PHONE_STATE",
+            "android.permission.CAMERA",
+            "android.permission.MEDIA_CONTENT_CONTROL",
+            "android.permission.WRITE_SECURE_SETTINGS",
+        )
+        // Bluetooth's state needs a permission on Android 10 and 11 only.
+        assertThat(maxSdk("android.permission.BLUETOOTH")).isEqualTo("30")
+    }
+
+    @Test
+    fun `NOOR's two optional services can be bound by Android alone`() {
+        val document = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder().parse(manifest)
+        val services = document.getElementsByTagName("service")
+        val bound = (0 until services.length).map { services.item(it) as Element }
+            .filter { it.getAttributeNS(ANDROID, "exported") == "true" }
+            .associate { it.getAttributeNS(ANDROID, "name").substringAfterLast('.') to it.getAttributeNS(ANDROID, "permission") }
+        assertThat(bound).containsExactly(
+            "NoorGestureService", "android.permission.BIND_ACCESSIBILITY_SERVICE",
+            "NoorMediaListener", "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
         )
     }
 
@@ -68,6 +98,14 @@ class PermissionsGuardTest {
         requested.forEach { permission ->
             assertWithMessage("docs/PERMISSIONS.md section 1 explains $permission").that(asked).contains(permission.substringAfterLast('.'))
         }
+    }
+
+    private fun maxSdk(permission: String): String? {
+        val document = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder().parse(manifest)
+        val nodes = document.getElementsByTagName("uses-permission")
+        return (0 until nodes.length).map { nodes.item(it) as Element }
+            .firstOrNull { it.getAttributeNS(ANDROID, "name") == permission }
+            ?.getAttributeNS(ANDROID, "maxSdkVersion")?.ifEmpty { null }
     }
 
     private fun File.findProjectRoot(): File =

@@ -244,6 +244,10 @@ plus a 1 dp gradient hairline border (`glassBorderTop → glassBorderBottom`).
 A `RenderEffect` backdrop blur would re-render every frame and cost battery on a 144 Hz panel.
 Depth comes from layering instead. This follows the brief's rule against heavy effects.
 
+Panels laid over the home (Smart Tools, the Control Center) therefore sit on NOOR's sky drawn
+**opaque**, with a soft light from the top: glass over a see-through veil would leave the home's
+clock and icons as ghosts behind it, which only a blur could hide.
+
 `ContrastTest` measures text on every layer combination above (section 3). It reads the layer
 recipe from `GlassLayers`, the same object the drawing code uses, so the numbers can't drift from
 what is drawn.
@@ -348,7 +352,7 @@ never in the release APK.
   - spacing, radii and sizes;
   - every motion curve and the pulse loop, run by the Play button (nothing animates until then,
     so the page is still while it is read);
-  - all 70 icons.
+  - all 85 icons.
 - **Live controls.** Toggles toggle, choices select, and every button reports its tap.
 - **Labels and components.** The catalog's labels are English and always left-to-right. The
   components are shown right-to-left by default, as NOOR ships.

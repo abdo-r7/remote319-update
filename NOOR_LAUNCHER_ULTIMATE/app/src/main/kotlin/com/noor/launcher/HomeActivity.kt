@@ -42,6 +42,7 @@ import com.noor.launcher.core.model.NoorSettings
 import com.noor.launcher.feature.ai.NoorAiRequest
 import com.noor.launcher.feature.ai.NoorAiRoute
 import com.noor.launcher.feature.appdrawer.AppLibraryRoute
+import com.noor.launcher.feature.controlcenter.ControlCenterRoute
 import com.noor.launcher.feature.home.HomeRoute
 import com.noor.launcher.feature.widgets.SmartToolsRoute
 import com.noor.launcher.islamic.IslamicActivity
@@ -54,8 +55,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * NOOR's home activity (ROLE_HOME). One window hosts the home screen, Smart Tools, NOOR AI and the
- * App Library, so that opening any of them never starts a new activity.
+ * NOOR's home activity (ROLE_HOME). One window hosts the home screen, Smart Tools, NOOR AI, the
+ * App Library and the Control Center, so that opening any of them never starts a new activity.
  */
 @AndroidEntryPoint
 class HomeActivity : ComponentActivity() {
@@ -152,6 +153,7 @@ private fun HomeActivity.NoorShell(
     var initialQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var aiOpen by rememberSaveable { mutableStateOf(false) }
     var aiRequest by remember { mutableStateOf<NoorAiRequest?>(null) }
+    var controlOpen by rememberSaveable { mutableStateOf(false) }
     var instantClose by remember { mutableStateOf(false) }
 
     LaunchedEffect(homeResets) {
@@ -161,6 +163,7 @@ private fun HomeActivity.NoorShell(
             toolsOpen = false
             aiOpen = false
             aiRequest = null
+            controlOpen = false
         }
     }
     // The home screen sits on NOOR's night-blue sky (or a scrimmed system wallpaper), so its bars
@@ -171,6 +174,7 @@ private fun HomeActivity.NoorShell(
     fun openNoorAi(request: NoorAiRequest?) {
         libraryOpen = false
         toolsOpen = false
+        controlOpen = false
         aiRequest = request
         instantClose = false
         aiOpen = true
@@ -228,7 +232,11 @@ private fun HomeActivity.NoorShell(
                         toolsOpen = true
                     },
                     onOpenNoorAi = { openNoorAi(null) },
-                    covered = libraryOpen || toolsOpen || aiOpen,
+                    onOpenControlCenter = {
+                        instantClose = false
+                        controlOpen = true
+                    },
+                    covered = libraryOpen || toolsOpen || aiOpen || controlOpen,
                 )
             }
             val motion = Noor.motion
@@ -276,6 +284,24 @@ private fun HomeActivity.NoorShell(
                         onOpen = ::openFromNoorAi,
                         request = aiRequest,
                         onRequestHandled = { aiRequest = null },
+                    )
+                }
+            }
+            // The Control Center comes down from the top, as the two-finger swipe that opens it.
+            AnimatedVisibility(
+                visible = controlOpen,
+                enter = slideInVertically(motion.emphasized()) { -it / 10 } + fadeIn(motion.standard()),
+                exit = if (instantClose) ExitTransition.None else slideOutVertically(motion.standard()) { -it / 10 } + fadeOut(motion.quick()),
+            ) {
+                NoorAppTheme(settings, icons, reduceMotion, darkTheme = true) {
+                    ControlCenterRoute(
+                        open = controlOpen,
+                        onClose = {
+                            instantClose = false
+                            controlOpen = false
+                        },
+                        onOpenSettings = { destination -> onOpenSettings(destination) },
+                        onOpenIslamic = onOpenIslamic,
                     )
                 }
             }

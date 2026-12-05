@@ -253,4 +253,32 @@
     <string name="license_adhan">Adhan library</string>
     <string name="license_adhan_sub">Prayer-time calculation · MIT</string>
     <string name="license_unavailable">The text could not be read</string>
+    <!-- Control Center (Phase 8) -->
+    <string name="settings_control_center">Control Center</string>
+    <string name="settings_control_center_sub">Quick switches, brightness, volume and media</string>
+    <string name="cc_settings_quick_apps">Quick apps</string>
+    <string name="cc_settings_choose_apps">Choose apps</string>
+    <string name="cc_settings_noor_choice">NOOR\'s choice: %1$s</string>
+    <string name="cc_settings_your_choice">Your choice: %1$s</string>
+    <string name="cc_settings_no_apps">No apps</string>
+    <string name="cc_settings_restore">Restore NOOR\'s choice</string>
+    <string name="cc_settings_pick_hint">Choose up to %1$s apps for the foot of the Control Center, in the order you pick them. Chosen now: %2$s.</string>
+    <string name="cc_settings_in_control_center">In the Control Center</string>
+    <string name="cc_settings_all_apps">All apps</string>
+    <string name="cc_settings_full">Every place is taken. Remove an app to add another</string>
+    <string name="cc_settings_in">In the Control Center</string>
+    <string name="cc_settings_out">Not in the Control Center</string>
+    <string name="cc_settings_media">Media</string>
+    <string name="cc_settings_media_show">Show what is playing</string>
+    <string name="cc_settings_allowed">Allowed</string>
+    <string name="cc_settings_not_allowed">Not allowed</string>
+    <string name="cc_settings_app_info">NOOR\'s app info</string>
+    <string name="cc_settings_media_explain">Without this access the media buttons still control whatever plays. With it, the Control Center also shows the title, artist, artwork and app. NOOR follows media sessions only: it reads no notification and keeps nothing.</string>
+    <string name="cc_settings_system">Brightness and rotation</string>
+    <string name="cc_settings_write">Modify system settings</string>
+    <string name="cc_settings_write_explain">Lets the Control Center set the brightness and lock rotation. Grant or withdraw it on Android\'s page at any time; without it, these buttons open the right Android page.</string>
+    <string name="cc_settings_opening">Opening it</string>
+    <string name="cc_settings_no_gesture">No gesture opens it now</string>
+    <string name="cc_settings_list_separator">", "</string>
+    <string name="cc_settings_honest">What Android lets no app switch (Wi-Fi, mobile data, airplane mode, Bluetooth, location and battery saver) opens Android\'s own panel or page, marked with a small ↗.</string>
 </resources>

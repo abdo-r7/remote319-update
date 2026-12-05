@@ -546,6 +546,102 @@ object NoorIcons {
             }
         }
     }
+
+    // Control Center.
+
+    /** Wi-Fi: three arcs over a dot. */
+    val Wifi by lazy {
+        icon("Wifi") {
+            stroke {
+                moveTo(8.6f, 15.1f); arcTo(4.8f, 4.8f, 0f, false, true, 15.4f, 15.1f)
+                moveTo(6f, 12.5f); arcTo(8.5f, 8.5f, 0f, false, true, 18f, 12.5f)
+                moveTo(3.4f, 9.9f); arcTo(12.2f, 12.2f, 0f, false, true, 20.6f, 9.9f)
+            }
+            fill { circle(12f, 18.6f, 1.35f) }
+        }
+    }
+    val Bluetooth by lazy {
+        icon("Bluetooth") { stroke { moveTo(7f, 7.5f); lineTo(16.5f, 16f); lineTo(12f, 20f); verticalLineTo(4f); lineTo(16.5f, 8f); lineTo(7f, 16.5f) } }
+    }
+    val Airplane by lazy {
+        icon("Airplane") {
+            stroke {
+                moveTo(10.8f, 9.2f); verticalLineTo(4.4f); arcTo(1.2f, 1.2f, 0f, false, true, 13.2f, 4.4f); verticalLineTo(9.2f)
+                lineTo(20.5f, 13.5f); verticalLineTo(15.3f); lineTo(13.2f, 13f); verticalLineTo(17.6f); lineTo(15.5f, 19.3f)
+                verticalLineTo(20.8f); lineTo(12f, 19.8f); lineTo(8.5f, 20.8f); verticalLineTo(19.3f); lineTo(10.8f, 17.6f)
+                verticalLineTo(13f); lineTo(3.5f, 15.3f); verticalLineTo(13.5f); close()
+            }
+        }
+    }
+
+    /** Mobile data: signal bars rising. */
+    val Cellular by lazy {
+        icon("Cellular") { stroke(2.4f) { line(5f, 19f, 5f, 16f); line(9.5f, 19f, 9.5f, 13f); line(14f, 19f, 14f, 9.5f); line(18.5f, 19f, 18.5f, 5.5f) } }
+    }
+
+    /** The dark theme: a circle, half filled. */
+    val DarkTheme by lazy {
+        icon("DarkTheme") {
+            stroke { circle(12f, 12f, 8.5f) }
+            fill { moveTo(12f, 3.5f); arcTo(8.5f, 8.5f, 0f, false, true, 12f, 20.5f); close() }
+        }
+    }
+    val RotationLock by lazy {
+        icon("RotationLock") {
+            stroke {
+                moveTo(14.7f, 4.5f); arcTo(8f, 8f, 0f, true, true, 9.3f, 4.5f)
+                moveTo(6.6f, 2.7f); lineTo(9.3f, 4.5f); lineTo(7.3f, 7f)
+                roundRect(9f, 11.2f, 15f, 16f, 1.2f)
+                moveTo(10.4f, 11.2f); verticalLineTo(9.9f); arcTo(1.6f, 1.6f, 0f, false, true, 13.6f, 9.9f); verticalLineTo(11.2f)
+            }
+        }
+    }
+    val BatterySaver by lazy {
+        icon("BatterySaver") {
+            stroke { roundRect(2.5f, 7f, 18.5f, 17f, 2.4f); line(21f, 10.5f, 21f, 13.5f); line(10.5f, 9.6f, 10.5f, 14.4f); line(8.1f, 12f, 12.9f, 12f) }
+        }
+    }
+
+    /** Volume: a speaker sounding. */
+    val Speaker by lazy {
+        icon("Speaker") {
+            stroke {
+                moveTo(4f, 9.5f); horizontalLineTo(7.5f); lineTo(12f, 5.5f); verticalLineTo(18.5f); lineTo(7.5f, 14.5f); horizontalLineTo(4f); close()
+                moveTo(15f, 9f); arcTo(4.2f, 4.2f, 0f, false, true, 15f, 15f)
+                moveTo(17.5f, 6.5f); arcTo(7.8f, 7.8f, 0f, false, true, 17.5f, 17.5f)
+            }
+        }
+    }
+
+    // Media transport glyphs are filled, and never mirrored: they name the direction of the tape.
+
+    val PlayFilled by lazy { icon("PlayFilled") { fill { moveTo(8f, 5.2f); lineTo(18.5f, 12f); lineTo(8f, 18.8f); close() } } }
+    val Pause by lazy { icon("Pause") { fill { roundRect(7f, 5.5f, 10.5f, 18.5f, 1.2f); roundRect(13.5f, 5.5f, 17f, 18.5f, 1.2f) } } }
+    val SkipNext by lazy {
+        icon("SkipNext") { fill { moveTo(3.5f, 6.5f); lineTo(11.5f, 12f); lineTo(3.5f, 17.5f); close(); moveTo(12f, 6.5f); lineTo(20f, 12f); lineTo(12f, 17.5f); close() } }
+    }
+    val SkipPrevious by lazy {
+        icon("SkipPrevious") { fill { moveTo(20.5f, 6.5f); lineTo(12.5f, 12f); lineTo(20.5f, 17.5f); close(); moveTo(12f, 6.5f); lineTo(4f, 12f); lineTo(12f, 17.5f); close() } }
+    }
+    val Music by lazy {
+        icon("Music") {
+            stroke { moveTo(9.5f, 17f); verticalLineTo(5.6f); lineTo(19f, 3.8f); verticalLineTo(15.5f) }
+            fill { circle(7.3f, 17.2f, 2.3f); circle(16.8f, 15.7f, 2.3f) }
+        }
+    }
+
+    /** Opens a page of Android's, outside NOOR. */
+    val ArrowUpRight by lazy {
+        icon("ArrowUpRight", autoMirror = true) { stroke(2f) { line(7f, 17f, 17f, 7f); moveTo(9f, 7f); lineTo(17f, 7f); lineTo(17f, 15f) } }
+    }
+
+    /** The Control Center: two switches. */
+    val Toggles by lazy {
+        icon("Toggles") {
+            stroke { roundRect(3.5f, 5f, 20.5f, 11f, 3f); roundRect(3.5f, 13f, 20.5f, 19f, 3f) }
+            fill { circle(6.6f, 8f, 1.6f); circle(17.4f, 16f, 1.6f) }
+        }
+    }
 }
 
 private class IconScope(private val builder: ImageVector.Builder) {

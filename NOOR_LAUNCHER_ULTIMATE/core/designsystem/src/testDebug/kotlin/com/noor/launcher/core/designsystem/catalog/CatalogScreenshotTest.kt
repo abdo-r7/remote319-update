@@ -48,8 +48,10 @@ class CatalogScreenshotTest {
 
     @Test fun layout_dark() = shot(CatalogSection.Layout, dark = true)
 
-    @Test fun icons_dark() = shot(CatalogSection.Icons, dark = true)
+    // 85 icons and counting: a taller screen, so the last rows are not cut off.
+    @Test @Config(qualifiers = ICONS_SCREEN) fun icons_dark() = shot(CatalogSection.Icons, dark = true)
 }
 
 private const val CONTROLS_SCREEN = "ar-rEG-w408dp-h1720dp-xhdpi"
 private const val SURFACES_SCREEN = "ar-rEG-w408dp-h1480dp-xhdpi"
+private const val ICONS_SCREEN = "ar-rEG-w408dp-h1560dp-xhdpi"

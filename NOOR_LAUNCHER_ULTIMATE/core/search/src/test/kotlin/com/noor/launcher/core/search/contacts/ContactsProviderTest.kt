@@ -90,10 +90,10 @@ class ContactsProviderTest {
         assertThat(call.kind).isEqualTo(SearchAction.Kind.CALL)
         // ACTION_DIAL only fills in the number: nothing is called until the user presses call.
         assertThat((call.target as SearchTarget.Activity).intent.action).isEqualTo(Intent.ACTION_DIAL)
-        assertThat((call.target as SearchTarget.Activity).intent.data.toString()).isEqualTo("tel:0100%20555%201234")
+        assertThat(call.target.intent.data.toString()).isEqualTo("tel:0100%20555%201234")
         assertThat(message.kind).isEqualTo(SearchAction.Kind.MESSAGE)
         assertThat((message.target as SearchTarget.Activity).intent.action).isEqualTo(Intent.ACTION_SENDTO)
-        assertThat((message.target as SearchTarget.Activity).intent.data?.scheme).isEqualTo("smsto")
+        assertThat(message.target.intent.data?.scheme).isEqualTo("smsto")
 
         // A contact without a number offers no buttons that could not work.
         val noNumber = provider.search(SearchQuery("خالد")).single()

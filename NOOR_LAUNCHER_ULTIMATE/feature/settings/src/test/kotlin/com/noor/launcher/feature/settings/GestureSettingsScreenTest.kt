@@ -99,8 +99,10 @@ class GestureSettingsScreenTest {
         compose.onNodeWithText("السحب للأعلى").assertIsDisplayed()
         compose.onNodeWithText("فتح مكتبة التطبيقات").assertIsDisplayed()
         compose.onNodeWithText("فتح البحث").assertIsDisplayed()
-        scrollTo("تحتاجها الآن")
-        compose.onNodeWithText("تحتاجها الآن: السحب بإصبعين للأسفل").assertIsDisplayed()
+        // Two fingers down open NOOR's Control Center, which needs no service: no gesture does yet.
+        scrollTo("السحب بإصبعين للأسفل")
+        compose.onNodeWithText("مركز التحكم").assertIsDisplayed()
+        compose.onNodeWithText("تحتاجها الآن", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -109,10 +111,10 @@ class GestureSettingsScreenTest {
         compose.onNodeWithText("نقرتان سريعتان على مساحة فارغة من الشاشة الرئيسية.").assertIsDisplayed()
         tap("قفل الشاشة")
         assertThat(saved().doubleTap).isEqualTo(GestureAction.LockScreen)
-        // Back on the list, which now says that double tap needs the service too.
+        // Back on the list, which now says that double tap needs the service.
         compose.onNodeWithText("السحب للأعلى").assertIsDisplayed()
         scrollTo("تحتاجها الآن")
-        compose.onNodeWithText("تحتاجها الآن: السحب بإصبعين للأسفل، النقر المزدوج").assertIsDisplayed()
+        compose.onNodeWithText("تحتاجها الآن: النقر المزدوج").assertIsDisplayed()
     }
 
     @Test

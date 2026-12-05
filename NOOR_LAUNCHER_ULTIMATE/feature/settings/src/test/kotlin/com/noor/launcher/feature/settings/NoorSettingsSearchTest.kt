@@ -46,10 +46,12 @@ class NoorSettingsSearchTest {
         val prayer = search("الصلاة").map { it.title }
         assertThat(prayer.first()).isEqualTo("مواقيت الصلاة والتقويم")
         assertThat(prayer).contains("بطاقة الصلاة")
-        // Exact name, then a name that starts with the query, then a word inside a name, then a
-        // row found only through another word for it ("قفل الشاشة", lock screen).
-        assertThat(search("الشاشة").map { it.title })
-            .containsExactly("الشاشة الرئيسية", "الشاشة الرئيسية الافتراضية", "معدل تحديث الشاشة", "خدمة إيماءات نور").inOrder()
+        // Exact name, then a name that starts with the query, then a word inside a name, then
+        // rows found only through another word for them ("قفل الشاشة", lock screen; "تدوير
+        // الشاشة", screen rotation).
+        assertThat(search("الشاشة").map { it.title }).containsExactly(
+            "الشاشة الرئيسية", "الشاشة الرئيسية الافتراضية", "معدل تحديث الشاشة", "خدمة إيماءات نور", "تعديل إعدادات النظام",
+        ).inOrder()
         assertThat(search("قفل الشاشة").first().target).isEqualTo(SearchTarget.NoorSettings(SettingsDestinations.GESTURES))
         assertThat(search("موقع").first().target).isEqualTo(SearchTarget.NoorSettings(SettingsDestinations.LOCATION))
     }

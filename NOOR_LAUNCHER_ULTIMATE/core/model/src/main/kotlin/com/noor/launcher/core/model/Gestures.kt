@@ -48,7 +48,7 @@ sealed interface GestureAction {
         override val needsGestureService = true
     }
 
-    /** NOOR's own Control Center (Phase 8). */
+    /** NOOR's own Control Center (Phase 8): the phone's switches, sliders and media in one panel. */
     data object OpenControlCenter : GestureAction { override val id = "control_center" }
 
     /** Lock the screen (needs the optional NOOR gesture service). */
@@ -63,6 +63,7 @@ sealed interface GestureAction {
     data object OpenNoorSettings : GestureAction { override val id = "noor_settings" }
     data object OpenIslamicCenter : GestureAction { override val id = "islamic_center" }
     data object OpenQibla : GestureAction { override val id = "qibla" }
+    /** The flashlight on or off, through Android's torch API (no camera permission needed). */
     data object ToggleFlashlight : GestureAction { override val id = "flashlight" }
     data object OpenNightScreen : GestureAction { override val id = "night_screen" }
 
@@ -90,14 +91,14 @@ sealed interface GestureAction {
 
         /**
          * The actions this version can carry out, in the order the gesture settings offer them
-         * (plus [LaunchApp] for any app). The others belong to features of later phases — Control
-         * Center and the flashlight — and are offered once they exist, so no gesture ever leads to
-         * something that isn't there.
+         * (plus [LaunchApp] for any app). An action is offered only once its feature exists, so no
+         * gesture ever leads to something that isn't there.
          */
         val offered: List<GestureAction> by lazy {
             listOf(
-                None, OpenAppLibrary, OpenSearch, OpenNoorAi, OpenSmartTools, OpenNotifications, OpenQuickSettings, LockScreen,
-                HomeCustomization, PageOverview, OpenNoorSettings, OpenIslamicCenter, OpenQibla, OpenNightScreen,
+                None, OpenAppLibrary, OpenSearch, OpenControlCenter, OpenNoorAi, OpenSmartTools, ToggleFlashlight,
+                OpenNotifications, OpenQuickSettings, LockScreen, HomeCustomization, PageOverview, OpenNoorSettings,
+                OpenIslamicCenter, OpenQibla, OpenNightScreen,
             )
         }
 
@@ -115,8 +116,8 @@ sealed interface GestureAction {
 data class GestureSettings(
     val swipeUp: GestureAction = GestureAction.OpenAppLibrary,
     val swipeDown: GestureAction = GestureAction.OpenSearch,
-    /** The brief's NOOR Control Center arrives in Phase 8; until then, the system's Quick Settings. */
-    val twoFingerSwipeDown: GestureAction = GestureAction.OpenQuickSettings,
+    /** Brief §5: "Two Finger Swipe Down: NOOR Control Center" (until alpha08, the system's Quick Settings). */
+    val twoFingerSwipeDown: GestureAction = GestureAction.OpenControlCenter,
     val doubleTap: GestureAction = GestureAction.None,
     val longPress: GestureAction = GestureAction.HomeCustomization,
     val pinchIn: GestureAction = GestureAction.PageOverview,

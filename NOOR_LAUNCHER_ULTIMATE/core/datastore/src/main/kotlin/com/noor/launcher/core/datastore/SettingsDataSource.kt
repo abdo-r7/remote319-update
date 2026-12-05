@@ -22,7 +22,9 @@ import com.noor.launcher.core.model.JumuahAlarm
 import com.noor.launcher.core.model.WorkAlarm
 import com.noor.launcher.core.model.AppLanguage
 import com.noor.launcher.core.model.AppearanceSettings
+import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AsrMadhab
+import com.noor.launcher.core.model.ControlCenterSettings
 import com.noor.launcher.core.model.CustomAngles
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.GestureSettings
@@ -95,7 +97,7 @@ class SettingsDataSource @Inject constructor(
             gestures = GestureSettings(
                 swipeUp = p.action(K.gSwipeUp, d.gestures.swipeUp),
                 swipeDown = p.action(K.gSwipeDown, d.gestures.swipeDown),
-                twoFingerSwipeDown = p.action(K.gTwoFinger, d.gestures.twoFingerSwipeDown),
+                twoFingerSwipeDown = p.twoFingerSwipeDown(d.gestures.twoFingerSwipeDown),
                 doubleTap = p.action(K.gDoubleTap, d.gestures.doubleTap),
                 longPress = p.action(K.gLongPress, d.gestures.longPress),
                 pinchIn = p.action(K.gPinch, d.gestures.pinchIn),
@@ -158,6 +160,11 @@ class SettingsDataSource @Inject constructor(
                 voiceAutoSend = p[K.aiVoiceAutoSend] ?: d.ai.voiceAutoSend,
             ),
             alarms = readAlarms(p, d.alarms),
+            controlCenter = ControlCenterSettings(
+                // Absent: NOOR's choice. Present, even empty: the user's own.
+                quickApps = p[K.ccQuickApps]?.split(LIST_SEPARATOR)
+                    ?.mapNotNull(AppKey::unflatten)?.distinct()?.take(ControlCenterSettings.MAX_QUICK_APPS),
+            ),
             onboardingCompleted = p[K.onboarding] ?: false,
         )
     }
@@ -328,6 +335,7 @@ class SettingsDataSource @Inject constructor(
             p[K.gEdgeRight] = edgeSwipeRight.id
             p[K.gEdgeLeft] = edgeSwipeLeft.id
             p[K.gEdgeLeftSince8] = true
+            p[K.gTwoFingerSince9] = true
             // alpha05–06 named the edges by page (first, last), which meant opposite fingers in
             // Arabic and English. They were never set by default; a value set there is not carried over.
             p.remove(K.legacyPastFirst)
@@ -392,6 +400,8 @@ class SettingsDataSource @Inject constructor(
             p[K.aiVoiceAutoSend] = voiceAutoSend
         }
         writeAlarms(p, s.alarms)
+        val quickApps = s.controlCenter.quickApps?.distinct()?.take(ControlCenterSettings.MAX_QUICK_APPS)
+        if (quickApps == null) p.remove(K.ccQuickApps) else p[K.ccQuickApps] = quickApps.joinToString(LIST_SEPARATOR) { it.flatten() }
         p[K.onboarding] = s.onboardingCompleted
     }
 
@@ -405,6 +415,16 @@ class SettingsDataSource @Inject constructor(
      */
     private fun Preferences.action(key: Preferences.Key<String>, default: GestureAction): GestureAction =
         GestureAction.fromId(this[key])?.takeIf(GestureAction::isOffered) ?: default
+
+    /**
+     * Until alpha08 two fingers down opened Android's Quick Settings by default, and every save
+     * stored it. Settings saved before alpha09 that still say so get NOOR's Control Center, the
+     * brief's choice and the default now; from alpha09 on, a stored Quick Settings is the user's.
+     */
+    private fun Preferences.twoFingerSwipeDown(default: GestureAction): GestureAction {
+        val stored = action(K.gTwoFinger, default)
+        return if (stored == GestureAction.OpenQuickSettings && this[K.gTwoFingerSince9] != true) default else stored
+    }
 
     /**
      * Until alpha07 the left edge had nothing to open, so "none" was its default and every save
@@ -446,6 +466,7 @@ class SettingsDataSource @Inject constructor(
         val gEdgeRight = stringPreferencesKey("gesture.edge_right")
         val gEdgeLeft = stringPreferencesKey("gesture.edge_left")
         val gEdgeLeftSince8 = booleanPreferencesKey("gesture.edge_left_saved_since_alpha08")
+        val gTwoFingerSince9 = booleanPreferencesKey("gesture.two_finger_saved_since_alpha09")
         val legacyPastFirst = stringPreferencesKey("gesture.past_first_page")
         val legacyPastLast = stringPreferencesKey("gesture.past_last_page")
         val haptics = booleanPreferencesKey("gesture.haptics")
@@ -526,6 +547,8 @@ class SettingsDataSource @Inject constructor(
         val skipWork = longPreferencesKey("alarm.work.skipped_day")
         val bedtime = intPreferencesKey("alarm.bedtime_hours")
 
+        val ccQuickApps = stringPreferencesKey("control_center.quick_apps")
+
         val onboarding = booleanPreferencesKey("onboarding.completed")
     }
 
@@ -541,5 +564,8 @@ class SettingsDataSource @Inject constructor(
         const val CLOCK_SYSTEM = "system"
         const val CLOCK_24 = "24"
         const val CLOCK_12 = "12"
+
+        /** Between the apps of a stored list. An app key never holds a line break. */
+        const val LIST_SEPARATOR = "\n"
     }
 }

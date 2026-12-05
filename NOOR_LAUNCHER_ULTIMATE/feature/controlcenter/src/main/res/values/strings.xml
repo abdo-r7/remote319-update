@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cc_title">مركز التحكم</string>
+    <string name="cc_close">إغلاق مركز التحكم</string>
+
+    <string name="cc_airplane">وضع الطيران</string>
+    <string name="cc_mobile_data">بيانات الجوال</string>
+    <string name="cc_wifi">واي فاي</string>
+    <string name="cc_bluetooth">بلوتوث</string>
+    <string name="cc_flashlight">الكشاف</string>
+    <string name="cc_dark_theme">الوضع الداكن</string>
+    <string name="cc_rotation_lock">قفل التدوير</string>
+    <string name="cc_location">الموقع</string>
+    <string name="cc_battery_saver">توفير الطاقة</string>
+    <string name="cc_brightness">السطوع</string>
+    <string name="cc_volume">صوت الوسائط</string>
+
+    <string name="cc_on">مفعّل</string>
+    <string name="cc_off">متوقف</string>
+    <string name="cc_connected">متصل</string>
+    <string name="cc_no_sim">لا توجد شريحة جاهزة</string>
+    <string name="cc_unavailable">غير متاح</string>
+    <string name="cc_scheduled">مجدول</string>
+    <string name="cc_auto">تلقائي</string>
+    <string name="cc_opens_android">يفتح إعدادات أندرويد</string>
+    <string name="cc_percent">%1$s٪</string>
+
+    <string name="cc_media">الوسائط</string>
+    <string name="cc_not_playing">لا شيء قيد التشغيل</string>
+    <string name="cc_playing">يُشغَّل الآن</string>
+    <string name="cc_play">تشغيل</string>
+    <string name="cc_pause">إيقاف مؤقت</string>
+    <string name="cc_next">التالي</string>
+    <string name="cc_previous">السابق</string>
+    <string name="cc_show_what_plays">اعرض ما يُشغَّل</string>
+    <string name="cc_open_player">افتح %1$s</string>
+
+    <string name="cc_next_prayer">الصلاة القادمة</string>
+    <string name="cc_prayer_needs_location">حدّد موقعك لمواقيت الصلاة</string>
+    <string name="cc_prayer_unavailable">مواقيت الصلاة غير متاحة هنا اليوم</string>
+
+    <string name="cc_add_apps">أضف تطبيقاتك</string>
+    <string name="cc_customize">تخصيص</string>
+    <string name="cc_system_quick_settings">إعدادات أندرويد السريعة</string>
+
+    <string name="cc_needs_write_settings">اسمح لنور بـ«تعديل إعدادات النظام» ليضبط السطوع وقفل التدوير</string>
+    <string name="cc_volume_fixed">لا يسمح هذا الهاتف بتغيير صوت الوسائط</string>
+    <string name="cc_dark_theme_android">يغيّر أندرويد الوضع الداكن من إعداداته</string>
+    <string name="cc_page_missing">تعذّر فتح هذه الصفحة على هذا الهاتف</string>
+    <string name="cc_launch_failed">تعذّر فتح %1$s</string>
+    <string name="cc_quick_settings_failed">تعذّر فتح إعدادات أندرويد السريعة</string>
+</resources>

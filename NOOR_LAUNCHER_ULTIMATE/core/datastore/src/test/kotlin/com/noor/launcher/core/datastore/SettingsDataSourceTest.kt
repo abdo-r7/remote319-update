@@ -10,6 +10,7 @@ import com.noor.launcher.core.model.AiModel
 import com.noor.launcher.core.model.AiSettings
 import com.noor.launcher.core.model.AppKey
 import com.noor.launcher.core.model.AsrMadhab
+import com.noor.launcher.core.model.ControlCenterSettings
 import com.noor.launcher.core.model.GestureAction
 import com.noor.launcher.core.model.HomeGesture
 import com.noor.launcher.core.model.IconShape
@@ -123,16 +124,19 @@ class SettingsDataSourceTest {
     fun `an action this version does not offer falls back to the gesture's default`() = runTest(UnconfinedTestDispatcher()) {
         val file = tmp.newFile("old.preferences_pb").also { it.delete() }
         val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
-        // What alpha04 wrote for every user who changed any setting: its unbuilt Control Center default.
+        // A newer version's action, or one no version knows. And what alpha04 wrote for every user
+        // who changed any setting, its then unbuilt Control Center: offered now, so it holds.
         store.edit {
             it[stringPreferencesKey("gesture.two_finger_down")] = "control_center"
             it[stringPreferencesKey("gesture.double_tap")] = "flashlight"
             it[stringPreferencesKey("gesture.swipe_up")] = "no_such_action"
+            it[stringPreferencesKey("gesture.long_press")] = "time_travel"
         }
         val gestures = SettingsDataSource(store).settings.first().gestures
-        assertThat(gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenQuickSettings)
-        assertThat(gestures.doubleTap).isEqualTo(GestureAction.None)
+        assertThat(gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenControlCenter)
+        assertThat(gestures.doubleTap).isEqualTo(GestureAction.ToggleFlashlight)
         assertThat(gestures.swipeUp).isEqualTo(GestureAction.OpenAppLibrary)
+        assertThat(gestures.longPress).isEqualTo(GestureAction.HomeCustomization)
     }
 
     @Test
@@ -246,5 +250,43 @@ class SettingsDataSourceTest {
 
         ds.update { it.copy(gestures = it.gestures.copy(edgeSwipeLeft = GestureAction.None)) }
         assertThat(SettingsDataSource(store).settings.first().gestures.edgeSwipeLeft).isEqualTo(GestureAction.None)
+    }
+
+    @Test
+    fun `two fingers down open the Control Center after an update, unless Quick Settings was chosen since`() = runTest(UnconfinedTestDispatcher()) {
+        val file = tmp.newFile("alpha08.preferences_pb").also { it.delete() }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        // alpha08 saved Quick Settings, this gesture's default then, with every change of any setting.
+        store.edit {
+            it[stringPreferencesKey("gesture.two_finger_down")] = "quick_settings"
+            it[stringPreferencesKey("gesture.edge_left")] = "noor_ai"
+            it[booleanPreferencesKey("gesture.edge_left_saved_since_alpha08")] = true
+        }
+        val ds = SettingsDataSource(store)
+        assertThat(ds.settings.first().gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenControlCenter)
+
+        ds.update { it.copy(gestures = it.gestures.copy(twoFingerSwipeDown = GestureAction.OpenQuickSettings)) }
+        assertThat(SettingsDataSource(store).settings.first().gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenQuickSettings)
+        // Another setting saved later keeps the choice.
+        ds.update { it.copy(home = it.home.copy(gridColumns = 5)) }
+        assertThat(SettingsDataSource(store).settings.first().gestures.twoFingerSwipeDown).isEqualTo(GestureAction.OpenQuickSettings)
+    }
+
+    @Test
+    fun `the Control Center's quick apps keep their order, four at most, and none is not NOOR's choice`() = runTest(UnconfinedTestDispatcher()) {
+        val file = tmp.newFile("quick.preferences_pb").also { it.delete() }
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        val ds = SettingsDataSource(store)
+        assertThat(ds.settings.first().controlCenter.quickApps).isNull()
+        val apps = (1..6).map { AppKey("com.example.app$it", "com.example.app$it.Main", if (it == 2) 10 else 0) }
+        ds.update { it.copy(controlCenter = ControlCenterSettings(quickApps = listOf(apps[3], apps[1], apps[3]) + apps)) }
+        assertThat(SettingsDataSource(store).settings.first().controlCenter.quickApps).containsExactly(apps[3], apps[1], apps[0], apps[2]).inOrder()
+
+        // The user may want no quick apps at all: that is kept, and is not NOOR's choice.
+        ds.update { it.copy(controlCenter = ControlCenterSettings(quickApps = emptyList())) }
+        assertThat(SettingsDataSource(store).settings.first().controlCenter.quickApps).isEmpty()
+
+        ds.update { it.copy(controlCenter = ControlCenterSettings()) }
+        assertThat(SettingsDataSource(store).settings.first().controlCenter.quickApps).isNull()
     }
 }
